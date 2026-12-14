@@ -10,6 +10,35 @@ const appState = {
 };
 
 
+// Preserve navigation across reloads in this browser tab.
+const navigationStorageKey = "astrochrome.navigation.v1";
+
+function saveNavigation() {
+    try {
+        sessionStorage.setItem(navigationStorageKey, JSON.stringify(appState));
+    } catch {
+        // Navigation still works when browser storage is unavailable.
+    }
+}
+
+function restoreNavigation() {
+    try {
+        const saved = JSON.parse(sessionStorage.getItem(navigationStorageKey) || "{}");
+        if (campaignSections.some(section => section.id === saved.activeCampaignView)) {
+            appState.activeCampaignView = saved.activeCampaignView;
+        }
+        if (roster.some(character => character.id === saved.selectedCharacterId)) {
+            appState.selectedCharacterId = saved.selectedCharacterId;
+        }
+        if (campaignTools.some(tool => tool.id === saved.selectedToolId)) {
+            appState.selectedToolId = saved.selectedToolId;
+        }
+    } catch {
+        // Use the default navigation state if storage is unavailable or invalid.
+    }
+}
+
+
 function getCampaignSection(viewId) {
     return campaignSections.find((section) => {
         return section.id === viewId;
@@ -215,6 +244,7 @@ function renderCampaignToolDetail() {
 
 function selectCampaignTool(toolId) {
     appState.selectedToolId = toolId;
+    saveNavigation();
     renderCampaignToolDetail();
 }
 
@@ -633,6 +663,7 @@ function renderCharacter(character) {
 
 
 function renderCampaignView() {
+    saveNavigation();
     const activeSection = getCampaignSection(appState.activeCampaignView);
     const isCharacterView = appState.activeCampaignView === "characters";
 
@@ -674,8 +705,19 @@ document.querySelectorAll("[data-view-target]").forEach((button) => {
     });
 });
 
+restoreNavigation();
 renderCampaignNavigation();
 renderCharacterSelector();
 renderCampaignTools();
 setupDiceRoller();
 renderCampaignView();
+
+// Reapply the existing section link after its content becomes visible.
+if (appState.activeCampaignView === "characters" && location.hash) {
+    requestAnimationFrame(() => {
+        const section = document.getElementById(location.hash.slice(1));
+        if (section && section.getClientRects().length) {
+            section.scrollIntoView();
+        }
+    });
+}
