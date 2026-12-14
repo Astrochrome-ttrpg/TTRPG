@@ -1483,38 +1483,7 @@ main {
     transition: width 0.4s ease;
 }
 
-.progress-fill::after {
-    content: "";
 
-    position: absolute;
-    inset: 0;
-
-    background:
-        linear-gradient(
-            90deg,
-            transparent,
-            rgba(255, 255, 255, 0.22),
-            transparent
-        );
-
-    transform: translateX(-100%);
-
-    animation: soul-shimmer 3s infinite;
-}
-
-@keyframes soul-shimmer {
-    0% {
-        transform: translateX(-100%);
-    }
-
-    55% {
-        transform: translateX(100%);
-    }
-
-    100% {
-        transform: translateX(100%);
-    }
-}
 
 .progress-text {
     color: var(--soul-color);
