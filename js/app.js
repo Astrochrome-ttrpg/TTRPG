@@ -14,6 +14,12 @@ const appState = {
 const navigationStorageKey = "astrochrome.navigation.v1";
 
 function saveNavigation() {
+    const url = new URL(location.href);
+    url.searchParams.set("view", appState.activeCampaignView);
+    url.searchParams.set("character", appState.selectedCharacterId);
+    url.searchParams.set("tool", appState.selectedToolId);
+    if (appState.activeCampaignView !== "characters") url.hash = "";
+    try { history.replaceState(history.state, "", url); } catch { /* Storage fallback below. */ }
     try {
         sessionStorage.setItem(navigationStorageKey, JSON.stringify(appState));
     } catch {
@@ -35,6 +41,22 @@ function restoreNavigation() {
         }
     } catch {
         // Use the default navigation state if storage is unavailable or invalid.
+    }
+
+    const params = new URLSearchParams(location.search);
+    const view = params.get("view");
+    const character = params.get("character");
+    const tool = params.get("tool");
+    if (campaignSections.some(section => section.id === view)) {
+        appState.activeCampaignView = view;
+    } else if (document.querySelector('.main-nav a[href="' + CSS.escape(location.hash) + '"]')) {
+        appState.activeCampaignView = "characters";
+    }
+    if (roster.some(entry => entry.id === character)) {
+        appState.selectedCharacterId = character;
+    }
+    if (campaignTools.some(entry => entry.id === tool)) {
+        appState.selectedToolId = tool;
     }
 }
 
