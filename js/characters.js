@@ -66,8 +66,20 @@ window.characterRoster = [
             label: "Temporary Orion Orvesta Sheet",
             url: "https://docs.google.com/presentation/d/1z7M0s4fdIqCKDwqr3f9kUCC9qHLpGKq-rTpvzCSNChw/edit?usp=sharing"
         }
+    },
+     {
+        id: "specter",
+        name: "Specter",
+        player: "Jordan",
+        accent: "#00FFA2",
+        status: "placeholder",
+        temporaryLink: {
+            label: "Temporary Specter Sheet",
+            url: "https://docs.google.com/presentation/d/1-tRoWOtFv1Z1JwUzGrT3Il4m05mLmSNkFvIpelHiZW4/edit?usp=sharing"
+        }
     }
 ];
+
 
 
 window.characterDetails = {
