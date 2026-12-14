@@ -95,6 +95,37 @@
                 box-sizing: border-box;
             }
         }
+        #design-lab .lab-orion {
+            --lab-orion-accent: #4A7FDA;
+            margin-top: 20px;
+        }
+        #design-lab .lab-orion h3 { color: var(--lab-orion-accent); }
+        #design-lab .lab-slide-stats {
+            width: 100%;
+            max-width: 560px;
+            margin: 16px auto 0;
+            border: 1px solid var(--lab-orion-accent);
+            border-radius: 12px;
+            border-spacing: 0;
+            overflow: hidden;
+            text-align: left;
+        }
+        #design-lab .lab-slide-stats th,
+        #design-lab .lab-slide-stats td {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+        }
+        #design-lab .lab-slide-stats th {
+            background: rgba(74, 127, 218, 0.12);
+        }
+        #design-lab .lab-slide-stats tr > :first-child {
+            width: 20%;
+            text-align: center;
+            color: var(--lab-orion-accent);
+            font-weight: 700;
+            border-right: 1px solid var(--border);
+        }
+        #design-lab .lab-slide-stats tbody tr:last-child td { border-bottom: 0; }
     </style>
 </head>
 
@@ -1581,6 +1612,28 @@
                         </details>
                     </article>
                 </div>
+            </article>
+            <article class="card lab-orion">
+                <p class="eyebrow">Design 04 · Liam</p>
+                <h3>Orion Orvesta</h3>
+                <p class="section-description">Half Vampire · Sorcerer · Level 10</p>
+                <table class="lab-slide-stats" aria-label="Orion Orvesta stats">
+                    <thead><tr><th scope="col">CN</th><th scope="col">Stats</th></tr></thead>
+                    <tbody>
+                        <tr><td>7</td><td>Attack (9)</td></tr>
+                        <tr><td>12</td><td>Defense (7)</td></tr>
+                        <tr><td>10</td><td>Energy (12)</td></tr>
+                        <tr><td>14</td><td>Stamina (6)</td></tr>
+                        <tr><td>2</td><td>Charisma (35)</td></tr>
+                        <tr><td>5</td><td>Luck (25)</td></tr>
+                        <tr><td>3</td><td>Perception (25)</td></tr>
+                        <tr><td>5</td><td>Street Smarts (19)</td></tr>
+                        <tr><td>3</td><td>Concentration (21)</td></tr>
+                        <tr><td>9</td><td>Agility (12)</td></tr>
+                        <tr><td>10</td><td>Determination (12)</td></tr>
+                        <tr><td>16</td><td>Dexterity (7)</td></tr>
+                    </tbody>
+                </table>
             </article>
         </section>
 
