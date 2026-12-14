@@ -7,6 +7,33 @@
     <title>Astrochrome Campaign Hub</title>
 
     <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Design Lab only: experimental standard stat cards. */
+        #design-lab .stat-box {
+            justify-content: flex-start;
+            gap: 16px;
+            background: #1b1a20;
+            border-color: #35343b;
+        }
+        #design-lab .stat-box::after { display: none; }
+        #design-lab .lab-stat-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 4px 8px;
+            width: 100%;
+        }
+        #design-lab .lab-stat-cn {
+            color: var(--text-soft);
+            font-size: 0.76rem;
+            white-space: nowrap;
+        }
+        #design-lab .stat-box strong {
+            color: var(--character-accent);
+            margin: auto 0;
+        }
+    </style>
 </head>
 
 <body>
@@ -1109,19 +1136,25 @@
                 <h3>Stats Consolidation</h3>
                 <div class="stat-grid">
                     <div class="stat-box">
-                        <span class="stat-label">Attack</span>
+                        <div class="lab-stat-heading">
+                            <span class="stat-label">Attack</span>
+                            <span class="lab-stat-cn">CN: 9</span>
+                        </div>
                         <strong>19</strong>
-                        <span>CN: 9</span>
                     </div>
                     <div class="stat-box">
-                        <span class="stat-label">Defense</span>
+                        <div class="lab-stat-heading">
+                            <span class="stat-label">Defense</span>
+                            <span class="lab-stat-cn">CN: 14</span>
+                        </div>
                         <strong>30</strong>
-                        <span>CN: 14</span>
                     </div>
                     <div class="stat-box">
-                        <span class="stat-label">Energy</span>
+                        <div class="lab-stat-heading">
+                            <span class="stat-label">Energy</span>
+                            <span class="lab-stat-cn">CN: 6</span>
+                        </div>
                         <strong>35</strong>
-                        <span>CN: 6</span>
                     </div>
                 </div>
                 <h3>Soul Resonance</h3>
