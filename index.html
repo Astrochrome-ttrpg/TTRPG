@@ -70,6 +70,31 @@
         @media (min-width: 1001px) {
             #design-lab .lab-soul-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
+        #design-lab .lab-overview { margin-bottom: 20px; }
+        #design-lab .lab-overview-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+            gap: 12px;
+            align-items: start;
+            margin: 16px 0;
+        }
+        #design-lab .lab-portrait {
+            display: block;
+            width: 100%;
+            border-radius: 16px;
+            object-fit: contain;
+        }
+        #design-lab .lab-resources { display: grid; gap: 10px; }
+        #design-lab .lab-resources .stat-box { gap: 8px; min-height: 70px; }
+        #design-lab .lab-resources .stat-box strong { font-size: clamp(1rem, 3vw, 1.75rem); }
+        @media (max-width: 1000px) {
+            #design-lab .lab-soul-grid > .hate:last-child {
+                grid-column: 1 / -1;
+                width: calc((100% - 10px) / 2);
+                justify-self: center;
+                box-sizing: border-box;
+            }
+        }
     </style>
 </head>
 
@@ -1167,6 +1192,71 @@
                 <h2>Design Lab</h2>
                 <p class="section-description">Preview and evaluate upcoming character sheet designs.</p>
             </div>
+
+            <article class="card lab-overview">
+                <p class="eyebrow">Design 03 · Apollo</p>
+                <h3>Character Overview</h3>
+                <div class="lab-overview-grid">
+                    <img class="lab-portrait" src="images/ApolloHeroForge.png" alt="Apollo character portrait">
+                    <div class="lab-resources">
+                        <div class="stat-box">
+                            <span class="stat-label">HP</span>
+                            <strong>375 / 375</strong>
+                            <div class="hp-bar"><div class="hp-bar-fill" style="width:100%"></div></div>
+                        </div>
+                        <div class="stat-box"><span class="stat-label">LF</span><strong>1575</strong></div>
+                        <div class="stat-box"><span class="stat-label">Alignment</span><span>Neutral Good</span></div>
+                        <div class="stat-box"><span class="stat-label">Character logo</span><span>Pending asset</span></div>
+                    </div>
+                </div>
+                <h3>Profile</h3>
+                <dl class="profile-list">
+                        <div>
+                            <dt>Player</dt>
+                            <dd>Alex</dd>
+                        </div>
+
+                        <div>
+                            <dt>Character</dt>
+                            <dd>Apollo</dd>
+                        </div>
+
+                        <div>
+                            <dt>Race</dt>
+                            <dd>Human</dd>
+                        </div>
+
+                        <div>
+                            <dt>Class</dt>
+                            <dd>Sorcerer</dd>
+                        </div>
+
+                        <div>
+                            <dt>Level</dt>
+                            <dd>10</dd>
+                        </div>
+
+                        <div>
+                            <dt>Alignment</dt>
+                            <dd>Neutral Good</dd>
+                        </div>
+
+                        <div>
+                            <dt>Age</dt>
+                            <dd>27</dd>
+                        </div>
+
+                        <div>
+                            <dt>Height</dt>
+                            <dd>6'5"</dd>
+                        </div>
+
+                        <div>
+                            <dt>Weight</dt>
+                            <dd>194 lbs</dd>
+                        </div>
+                    </dl>
+            </article>
 
             <article class="card">
                 <p class="eyebrow">Design 02 · Apollo</p>
