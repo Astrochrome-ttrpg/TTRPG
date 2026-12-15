@@ -12,7 +12,7 @@ window.characterRoster = [
         id: "cadaver",
         name: "Cadaver",
         player: "Brayden",
-        accent: "#A283FF",
+        accent: "#9D98CF",
         status: "placeholder",
         temporaryLink: {
             label: "Temporary Cadaver Sheet",
@@ -71,7 +71,7 @@ window.characterRoster = [
         id: "specter",
         name: "Specter",
         player: "Jordan",
-        accent: "#5CA692",
+        accent: "#8E1CFF",
         status: "placeholder",
         temporaryLink: {
             label: "Temporary Specter Sheet",

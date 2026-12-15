@@ -752,10 +752,6 @@ main {
     gap: 10px;
 }
 
-.core-stat-grid {
-    margin-bottom: 20px;
-}
-
 .stat-box {
     position: relative;
 
@@ -1051,11 +1047,47 @@ main {
    SOUL BASE LAYOUT
 ========================================= */
 
+.core-stat-grid,
 .soul-grid {
-    --soul-grid-gap: 20px;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--soul-grid-gap);
+}
+
+.soul-section {
+    --soul-grid-gap: 20px;
+}
+
+.core-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+        "attack defense"
+        "energy stamina"
+        "determination determination";
+    margin-bottom: var(--soul-grid-gap);
+}
+
+.core-stat-grid .attack {
+    grid-area: attack;
+}
+
+.core-stat-grid .defense {
+    grid-area: defense;
+}
+
+.core-stat-grid .energy {
+    grid-area: energy;
+}
+
+.core-stat-grid .stamina {
+    grid-area: stamina;
+}
+
+.core-stat-grid .determination {
+    grid-area: determination;
+}
+
+.soul-grid {
+    grid-template-columns: minmax(0, 1fr);
 }
 
 .soul-card {
@@ -1202,7 +1234,6 @@ main {
         min-height: 360px;
     }
 
-    .soul-grid,
     .card-grid,
     .lore-grid {
         grid-template-columns: 1fr;
@@ -1622,26 +1653,26 @@ main {
    SOUL GRID REFINEMENT
 ========================================= */
 
-@media (width > 1000px) {
-    .soul-grid > .hate {
-        grid-column: 1 / -1;
-        justify-self: center;
-        width: calc((100% - var(--soul-grid-gap)) / 2);
+@media (width > 650px) {
+    .soul-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
-@media (min-width: 1100px) {
+@media (width > 1000px) {
+    .core-stat-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2.7fr) minmax(0, 1fr);
+        grid-template-areas:
+            "attack determination energy"
+            "defense determination stamina";
+    }
 
     .soul-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    .determination {
-        grid-column: span 2;
-    }
-
     .soul-grid > .hate {
-        width: calc((200% - var(--soul-grid-gap)) / 3);
+        grid-column: span 2;
     }
 }
 
