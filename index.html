@@ -7,6 +7,28 @@
     <title>Astrochrome Campaign Hub</title>
 
     <link rel="stylesheet" href="css/style.css">
+    <style>
+        #skill-tree .apollo-tree { display:block; width:100%; max-width:720px; margin:auto; overflow:visible; }
+        #skill-tree .tree-lines { fill:none; stroke:rgba(255,255,255,.25); stroke-width:1.5; }
+        #skill-tree .tree-center { fill:var(--character-accent,#ff0000); }
+        #skill-tree .tree-label { fill:currentColor; font-size:16px; font-weight:700; text-anchor:middle; }
+        #skill-tree .tree-node { cursor:pointer; outline:none; }
+        #skill-tree .tree-hit { fill:transparent; }
+        #skill-tree .tree-dot { fill:#f5f5f5; stroke:#aaa; stroke-width:1.5; }
+        #skill-tree .tree-node text { fill:#17171d; font-size:15px; font-weight:700; text-anchor:middle; pointer-events:none; }
+        #skill-tree .tree-node:is(:hover,:focus-visible,.selected) .tree-dot { stroke:var(--character-accent,#ff0000); stroke-width:4; }
+        #skill-tree .tree-legend { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; font-size:.85rem; }
+        #skill-tree .tree-legend span { display:flex; align-items:center; gap:8px; }
+        #skill-tree .tree-key { display:inline-block; width:12px; height:12px; border-radius:50%; background:#f5f5f5; }
+        #skill-tree .center-key { background:var(--character-accent,#ff0000); }
+        #skill-tree .tree-info { margin-top:20px; padding:16px; border:1px solid var(--border); border-radius:12px; }
+        #skill-tree .tree-info p { margin-top:8px; }
+        @media(max-width:650px) {
+            #skill-tree .tree-card { padding:8px; }
+            #skill-tree .tree-label { font-size:19px; }
+            #skill-tree .tree-node text { font-size:19px; }
+        }
+    </style>
 </head>
 
 <body>
@@ -972,6 +994,68 @@
 
         </section>
 
+        <!-- APOLLO SKILL TREE -->
+        <section id="skill-tree" class="page-section skill-tree-section">
+            <div class="section-heading"><h2>Skill Tree</h2></div>
+            <article class="card tree-card">
+                <svg class="apollo-tree" viewBox="0 0 640 640" role="group" aria-label="Apollo's six-path skill tree">
+                    <g class="tree-lines"><polygon points="320.00,272.00 361.57,296.00 361.57,344.00 320.00,368.00 278.43,344.00 278.43,296.00"/>
+<polygon points="320.00,224.00 403.14,272.00 403.14,368.00 320.00,416.00 236.86,368.00 236.86,272.00"/>
+<polygon points="320.00,176.00 444.71,248.00 444.71,392.00 320.00,464.00 195.29,392.00 195.29,248.00"/>
+<polygon points="320.00,128.00 486.28,224.00 486.28,416.00 320.00,512.00 153.72,416.00 153.72,224.00"/>
+<polygon points="320.00,80.00 527.85,200.00 527.85,440.00 320.00,560.00 112.15,440.00 112.15,200.00"/><line x1="320" y1="320" x2="320.00" y2="80.00"/>
+<line x1="320" y1="320" x2="527.85" y2="200.00"/>
+<line x1="320" y1="320" x2="527.85" y2="440.00"/>
+<line x1="320" y1="320" x2="320.00" y2="560.00"/>
+<line x1="320" y1="320" x2="112.15" y2="440.00"/>
+<line x1="320" y1="320" x2="112.15" y2="200.00"/></g>
+                    <circle class="tree-center" cx="320" cy="320" r="23"/>
+                    <text class="tree-label" x="320.00" y="42.00" dy=".35em">Fortitude</text>
+<text class="tree-label" x="560.76" y="181.00" dy=".35em">Defense</text>
+<text class="tree-label" x="560.76" y="459.00" dy=".35em">Health</text>
+<text class="tree-label" x="320.00" y="598.00" dy=".35em">Stamina</text>
+<text class="tree-label" x="79.24" y="459.00" dy=".35em">Strength</text>
+<text class="tree-label" x="79.24" y="181.00" dy=".35em">Animosity</text>
+                    <g class="tree-node" role="button" tabindex="0" aria-label="Fortitude 1" data-path="Fortitude" data-tier="1" transform="translate(320.00 272.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">1</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Fortitude 2" data-path="Fortitude" data-tier="2" transform="translate(320.00 224.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">2</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Fortitude 3" data-path="Fortitude" data-tier="3" transform="translate(320.00 176.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">3</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Fortitude 4" data-path="Fortitude" data-tier="4" transform="translate(320.00 128.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">4</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Fortitude 5" data-path="Fortitude" data-tier="5" transform="translate(320.00 80.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">5</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Defense 1" data-path="Defense" data-tier="1" transform="translate(361.57 296.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">1</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Defense 2" data-path="Defense" data-tier="2" transform="translate(403.14 272.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">2</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Defense 3" data-path="Defense" data-tier="3" transform="translate(444.71 248.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">3</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Defense 4" data-path="Defense" data-tier="4" transform="translate(486.28 224.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">4</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Defense 5" data-path="Defense" data-tier="5" transform="translate(527.85 200.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">5</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Health 1" data-path="Health" data-tier="1" transform="translate(361.57 344.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">1</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Health 2" data-path="Health" data-tier="2" transform="translate(403.14 368.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">2</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Health 3" data-path="Health" data-tier="3" transform="translate(444.71 392.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">3</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Health 4" data-path="Health" data-tier="4" transform="translate(486.28 416.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">4</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Health 5" data-path="Health" data-tier="5" transform="translate(527.85 440.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">5</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Stamina 1" data-path="Stamina" data-tier="1" transform="translate(320.00 368.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">1</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Stamina 2" data-path="Stamina" data-tier="2" transform="translate(320.00 416.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">2</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Stamina 3" data-path="Stamina" data-tier="3" transform="translate(320.00 464.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">3</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Stamina 4" data-path="Stamina" data-tier="4" transform="translate(320.00 512.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">4</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Stamina 5" data-path="Stamina" data-tier="5" transform="translate(320.00 560.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">5</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Strength 1" data-path="Strength" data-tier="1" transform="translate(278.43 344.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">1</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Strength 2" data-path="Strength" data-tier="2" transform="translate(236.86 368.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">2</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Strength 3" data-path="Strength" data-tier="3" transform="translate(195.29 392.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">3</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Strength 4" data-path="Strength" data-tier="4" transform="translate(153.72 416.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">4</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Strength 5" data-path="Strength" data-tier="5" transform="translate(112.15 440.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">5</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Animosity 1" data-path="Animosity" data-tier="1" transform="translate(278.43 296.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">1</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Animosity 2" data-path="Animosity" data-tier="2" transform="translate(236.86 272.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">2</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Animosity 3" data-path="Animosity" data-tier="3" transform="translate(195.29 248.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">3</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Animosity 4" data-path="Animosity" data-tier="4" transform="translate(153.72 224.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">4</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Animosity 5" data-path="Animosity" data-tier="5" transform="translate(112.15 200.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">5</text></g>
+                </svg>
+                <div class="tree-legend"><span><i class="tree-key center-key"></i> Character node</span><span><i class="tree-key"></i> Unlock node</span></div>
+                <div class="tree-info" aria-live="polite">
+                    <h3 class="tree-info-title">Select a node</h3>
+                    <p class="tree-info-cost">SP cost: Pending</p>
+                    <p class="tree-info-description">Select any unlock node to inspect it. Costs and effects await DM confirmation.</p>
+                </div>
+            </article>
+        </section>
+
         <!-- =====================================
              FORMS
         ====================================== -->
@@ -1154,5 +1238,31 @@
     <script src="js/characters.js"></script>
     <script src="js/app.js"></script>
 
+    <script>
+        (() => {
+            const tree = document.getElementById("skill-tree");
+            const nodes = tree.querySelectorAll(".tree-node");
+            function selectNode(node) {
+                nodes.forEach(item => {
+                    item.classList.toggle("selected", item === node);
+                    item.setAttribute("aria-pressed", String(item === node));
+                });
+                const tier = Number(node.dataset.tier);
+                tree.querySelector(".tree-info-title").textContent = node.dataset.path + " " + tier;
+                tree.querySelector(".tree-info-cost").textContent = "SP cost: Pending DM confirmation";
+                tree.querySelector(".tree-info-description").textContent = "Effect: Pending DM confirmation. " + (tier === 1 ? "First node in this path." : "Requires " + node.dataset.path + " " + (tier - 1) + ".");
+            }
+            nodes.forEach(node => {
+                node.setAttribute("aria-pressed", "false");
+                node.addEventListener("click", () => selectNode(node));
+                node.addEventListener("keydown", event => {
+                    if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        selectNode(node);
+                    }
+                });
+            });
+        })();
+    </script>
 </body>
 </html>
