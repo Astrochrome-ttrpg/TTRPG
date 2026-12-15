@@ -3,7 +3,11 @@ window.characterRoster = [
         id: "apollo",
         name: "Apollo",
         player: "Alex",
-        accent: "#FF0000"
+        accent: "#FF0000",
+        temporaryLink: {
+            label: "Temporary Apollo Sheet",
+            url: "https://docs.google.com/presentation/d/1dvqEAUdZUQQkslpxCu9iCjRraVhQgzu-2BGl2dI8tSA/edit?usp=sharing"
+        }
     },
 
     {
