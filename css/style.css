@@ -1041,9 +1041,10 @@ main {
 ========================================= */
 
 .soul-grid {
+    --soul-grid-gap: 20px;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    gap: var(--soul-grid-gap);
 }
 
 .soul-card {
@@ -1606,6 +1607,14 @@ main {
    SOUL GRID REFINEMENT
 ========================================= */
 
+@media (width > 1000px) {
+    .soul-grid > .hate {
+        grid-column: 1 / -1;
+        justify-self: center;
+        width: calc((100% - var(--soul-grid-gap)) / 2);
+    }
+}
+
 @media (min-width: 1100px) {
 
     .soul-grid {
@@ -1616,8 +1625,8 @@ main {
         grid-column: span 2;
     }
 
-    .hate {
-        grid-column: span 2;
+    .soul-grid > .hate {
+        width: calc((200% - var(--soul-grid-gap)) / 3);
     }
 }
 
