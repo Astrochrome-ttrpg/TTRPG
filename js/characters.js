@@ -71,7 +71,7 @@ window.characterRoster = [
         id: "specter",
         name: "Specter",
         player: "Jordan",
-        accent: "#00FFA2",
+        accent: "#5CA692",
         status: "placeholder",
         temporaryLink: {
             label: "Temporary Specter Sheet",
