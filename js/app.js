@@ -563,7 +563,8 @@ function renderCharacterOverview(character, details, isApollo) {
         ...details.profile,
         name: character.name,
         player: character.player,
-        lifeForce: details.stats?.lifeForce
+        lifeForce: details.stats?.lifeForce,
+        baseDamage: details.stats?.baseDamage ?? character.baseDamage
     };
 
     document.querySelectorAll("[data-character-field]").forEach(field => {
