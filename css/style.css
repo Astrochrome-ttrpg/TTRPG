@@ -631,10 +631,38 @@ main {
    CHARACTER SECTION
 ========================================= */
 
+.character-sheet {
+    --sheet-accent-text: color-mix(in srgb, var(--character-accent) 55%, white);
+    --sheet-accent-border: color-mix(in srgb, var(--character-accent) 32%, var(--border));
+}
+
+.character-sheet .section-heading .eyebrow,
+.character-section .section-heading h2,
+.character-sheet .form-number {
+    color: var(--sheet-accent-text);
+}
+
+.character-sheet :where(.card) {
+    border-color: var(--sheet-accent-border);
+    background:
+        linear-gradient(
+            145deg,
+            color-mix(in srgb, var(--character-accent) 12%, transparent),
+            transparent 65%
+        ),
+        var(--panel);
+}
+
 .character-layout {
     display: grid;
     grid-template-columns: minmax(240px, 0.78fr) minmax(360px, 1fr);
     gap: 18px;
+}
+
+@media (width > 1000px) {
+    .character-layout:has(.portrait-frame img:not([hidden])) {
+        grid-template-columns: min(42%, 440px) minmax(0, 1fr);
+    }
 }
 
 .character-section {
@@ -664,41 +692,79 @@ main {
     background:
         linear-gradient(
             180deg,
-            rgba(214, 47, 47, 0.12),
+            color-mix(in srgb, var(--character-accent) 18%, transparent),
             transparent 40%
         ),
         var(--panel);
 }
 
+.character-portrait:has(.portrait-frame img:not([hidden])) {
+    min-height: 0;
+    padding: 10px;
+}
+
 .portrait-placeholder {
     width: 100%;
-    min-height: 452px;
-
     display: flex;
     align-items: center;
     justify-content: center;
+}
 
-    border: 1px dashed rgba(255, 255, 255, 0.15);
+.portrait-frame {
+    --frame-bevel: clamp(12px, 2.5vw, 24px);
+    --frame-trim: #fff4ec;
+    --frame-seam: transparent calc(50% - 0.5px), var(--frame-trim) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px);
+    position: relative;
+    max-width: calc(100% - 2px);
+    border: var(--frame-bevel) solid;
+    border-top-color: color-mix(in srgb, var(--character-accent) 38%, #645050);
+    border-right-color: color-mix(in srgb, var(--character-accent) 28%, black);
+    border-bottom-color: color-mix(in srgb, var(--character-accent) 44%, black);
+    border-left-color: color-mix(in srgb, var(--character-accent) 28%, #aaa);
+    box-shadow: 0 0 0 1px var(--frame-trim);
+}
+
+.portrait-frame:has(img[hidden]) {
+    display: none;
+}
+
+.portrait-frame::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--frame-bevel));
+    pointer-events: none;
+    background:
+        linear-gradient(45deg, var(--frame-seam)) top left,
+        linear-gradient(135deg, var(--frame-seam)) top right,
+        linear-gradient(135deg, var(--frame-seam)) bottom left,
+        linear-gradient(45deg, var(--frame-seam)) bottom right;
+    background-size: var(--frame-bevel) var(--frame-bevel);
+    background-repeat: no-repeat;
+}
+
+.portrait-frame img {
+    width: auto;
+    height: auto;
+    max-height: 452px;
+    border: 1px solid var(--frame-trim);
+}
+
+[data-portrait-placeholder] {
+    border: 1px dashed var(--sheet-accent-border);
     border-radius: 12px;
-
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: 452px;
     color: var(--text-soft);
 
     background:
         radial-gradient(
             circle at center,
-            rgba(214, 47, 47, 0.14),
+            color-mix(in srgb, var(--character-accent) 16%, transparent),
             transparent 55%
         );
 }
-
-.portrait-placeholder img {
-    width: 100%;
-    height: 100%;
-    max-height: 452px;
-
-    object-fit: contain;
-}
-
 
 /* =========================================
    PROFILE
@@ -732,7 +798,7 @@ main {
 }
 
 .profile-list dt {
-    color: var(--text-soft);
+    color: var(--sheet-accent-text);
     font-size: 0.82rem;
 }
 
@@ -768,11 +834,11 @@ main {
     background:
         linear-gradient(
             145deg,
-            rgba(214, 47, 47, 0.18),
-            rgba(214, 47, 47, 0.04)
+            color-mix(in srgb, var(--character-accent) 22%, transparent),
+            color-mix(in srgb, var(--character-accent) 7%, transparent)
         );
 
-    border: 1px solid rgba(255, 59, 59, 0.28);
+    border: 1px solid var(--sheet-accent-border);
     border-radius: 16px;
 
     overflow: hidden;
@@ -787,7 +853,7 @@ main {
     width: 120px;
     height: 120px;
 
-    background: var(--red);
+    background: var(--character-accent);
 
     filter: blur(50px);
     opacity: 0.12;
@@ -811,18 +877,23 @@ main {
     font-size: 1.75rem;
     line-height: 1;
 
-    color: white;
+    color: var(--sheet-accent-text);
 }
 
-.stat-box .stat-value-text {
-    font-size: 1rem;
-    line-height: 1.25;
+.combat-stats [data-character-field="lifeForce"],
+.combat-stats [data-character-field="level"] {
+    color: white;
 }
 
 .character-logo {
     max-width: 100%;
     height: auto;
     margin-top: 4px;
+}
+
+.stat-note {
+    margin-top: 4px;
+    color: var(--text-soft);
 }
 
 .hp-card {
@@ -839,7 +910,7 @@ main {
 .hp-current {
     font-size: 1.75rem;
     font-weight: 700;
-    color: var(--text);
+    color: var(--sheet-accent-text);
 }
 
 .hp-divider {
@@ -864,7 +935,7 @@ main {
 
     background: rgba(0, 0, 0, 0.32);
 
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid var(--sheet-accent-border);
 }
 
 .hp-bar-fill {
@@ -875,11 +946,11 @@ main {
 
     background: linear-gradient(
         90deg,
-        var(--red-dark),
-        var(--red-bright)
+        color-mix(in srgb, var(--character-accent) 70%, black),
+        var(--sheet-accent-text)
     );
 
-    box-shadow: 0 0 16px rgba(255, 59, 59, 0.45);
+    box-shadow: 0 0 16px color-mix(in srgb, var(--character-accent) 45%, transparent);
 }
 
 /* =========================================
@@ -902,110 +973,12 @@ main {
     padding-left: 22px;
 }
 
-
-/* =========================================
-   PLACEHOLDER CHARACTERS
-========================================= */
-
-.placeholder-section {
-    min-height: 56vh;
-}
-
-.placeholder-card {
-    max-width: 760px;
-    margin: 0 auto;
-
-    border-color: color-mix(
-        in srgb,
-        var(--character-accent) 45%,
-        rgba(255, 255, 255, 0.08)
-    );
-
-    background:
-        radial-gradient(
-            circle at top right,
-            color-mix(
-                in srgb,
-                var(--character-accent) 18%,
-                transparent
-            ),
-            transparent 36%
-        ),
-        var(--panel);
-}
-
-.placeholder-card h2 {
-    margin: 6px 0 18px;
-
-    color: var(--character-accent);
-    font-size: clamp(2.3rem, 5vw, 4rem);
-    line-height: 1;
-}
-
-.placeholder-card .eyebrow {
-    color: var(--character-accent);
-}
-
-.placeholder-meta {
+.sheet-empty {
+    grid-column: 1 / -1;
     margin: 0;
-
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-}
-
-.placeholder-meta > div {
-    padding: 14px;
-
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 10px;
-
-    background: rgba(255, 255, 255, 0.03);
-}
-
-.placeholder-meta dt {
     color: var(--text-soft);
-    font-size: 0.78rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
 }
 
-.placeholder-meta dd {
-    margin: 4px 0 0;
-
-    display: flex;
-    align-items: center;
-    gap: 8px;
-
-    color: var(--text);
-    font-weight: 800;
-}
-
-.accent-swatch {
-    width: 14px;
-    height: 14px;
-
-    border-radius: 999px;
-    box-shadow: 0 0 14px var(--character-accent);
-}
-
-.placeholder-message {
-    margin: 24px 0 0;
-    padding: 18px;
-
-    color: var(--text-soft);
-    font-size: 1.05rem;
-
-    border-left: 3px solid var(--character-accent);
-    border-radius: 8px;
-
-    background: color-mix(
-        in srgb,
-        var(--character-accent) 8%,
-        transparent
-    );
-}
 
 .temporary-character-link {
     width: fit-content;
@@ -1061,9 +1034,15 @@ main {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas:
         "attack defense"
+        "energy stamina";
+    margin-bottom: var(--soul-grid-gap);
+}
+
+.core-stat-grid:has(.determination:not([hidden])) {
+    grid-template-areas:
+        "attack defense"
         "energy stamina"
         "determination determination";
-    margin-bottom: var(--soul-grid-gap);
 }
 
 .core-stat-grid .attack {
@@ -1230,7 +1209,13 @@ main {
         min-height: 420px;
     }
 
-    .portrait-placeholder {
+    .character-portrait:has(.portrait-frame img:not([hidden])) {
+        justify-self: center;
+        width: fit-content;
+        max-width: 100%;
+    }
+
+    [data-portrait-placeholder] {
         min-height: 360px;
     }
 
@@ -1299,15 +1284,11 @@ main {
         padding: 10px;
     }
 
-    .placeholder-meta {
-        grid-template-columns: 1fr;
-    }
-
     .combat-stats .stat-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .alignment-card {
+    .level-card {
         grid-column: 1 / -1;
     }
 
@@ -1661,6 +1642,11 @@ main {
 
 @media (width > 1000px) {
     .core-stat-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-areas: "attack defense energy stamina";
+    }
+
+    .core-stat-grid:has(.determination:not([hidden])) {
         grid-template-columns: minmax(0, 1fr) minmax(0, 2.7fr) minmax(0, 1fr);
         grid-template-areas:
             "attack determination energy"

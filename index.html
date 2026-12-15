@@ -8,21 +8,43 @@
 
     <link rel="stylesheet" href="css/style.css">
     <style>
-        #skill-tree .apollo-tree { display:block; width:100%; max-width:720px; margin:auto; overflow:visible; }
-        #skill-tree .tree-lines { fill:none; stroke:rgba(255,255,255,.25); stroke-width:1.5; }
-        #skill-tree .tree-center { fill:var(--character-accent,#ff0000); }
-        #skill-tree .tree-label { fill:currentColor; font-size:16px; font-weight:700; text-anchor:middle; }
+        #skill-tree .character-tree { display:block; width:100%; max-width:720px; margin:auto; overflow:visible; }
+        #skill-tree { --tree-node-fill: color-mix(in srgb, var(--character-accent) 25%, white); }
+        #skill-tree .tree-lines { fill:none; stroke:color-mix(in srgb, var(--sheet-accent-text) 45%, transparent); stroke-width:1.5; }
+        #skill-tree .tree-center { fill:var(--character-accent); }
+        #skill-tree .tree-label { fill:var(--sheet-accent-text); font-size:16px; font-weight:700; text-anchor:middle; }
         #skill-tree .tree-node { cursor:pointer; outline:none; }
         #skill-tree .tree-hit { fill:transparent; }
-        #skill-tree .tree-dot { fill:#f5f5f5; stroke:#aaa; stroke-width:1.5; }
+        #skill-tree .tree-dot { fill:var(--tree-node-fill); stroke:var(--sheet-accent-text); stroke-width:1.5; }
         #skill-tree .tree-node text { fill:#17171d; font-size:15px; font-weight:700; text-anchor:middle; pointer-events:none; }
-        #skill-tree .tree-node:is(:hover,:focus-visible,.selected) .tree-dot { stroke:var(--character-accent,#ff0000); stroke-width:4; }
+        #skill-tree .tree-node:is(:hover,:focus-visible,.selected) .tree-dot { fill:var(--sheet-accent-text); stroke:var(--character-accent); stroke-width:4; }
         #skill-tree .tree-legend { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; font-size:.85rem; }
         #skill-tree .tree-legend span { display:flex; align-items:center; gap:8px; }
-        #skill-tree .tree-key { display:inline-block; width:12px; height:12px; border-radius:50%; background:#f5f5f5; }
-        #skill-tree .center-key { background:var(--character-accent,#ff0000); }
-        #skill-tree .tree-info { margin-top:20px; padding:16px; border:1px solid var(--border); border-radius:12px; }
+        #skill-tree .tree-key { display:inline-block; width:12px; height:12px; border-radius:50%; background:var(--tree-node-fill); }
+        #skill-tree .center-key { background:var(--character-accent); }
+        #skill-tree .tree-info { margin-top:20px; padding:24px 16px; border:1px solid var(--sheet-accent-border); border-radius:12px; }
+        #skill-tree .tree-info-title { color:var(--sheet-accent-text); }
         #skill-tree .tree-info p { margin-top:8px; }
+        @media (min-width: 900px) {
+            #skill-tree .tree-card {
+                display: grid;
+                grid-template-columns: minmax(0, 720px) clamp(240px, 25vw, 320px);
+                grid-template-areas:
+                    "tree details"
+                    "legend .";
+                gap: 12px 24px;
+                justify-content: center;
+                align-items: start;
+            }
+
+            #skill-tree .character-tree { grid-area: tree; }
+            #skill-tree .tree-legend { grid-area: legend; }
+            #skill-tree .tree-info {
+                grid-area: details;
+                align-self: center;
+                margin-top: 0;
+            }
+        }
         @media(max-width:650px) {
             #skill-tree .tree-card { padding:8px; }
             #skill-tree .tree-label { font-size:19px; }
@@ -361,7 +383,7 @@
         </section>
 
 
-        <div class="apollo-view apollo-only" hidden>
+        <div class="character-sheet" hidden>
 
         <!-- =====================================
              CHARACTER
@@ -371,16 +393,17 @@
 
             <div class="section-heading">
                 <p class="eyebrow">Character Overview</p>
-                <h2>Apollo</h2>
+                <h2 data-character-field="name"></h2>
             </div>
 
             <div class="character-layout">
 
                 <article class="character-portrait card">
                     <div class="portrait-placeholder">
-                        <img
-                            src="images/ApolloHeroForge.png"
-                            alt="Apollo character portrait">
+                        <div class="portrait-frame">
+                            <img data-character-image="portrait" alt="" hidden>
+                        </div>
+                        <span data-portrait-placeholder>No portrait yet</span>
                     </div>
                 </article>
 
@@ -395,9 +418,9 @@
                             <span class="stat-label">HP</span>
 
                             <div class="hp-value">
-                                <span class="hp-current">375</span>
+                                <span class="hp-current"></span>
                                 <span class="hp-divider">/</span>
-                                <span class="hp-max">375</span>
+                                <span class="hp-max"></span>
                             </div>
 
                             <div class="hp-bar">
@@ -407,12 +430,14 @@
 
                         <div class="stat-box">
                             <span class="stat-label">Life Force</span>
-                            <strong>1575</strong>
+                            <strong data-character-field="lifeForce"></strong>
                         </div>
 
                         <div class="stat-box">
                             <span class="stat-label">Character Logo</span>
-                            <svg class="character-logo" width="56" height="56" viewBox="0 0 160 160" role="img" aria-labelledby="apollo-logo-title">
+                            <span class="stat-note" data-logo-placeholder hidden>No logo yet</span>
+                            <img class="character-logo" data-character-image="logo" alt="" width="56" height="56" hidden>
+                            <svg class="character-logo" data-apollo-logo hidden width="56" height="56" viewBox="0 0 160 160" role="img" aria-labelledby="apollo-logo-title">
                             <title id="apollo-logo-title">Apollo's emblem</title>
                             <defs>
                             <radialGradient id="apollo-logo-glass" cx=".49" cy=".45" r=".61">
@@ -456,9 +481,9 @@
                             </svg>
                         </div>
 
-                        <div class="stat-box alignment-card">
-                            <span class="stat-label">Alignment</span>
-                            <strong class="stat-value-text">Neutral Good</strong>
+                        <div class="stat-box level-card">
+                            <span class="stat-label">Level</span>
+                            <strong data-character-field="level"></strong>
                         </div>
 
                     </div>
@@ -473,44 +498,45 @@
                     <dl class="profile-list">
                         <div>
                             <dt>Player</dt>
-                            <dd>Alex</dd>
+                            <dd data-character-field="player"></dd>
                         </div>
 
                         <div>
                             <dt>Character</dt>
-                            <dd>Apollo</dd>
+                            <dd data-character-field="name"></dd>
                         </div>
 
                         <div>
                             <dt>Race</dt>
-                            <dd>Human</dd>
+                            <dd data-character-field="race"></dd>
                         </div>
 
                         <div>
                             <dt>Class</dt>
-                            <dd>Sorcerer</dd>
+                            <dd data-character-field="characterClass"></dd>
                         </div>
 
                         <div>
-                            <dt>Level</dt>
-                            <dd>10</dd>
+                            <dt>Alignment</dt>
+                            <dd data-character-field="alignment"></dd>
                         </div>
 
                         <div>
                             <dt>Age</dt>
-                            <dd>27</dd>
+                            <dd data-character-field="age"></dd>
                         </div>
 
                         <div>
                             <dt>Height</dt>
-                            <dd>6'5"</dd>
+                            <dd data-character-field="height"></dd>
                         </div>
 
                         <div>
                             <dt>Weight</dt>
-                            <dd>194 lbs</dd>
+                            <dd data-character-field="weight"></dd>
                         </div>
                     </dl>
+                    <a class="temporary-character-link" target="_blank" rel="noopener" hidden></a>
 
                 </article>
 
@@ -531,33 +557,33 @@
             </div>
 
             <div class="core-stat-grid">
-                <div class="stat-box attack">
+                <div class="stat-box attack" data-core-stat="attack">
                     <span class="stat-label">Attack</span>
-                    <strong>19</strong>
-                    <span class="stat-label">CN: 9</span>
+                    <strong></strong>
+                    <span class="stat-label" data-stat-cn></span>
                 </div>
 
-                <div class="stat-box defense">
+                <div class="stat-box defense" data-core-stat="defense">
                     <span class="stat-label">Defense</span>
-                    <strong>30</strong>
-                    <span class="stat-label">CN: 14</span>
+                    <strong></strong>
+                    <span class="stat-label" data-stat-cn></span>
                 </div>
 
-                <div class="stat-box energy">
+                <div class="stat-box energy" data-core-stat="energy">
                     <span class="stat-label">Energy</span>
-                    <strong>35</strong>
-                    <span class="stat-label">CN: 6</span>
+                    <strong></strong>
+                    <span class="stat-label" data-stat-cn></span>
                 </div>
 
-                <div class="stat-box stamina">
+                <div class="stat-box stamina" data-core-stat="stamina">
                     <span class="stat-label">Stamina</span>
-                    <strong>15</strong>
-                    <span class="stat-label">CN: 7</span>
+                    <strong></strong>
+                    <span class="stat-label" data-stat-cn></span>
                 </div>
 
                 <!-- DETERMINATION -->
 
-                <article class="soul-card determination">
+                <article class="soul-card determination apollo-only" hidden>
 
                     <header class="soul-card-header">
                         <div>
@@ -589,9 +615,17 @@
                     </div>
 
                 </article>
+
+                <template id="additional-stat-card">
+                    <div class="stat-box" hidden>
+                        <span class="stat-label" data-stat-name></span>
+                        <strong></strong>
+                        <span class="stat-label" data-stat-cn></span>
+                    </div>
+                </template>
             </div>
 
-            <div class="soul-grid">
+            <div class="soul-grid apollo-only" hidden>
 
                 <!-- BRAVERY -->
 
@@ -941,30 +975,7 @@
                     <h2>Skills</h2>
                 </div>
 
-                <div class="card-grid">
-
-                    <article class="card">
-                        <h3>Parkour</h3>
-                        <p>
-                            Increased mobility and faster movement.
-                        </p>
-                    </article>
-
-                    <article class="card">
-                        <h3>Creativity</h3>
-                        <p>
-                            More intricate ideas for weapons and attacks.
-                        </p>
-                    </article>
-
-                    <article class="card">
-                        <h3>Energy Boost</h3>
-                        <p>
-                            Increases Energy stat.
-                        </p>
-                    </article>
-
-                </div>
+                <div class="card-grid" data-character-cards="skills"></div>
             </div>
 
 
@@ -973,32 +984,15 @@
                     <h2>Abilities</h2>
                 </div>
 
-                <div class="card-grid">
-
-                    <article class="card">
-                        <h3>Flight</h3>
-                        <p>
-                            Use energy to achieve controlled flight.
-                        </p>
-                    </article>
-
-                    <article class="card">
-                        <h3>Energy Control</h3>
-                        <p>
-                            Channel emotional energy into attacks,
-                            manifestations and other abilities.
-                        </p>
-                    </article>
-
-                </div>
+                <div class="card-grid" data-character-cards="abilities"></div>
 
         </section>
 
-        <!-- APOLLO SKILL TREE -->
+        <!-- SKILL TREE -->
         <section id="skill-tree" class="page-section skill-tree-section">
             <div class="section-heading"><h2>Skill Tree</h2></div>
             <article class="card tree-card">
-                <svg class="apollo-tree" viewBox="0 0 640 640" role="group" aria-label="Apollo's six-path skill tree">
+                <svg class="character-tree" viewBox="0 0 640 640" role="group" aria-label="Six-path skill tree">
                     <g class="tree-lines"><polygon points="320.00,272.00 361.57,296.00 361.57,344.00 320.00,368.00 278.43,344.00 278.43,296.00"/>
 <polygon points="320.00,224.00 403.14,272.00 403.14,368.00 320.00,416.00 236.86,368.00 236.86,272.00"/>
 <polygon points="320.00,176.00 444.71,248.00 444.71,392.00 320.00,464.00 195.29,392.00 195.29,248.00"/>
@@ -1010,42 +1004,42 @@
 <line x1="320" y1="320" x2="112.15" y2="440.00"/>
 <line x1="320" y1="320" x2="112.15" y2="200.00"/></g>
                     <circle class="tree-center" cx="320" cy="320" r="23"/>
-                    <text class="tree-label" x="320.00" y="42.00" dy=".35em">Fortitude</text>
-<text class="tree-label" x="560.76" y="181.00" dy=".35em">Defense</text>
-<text class="tree-label" x="560.76" y="459.00" dy=".35em">Health</text>
-<text class="tree-label" x="320.00" y="598.00" dy=".35em">Stamina</text>
-<text class="tree-label" x="79.24" y="459.00" dy=".35em">Strength</text>
-<text class="tree-label" x="79.24" y="181.00" dy=".35em">Animosity</text>
-                    <g class="tree-node" role="button" tabindex="0" aria-label="Fortitude 1" data-path="Fortitude" data-tier="1" transform="translate(320.00 272.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">1</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Fortitude 2" data-path="Fortitude" data-tier="2" transform="translate(320.00 224.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">2</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Fortitude 3" data-path="Fortitude" data-tier="3" transform="translate(320.00 176.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">3</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Fortitude 4" data-path="Fortitude" data-tier="4" transform="translate(320.00 128.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">4</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Fortitude 5" data-path="Fortitude" data-tier="5" transform="translate(320.00 80.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">5</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Defense 1" data-path="Defense" data-tier="1" transform="translate(361.57 296.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">1</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Defense 2" data-path="Defense" data-tier="2" transform="translate(403.14 272.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">2</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Defense 3" data-path="Defense" data-tier="3" transform="translate(444.71 248.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">3</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Defense 4" data-path="Defense" data-tier="4" transform="translate(486.28 224.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">4</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Defense 5" data-path="Defense" data-tier="5" transform="translate(527.85 200.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">5</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Health 1" data-path="Health" data-tier="1" transform="translate(361.57 344.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">1</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Health 2" data-path="Health" data-tier="2" transform="translate(403.14 368.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">2</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Health 3" data-path="Health" data-tier="3" transform="translate(444.71 392.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">3</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Health 4" data-path="Health" data-tier="4" transform="translate(486.28 416.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">4</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Health 5" data-path="Health" data-tier="5" transform="translate(527.85 440.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">5</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Stamina 1" data-path="Stamina" data-tier="1" transform="translate(320.00 368.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">1</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Stamina 2" data-path="Stamina" data-tier="2" transform="translate(320.00 416.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">2</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Stamina 3" data-path="Stamina" data-tier="3" transform="translate(320.00 464.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">3</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Stamina 4" data-path="Stamina" data-tier="4" transform="translate(320.00 512.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">4</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Stamina 5" data-path="Stamina" data-tier="5" transform="translate(320.00 560.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">5</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Strength 1" data-path="Strength" data-tier="1" transform="translate(278.43 344.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">1</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Strength 2" data-path="Strength" data-tier="2" transform="translate(236.86 368.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">2</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Strength 3" data-path="Strength" data-tier="3" transform="translate(195.29 392.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">3</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Strength 4" data-path="Strength" data-tier="4" transform="translate(153.72 416.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">4</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Strength 5" data-path="Strength" data-tier="5" transform="translate(112.15 440.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">5</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Animosity 1" data-path="Animosity" data-tier="1" transform="translate(278.43 296.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">1</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Animosity 2" data-path="Animosity" data-tier="2" transform="translate(236.86 272.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">2</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Animosity 3" data-path="Animosity" data-tier="3" transform="translate(195.29 248.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">3</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Animosity 4" data-path="Animosity" data-tier="4" transform="translate(153.72 224.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">4</text></g>
-<g class="tree-node" role="button" tabindex="0" aria-label="Animosity 5" data-path="Animosity" data-tier="5" transform="translate(112.15 200.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">5</text></g>
+                    <text class="tree-label" data-path="1" x="320" y="22" dy=".35em">Path 1</text>
+                    <text class="tree-label" data-path="2" x="576" y="164" dy=".35em">Path 2</text>
+                    <text class="tree-label" data-path="3" x="576" y="476" dy=".35em">Path 3</text>
+                    <text class="tree-label" data-path="4" x="320" y="618" dy=".35em">Path 4</text>
+                    <text class="tree-label" data-path="5" x="64" y="476" dy=".35em">Path 5</text>
+                    <text class="tree-label" data-path="6" x="64" y="164" dy=".35em">Path 6</text>
+                    <g class="tree-node" role="button" tabindex="0" aria-label="Path 1, tier 1" data-path="1" data-tier="1" transform="translate(320.00 272.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">1</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 1, tier 2" data-path="1" data-tier="2" transform="translate(320.00 224.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">2</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 1, tier 3" data-path="1" data-tier="3" transform="translate(320.00 176.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">3</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 1, tier 4" data-path="1" data-tier="4" transform="translate(320.00 128.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">4</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 1, tier 5" data-path="1" data-tier="5" transform="translate(320.00 80.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">5</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 2, tier 1" data-path="2" data-tier="1" transform="translate(361.57 296.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">1</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 2, tier 2" data-path="2" data-tier="2" transform="translate(403.14 272.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">2</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 2, tier 3" data-path="2" data-tier="3" transform="translate(444.71 248.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">3</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 2, tier 4" data-path="2" data-tier="4" transform="translate(486.28 224.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">4</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 2, tier 5" data-path="2" data-tier="5" transform="translate(527.85 200.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">5</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 3, tier 1" data-path="3" data-tier="1" transform="translate(361.57 344.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">1</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 3, tier 2" data-path="3" data-tier="2" transform="translate(403.14 368.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">2</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 3, tier 3" data-path="3" data-tier="3" transform="translate(444.71 392.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">3</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 3, tier 4" data-path="3" data-tier="4" transform="translate(486.28 416.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">4</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 3, tier 5" data-path="3" data-tier="5" transform="translate(527.85 440.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">5</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 4, tier 1" data-path="4" data-tier="1" transform="translate(320.00 368.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">1</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 4, tier 2" data-path="4" data-tier="2" transform="translate(320.00 416.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">2</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 4, tier 3" data-path="4" data-tier="3" transform="translate(320.00 464.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">3</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 4, tier 4" data-path="4" data-tier="4" transform="translate(320.00 512.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">4</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 4, tier 5" data-path="4" data-tier="5" transform="translate(320.00 560.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">5</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 5, tier 1" data-path="5" data-tier="1" transform="translate(278.43 344.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">1</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 5, tier 2" data-path="5" data-tier="2" transform="translate(236.86 368.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">2</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 5, tier 3" data-path="5" data-tier="3" transform="translate(195.29 392.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">3</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 5, tier 4" data-path="5" data-tier="4" transform="translate(153.72 416.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">4</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 5, tier 5" data-path="5" data-tier="5" transform="translate(112.15 440.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">5</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 6, tier 1" data-path="6" data-tier="1" transform="translate(278.43 296.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">1</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 6, tier 2" data-path="6" data-tier="2" transform="translate(236.86 272.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">2</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 6, tier 3" data-path="6" data-tier="3" transform="translate(195.29 248.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">3</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 6, tier 4" data-path="6" data-tier="4" transform="translate(153.72 224.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">4</text></g>
+<g class="tree-node" role="button" tabindex="0" aria-label="Path 6, tier 5" data-path="6" data-tier="5" transform="translate(112.15 200.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">5</text></g>
                 </svg>
                 <div class="tree-legend"><span><i class="tree-key center-key"></i> Character node</span><span><i class="tree-key"></i> Unlock node</span></div>
                 <div class="tree-info" aria-live="polite">
@@ -1067,58 +1061,10 @@
                 <h2>Forms</h2>
             </div>
 
-            <div class="card-grid">
-
-                <article class="form-card card">
-                    <p class="form-number">Form 1</p>
-                    <h3>Determined</h3>
-                    <p>
-                        Apollo's established Determination-based form.
-                    </p>
-                </article>
-
-            </div>
+            <div class="card-grid" data-character-cards="forms"></div>
 
         </section>
 
-        </div>
-
-
-        <section
-            class="page-section placeholder-section"
-            hidden>
-            <article class="placeholder-card card">
-                <p class="eyebrow">Character Overview</p>
-                <h2 class="placeholder-name"></h2>
-
-                <dl class="placeholder-meta">
-                    <div>
-                        <dt>Player</dt>
-                        <dd class="placeholder-player"></dd>
-                    </div>
-
-                    <div>
-                        <dt>Accent</dt>
-                        <dd>
-                            <span class="accent-swatch"></span>
-                            <span class="placeholder-accent"></span>
-                        </dd>
-                    </div>
-                </dl>
-
-                <p class="placeholder-message">
-                    Character data coming soon.
-                </p>
-
-                <a
-                    class="temporary-character-link"
-                    href="#"
-                    target="_blank"
-                    rel="noopener"
-                    hidden>
-                </a>
-            </article>
-        </section>
 
 
 
@@ -1126,7 +1072,7 @@
              INVENTORY
         ====================================== -->
 
-        <section id="inventory" class="page-section inventory-section apollo-only" hidden>
+        <section id="inventory" class="page-section inventory-section">
 
             <div class="section-heading">
                 <p class="eyebrow">Equipment</p>
@@ -1134,9 +1080,7 @@
             </div>
 
             <div class="card">
-                <ul class="inventory-list">
-                    <li>Inventory item placeholder</li>
-                </ul>
+                <ul class="inventory-list" data-character-list="inventory"></ul>
             </div>
 
         </section>
@@ -1147,7 +1091,7 @@
              LORE
         ====================================== -->
 
-        <section id="lore" class="page-section lore-section apollo-only" hidden>
+        <section id="lore" class="page-section lore-section">
 
             <div class="section-heading">
                 <p class="eyebrow">Character Archive</p>
@@ -1162,13 +1106,7 @@
 
                     <h3>Personality</h3>
 
-                    <ul>
-                        <li>Determined</li>
-                        <li>Kind-hearted</li>
-                        <li>Short-fused</li>
-                        <li>Laid-back / relaxed</li>
-                        <li>Internally energetic</li>
-                    </ul>
+                    <ul data-character-list="personality"></ul>
 
                 </article>
 
@@ -1177,17 +1115,7 @@
 
                     <h3>Appearance</h3>
 
-                    <ul>
-                        <li>Brown hair with black tips</li>
-                        <li>
-                            Black and red outer jacket with shoulder padding
-                        </li>
-                        <li>Dark red hoodie</li>
-                        <li>Black shirt</li>
-                        <li>Black gloves</li>
-                        <li>Black pants</li>
-                        <li>Black / dark-red shoes</li>
-                    </ul>
+                    <ul data-character-list="appearance"></ul>
 
                 </article>
 
@@ -1196,28 +1124,7 @@
 
                     <h3>Backstory</h3>
 
-                    <p>
-                        Growing up in a loving home, Apollo cared deeply
-                        for his family. However, his parents expected great
-                        things from their only child, placing considerable
-                        pressure on him.
-                    </p>
-
-                    <p>
-                        When Apollo was 23, his parents died in a tragic
-                        accident. Left with himself and the expectations
-                        they had placed upon him, Apollo left home to pursue
-                        something grand.
-                    </p>
-
-                    <p>
-                        He decided to become a hero for hire. Through
-                        training, Apollo learned to harness his emotions
-                        into raw energy, beginning with the Determination
-                        that drove him to make a name for himself and make
-                        his parents proud.
-                    </p>
-
+                    <div data-character-story></div>
                 </article>
 
 
@@ -1225,6 +1132,8 @@
 
         </section>
 
+
+        </div>
 
     </main>
 
@@ -1238,31 +1147,5 @@
     <script src="js/characters.js"></script>
     <script src="js/app.js"></script>
 
-    <script>
-        (() => {
-            const tree = document.getElementById("skill-tree");
-            const nodes = tree.querySelectorAll(".tree-node");
-            function selectNode(node) {
-                nodes.forEach(item => {
-                    item.classList.toggle("selected", item === node);
-                    item.setAttribute("aria-pressed", String(item === node));
-                });
-                const tier = Number(node.dataset.tier);
-                tree.querySelector(".tree-info-title").textContent = node.dataset.path + " " + tier;
-                tree.querySelector(".tree-info-cost").textContent = "SP cost: Pending DM confirmation";
-                tree.querySelector(".tree-info-description").textContent = "Effect: Pending DM confirmation. " + (tier === 1 ? "First node in this path." : "Requires " + node.dataset.path + " " + (tier - 1) + ".");
-            }
-            nodes.forEach(node => {
-                node.setAttribute("aria-pressed", "false");
-                node.addEventListener("click", () => selectNode(node));
-                node.addEventListener("keydown", event => {
-                    if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        selectNode(node);
-                    }
-                });
-            });
-        })();
-    </script>
 </body>
 </html>

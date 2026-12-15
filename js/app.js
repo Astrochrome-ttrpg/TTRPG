@@ -2,6 +2,7 @@ const campaignSections = window.campaignSections || [];
 const campaignTools = window.campaignTools || [];
 const roster = window.characterRoster || [];
 const characterDetails = window.characterDetails || {};
+const skillTreeSelections = new Map();
 
 const appState = {
     activeCampaignView: "home",
@@ -76,11 +77,12 @@ function renderHeaderForCampaign(section) {
 
     if (subtitleElement) {
         subtitleElement.textContent = section.subtitle;
+        subtitleElement.hidden = false;
     }
 }
 
 
-function renderHeaderForCharacter(character) {
+function renderHeaderForCharacter(character, profile) {
     const eyebrowElement = document.querySelector(".character-title .eyebrow");
     const nameElement = document.querySelector(".character-title h1");
     const subtitleElement = document.querySelector(".character-subtitle");
@@ -94,8 +96,10 @@ function renderHeaderForCharacter(character) {
     }
 
     if (subtitleElement) {
-        subtitleElement.innerHTML =
-            character.subtitle || "Character data coming soon";
+        const { race, characterClass, level, alignment } = profile;
+        const description = [race, characterClass, level == null ? null : `Level ${level}`, alignment];
+        subtitleElement.textContent = description.filter(Boolean).join(" • ");
+        subtitleElement.hidden = !subtitleElement.textContent;
     }
 }
 
@@ -504,64 +508,48 @@ function setCharacterAreaVisible(isVisible) {
         characterSelectorSection.hidden = !isVisible;
     }
 
-    if (!isVisible) {
-        setApolloContentVisible(false);
-        renderPlaceholder(null);
-    }
+    document.querySelector(".character-sheet").hidden = !isVisible;
 }
 
 
-function setApolloContentVisible(isVisible) {
-    const apolloOnlySections = document.querySelectorAll(".apollo-only");
+function renderCharacterOverview(character, details, isApollo) {
+    const fields = {
+        ...details.profile,
+        name: character.name,
+        player: character.player,
+        lifeForce: details.stats?.lifeForce
+    };
 
-    apolloOnlySections.forEach((section) => {
-        section.hidden = !isVisible;
+    document.querySelectorAll("[data-character-field]").forEach(field => {
+        field.textContent = fields[field.dataset.characterField] ?? "—";
     });
-}
 
-
-function renderPlaceholder(character) {
-    const placeholderSection = document.querySelector(".placeholder-section");
-    const nameElement = document.querySelector(".placeholder-name");
-    const playerElement = document.querySelector(".placeholder-player");
-    const accentElement = document.querySelector(".placeholder-accent");
-    const accentSwatch = document.querySelector(".accent-swatch");
-    const temporaryLink = document.querySelector(".temporary-character-link");
-
-    if (!placeholderSection) {
-        return;
-    }
-
-    placeholderSection.hidden =
-        !character || character.status !== "placeholder";
-
-    if (!character) {
-        return;
-    }
-
-    if (nameElement) {
-        nameElement.textContent = character.name;
-    }
-
-    if (playerElement) {
-        playerElement.textContent = character.player;
-    }
-
-    if (accentElement) {
-        accentElement.textContent = character.accent;
-    }
-
-    if (accentSwatch) {
-        accentSwatch.style.background = character.accent;
-    }
-
-    if (temporaryLink) {
-        temporaryLink.hidden = !character.temporaryLink;
-
-        if (character.temporaryLink) {
-            temporaryLink.href = character.temporaryLink.url;
-            temporaryLink.textContent = character.temporaryLink.label;
+    document.querySelectorAll("[data-character-image]").forEach(image => {
+        const kind = image.dataset.characterImage;
+        const source = details[kind];
+        image.hidden = !source;
+        if (source) {
+            image.src = source;
+            image.alt = `${character.name} character ${kind}`;
+        } else {
+            image.removeAttribute("src");
+            image.alt = "";
         }
+    });
+
+    document.querySelector("[data-portrait-placeholder]").hidden = Boolean(details.portrait);
+    const showApolloLogo = isApollo && !details.logo;
+    document.querySelector("[data-apollo-logo]").toggleAttribute("hidden", !showApolloLogo);
+    document.querySelector("[data-logo-placeholder]").hidden = showApolloLogo || Boolean(details.logo);
+
+    const temporaryLink = document.querySelector(".temporary-character-link");
+    const link = character.temporaryLink;
+    temporaryLink.hidden = !link;
+    temporaryLink.textContent = link?.label ?? "";
+    if (link) {
+        temporaryLink.href = link.url;
+    } else {
+        temporaryLink.removeAttribute("href");
     }
 }
 
@@ -571,24 +559,151 @@ function renderHP(stats) {
     const maxHPElement = document.querySelector(".hp-max");
     const hpBarFill = document.querySelector(".hp-bar-fill");
 
-    if (!stats) {
-        return;
-    }
-
-    const hpPercent =
-        (stats.currentHP / stats.maxHP) * 100;
+    const { currentHP, maxHP } = stats;
+    const hpPercent = currentHP != null && maxHP > 0 ? (currentHP / maxHP) * 100 : 0;
 
     if (currentHPElement) {
-        currentHPElement.textContent = stats.currentHP;
+        currentHPElement.textContent = currentHP ?? "—";
     }
 
     if (maxHPElement) {
-        maxHPElement.textContent = stats.maxHP;
+        maxHPElement.textContent = maxHP ?? "—";
     }
 
     if (hpBarFill) {
         hpBarFill.style.width = `${hpPercent}%`;
     }
+}
+
+
+function setupCoreStats() {
+    const template = document.getElementById("additional-stat-card");
+    for (let number = 5; number <= 12; number++) {
+        const card = template.content.firstElementChild.cloneNode(true);
+        card.dataset.coreStat = `stat${number}`;
+        card.dataset.statNumber = number;
+        template.before(card);
+    }
+}
+
+
+function renderCoreStats(stats, isApollo) {
+    document.querySelectorAll("[data-core-stat]").forEach(card => {
+        const stat = stats[card.dataset.coreStat];
+        const name = card.querySelector("[data-stat-name]");
+        if (name) {
+            card.hidden = isApollo;
+            name.textContent = stat?.name ?? `Stat ${card.dataset.statNumber}`;
+        }
+
+        const pending = isApollo ? "—" : "TBD";
+        card.querySelector("strong").textContent = stat?.value ?? pending;
+        card.querySelector("[data-stat-cn]").textContent = `CN: ${stat?.cn ?? pending}`;
+    });
+}
+
+
+function renderCharacterContent(details) {
+    document.querySelectorAll("[data-character-cards]").forEach(container => {
+        const kind = container.dataset.characterCards;
+        const entries = details[kind] || [];
+        container.replaceChildren();
+
+        if (!entries.length) {
+            const empty = document.createElement("p");
+            empty.className = "card sheet-empty";
+            empty.textContent = `No ${kind} recorded.`;
+            container.append(empty);
+        }
+
+        entries.forEach(({ name, description }, index) => {
+            const card = document.createElement("article");
+            card.className = "card";
+            if (kind === "forms") {
+                card.classList.add("form-card");
+                const number = document.createElement("p");
+                number.className = "form-number";
+                number.textContent = `Form ${index + 1}`;
+                card.append(number);
+            }
+            const title = document.createElement("h3");
+            title.textContent = name;
+            const body = document.createElement("p");
+            body.textContent = description;
+            card.append(title, body);
+            container.append(card);
+        });
+    });
+
+    document.querySelectorAll("[data-character-list], [data-character-story]").forEach(container => {
+        const key = container.dataset.characterList || "backstory";
+        const entries = details[key]?.length ? details[key] : ["No details recorded."];
+        const tag = container.hasAttribute("data-character-list") ? "li" : "p";
+        container.replaceChildren(...entries.map(text => {
+            const entry = document.createElement(tag);
+            entry.textContent = text;
+            return entry;
+        }));
+    });
+}
+
+
+function renderSkillTree(character) {
+    const tree = document.getElementById("skill-tree");
+    const selected = skillTreeSelections.get(character.id);
+    const paths = characterDetails[character.id]?.skillTreePaths || [];
+    const pathName = path => paths[Number(path) - 1];
+    const nodeName = (path, tier) => {
+        const name = pathName(path);
+        return name ? `${name} ${tier}` : `Path ${path}, tier ${tier}`;
+    };
+
+    tree.querySelector(".character-tree").setAttribute("aria-label", `${character.name}'s six-path skill tree`);
+    tree.querySelectorAll(".tree-label").forEach(label => {
+        const { path } = label.dataset;
+        label.textContent = pathName(path) ?? `Path ${path}`;
+    });
+    tree.querySelectorAll(".tree-node").forEach(node => {
+        const isSelected = node === selected;
+        node.classList.toggle("selected", isSelected);
+        node.setAttribute("aria-pressed", String(isSelected));
+        node.setAttribute("aria-label", nodeName(node.dataset.path, node.dataset.tier));
+    });
+
+    const title = tree.querySelector(".tree-info-title");
+    const cost = tree.querySelector(".tree-info-cost");
+    const description = tree.querySelector(".tree-info-description");
+    if (!selected) {
+        title.textContent = "Select a node";
+        cost.textContent = "SP cost: Pending";
+        description.textContent = "Select any unlock node to inspect it. Costs and effects await DM confirmation.";
+        return;
+    }
+
+    const path = selected.dataset.path;
+    const tier = Number(selected.dataset.tier);
+    const prerequisite = tier === 1 ? "First node in this path." : `Requires ${nodeName(path, tier - 1)}.`;
+    title.textContent = nodeName(path, tier);
+    cost.textContent = "SP cost: Pending DM confirmation";
+    description.textContent = `Effect: Pending DM confirmation. ${prerequisite}`;
+}
+
+
+function setupSkillTree() {
+    document.querySelectorAll("#skill-tree .tree-node").forEach(node => {
+        const selectNode = () => {
+            const character = getSelectedCharacter();
+            skillTreeSelections.set(character.id, node);
+            renderSkillTree(character);
+        };
+        node.addEventListener("click", selectNode);
+        node.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                selectNode();
+            }
+        });
+    });
 }
 
 
@@ -633,7 +748,7 @@ function renderSouls(souls) {
 }
 
 
-function updateMainNavigation(character) {
+function updateMainNavigation() {
     const mainNav = document.querySelector(".main-nav");
 
     if (!mainNav) {
@@ -647,16 +762,25 @@ function updateMainNavigation(character) {
 function renderCharacter(character) {
     const details = characterDetails[character.id] || {};
     const isApollo = character.id === "apollo";
+    const stats = details.stats || {};
 
     setCharacterAccent(character);
-    renderHeaderForCharacter(character);
+    renderHeaderForCharacter(character, details.profile || {});
     updateCharacterSelector(character);
-    updateMainNavigation(character);
-    setApolloContentVisible(isApollo);
-    renderPlaceholder(isApollo ? null : character);
+    updateMainNavigation();
+    const hideForms = character.hasTransformations === false;
+    document.getElementById("forms").hidden = hideForms;
+    document.querySelector('.main-nav a[href="#forms"]').hidden = hideForms;
+    document.querySelectorAll(".apollo-only").forEach(section => {
+        section.hidden = !isApollo;
+    });
+    renderCharacterOverview(character, details, isApollo);
+    renderHP(stats);
+    renderCoreStats(stats, isApollo);
+    renderCharacterContent(details);
+    renderSkillTree(character);
 
     if (isApollo) {
-        renderHP(details.stats);
         renderSouls(details.souls);
     }
 }
@@ -679,9 +803,7 @@ function renderCampaignView() {
     setCharacterAccent({
         accent: "#FF0000"
     });
-    updateMainNavigation({
-        id: ""
-    });
+    updateMainNavigation();
     renderHeaderForCampaign(activeSection);
 }
 
@@ -710,6 +832,8 @@ renderCampaignNavigation();
 renderCharacterSelector();
 renderCampaignTools();
 setupDiceRoller();
+setupCoreStats();
+setupSkillTree();
 renderCampaignView();
 
 // Reapply the existing section link after its content becomes visible.
