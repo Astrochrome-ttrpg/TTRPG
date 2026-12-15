@@ -11,34 +11,40 @@
         #skill-tree .character-tree { display:block; width:100%; max-width:720px; margin:auto; overflow:visible; }
         #skill-tree { --tree-node-fill: color-mix(in srgb, var(--character-accent) 25%, white); }
         #skill-tree .tree-lines { fill:none; stroke:color-mix(in srgb, var(--sheet-accent-text) 45%, transparent); stroke-width:1.5; }
-        #skill-tree .tree-center { fill:var(--character-accent); }
+        #skill-tree .tree-center { fill:var(--character-accent); cursor:pointer; outline:none; }
+        #skill-tree .tree-center:is(:hover,:focus-visible,.selected) { stroke:var(--sheet-accent-text); stroke-width:4; }
         #skill-tree .tree-label { fill:var(--sheet-accent-text); font-size:16px; font-weight:700; text-anchor:middle; }
         #skill-tree .tree-node { cursor:pointer; outline:none; }
         #skill-tree .tree-hit { fill:transparent; }
         #skill-tree .tree-dot { fill:var(--tree-node-fill); stroke:var(--sheet-accent-text); stroke-width:1.5; }
         #skill-tree .tree-node text { fill:#17171d; font-size:15px; font-weight:700; text-anchor:middle; pointer-events:none; }
         #skill-tree .tree-node:is(:hover,:focus-visible,.selected) .tree-dot { fill:var(--sheet-accent-text); stroke:var(--character-accent); stroke-width:4; }
-        #skill-tree .tree-legend { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; font-size:.85rem; }
-        #skill-tree .tree-legend span { display:flex; align-items:center; gap:8px; }
-        #skill-tree .tree-key { display:inline-block; width:12px; height:12px; border-radius:50%; background:var(--tree-node-fill); }
-        #skill-tree .center-key { background:var(--character-accent); }
         #skill-tree .tree-info { margin-top:20px; padding:24px 16px; border:1px solid var(--sheet-accent-border); border-radius:12px; }
+        #skill-tree .tree-card { position:relative; }
+        #skill-tree .tree-points-display { position:absolute; z-index:2; top:14px; right:16px; padding:8px 12px; border:1px solid var(--sheet-accent-border); border-radius:999px; background:var(--panel); color:var(--sheet-accent-text); font-weight:800; }
         #skill-tree .tree-info-title { color:var(--sheet-accent-text); }
         #skill-tree .tree-info p { margin-top:8px; }
+        #skill-tree .tree-password-form { display:grid; gap:10px; margin-top:18px; }
+        #skill-tree .tree-password-form[hidden] { display:none; }
+        #skill-tree .tree-password-input { width:100%; padding:10px; border:1px solid var(--sheet-accent-border); border-radius:8px; background:var(--panel); color:var(--text); }
+        #skill-tree .tree-password-button, #skill-tree .tree-unlock-button { width:fit-content; padding:10px 16px; border:0; border-radius:8px; background:var(--character-accent); color:#111; font-weight:800; cursor:pointer; }
+        #skill-tree .tree-unlock-button[hidden] { display:none; }
+        #skill-tree .tree-unlock-button:disabled { opacity:.55; cursor:not-allowed; }
+        #skill-tree .tree-password-status { color:var(--sheet-accent-text); }
+        #skill-tree .tree-node.unlocked .tree-dot { fill:var(--character-accent); stroke:var(--sheet-accent-text); }
+        #skill-tree .tree-node.unlocked text { fill:#101510; }
+        .hp-current[contenteditable="true"] { cursor:text; }
         @media (min-width: 900px) {
             #skill-tree .tree-card {
                 display: grid;
                 grid-template-columns: minmax(0, 720px) clamp(240px, 25vw, 320px);
-                grid-template-areas:
-                    "tree details"
-                    "legend .";
+                grid-template-areas: "tree details";
                 gap: 12px 24px;
                 justify-content: center;
                 align-items: start;
             }
 
             #skill-tree .character-tree { grid-area: tree; }
-            #skill-tree .tree-legend { grid-area: legend; }
             #skill-tree .tree-info {
                 grid-area: details;
                 align-self: center;
@@ -992,6 +998,7 @@
         <section id="skill-tree" class="page-section skill-tree-section">
             <div class="section-heading"><h2>Skill Tree</h2></div>
             <article class="card tree-card">
+                <div class="tree-points-display">Skill points: 0</div>
                 <svg class="character-tree" viewBox="0 0 640 640" role="group" aria-label="Six-path skill tree">
                     <g class="tree-lines"><polygon points="320.00,272.00 361.57,296.00 361.57,344.00 320.00,368.00 278.43,344.00 278.43,296.00"/>
 <polygon points="320.00,224.00 403.14,272.00 403.14,368.00 320.00,416.00 236.86,368.00 236.86,272.00"/>
@@ -1003,7 +1010,7 @@
 <line x1="320" y1="320" x2="320.00" y2="560.00"/>
 <line x1="320" y1="320" x2="112.15" y2="440.00"/>
 <line x1="320" y1="320" x2="112.15" y2="200.00"/></g>
-                    <circle class="tree-center" cx="320" cy="320" r="23"/>
+                    <circle class="tree-center" cx="320" cy="320" r="23" role="button" tabindex="0" aria-label="Character node" aria-pressed="false"/>
                     <text class="tree-label" data-path="1" x="320" y="22" dy=".35em">Path 1</text>
                     <text class="tree-label" data-path="2" x="576" y="164" dy=".35em">Path 2</text>
                     <text class="tree-label" data-path="3" x="576" y="476" dy=".35em">Path 3</text>
@@ -1041,11 +1048,18 @@
 <g class="tree-node" role="button" tabindex="0" aria-label="Path 6, tier 4" data-path="6" data-tier="4" transform="translate(153.72 224.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">4</text></g>
 <g class="tree-node" role="button" tabindex="0" aria-label="Path 6, tier 5" data-path="6" data-tier="5" transform="translate(112.15 200.00)"><circle class="tree-hit" r="23"/><circle class="tree-dot" r="15"/><text y="0" dy=".35em">5</text></g>
                 </svg>
-                <div class="tree-legend"><span><i class="tree-key center-key"></i> Character node</span><span><i class="tree-key"></i> Unlock node</span></div>
                 <div class="tree-info" aria-live="polite">
                     <h3 class="tree-info-title">Select a node</h3>
-                    <p class="tree-info-cost">SP cost: Pending</p>
-                    <p class="tree-info-description">Select any unlock node to inspect it. Costs and effects await DM confirmation.</p>
+                    <p class="tree-info-cost">SP cost: 1</p>
+                    <p class="tree-info-description">Select an unlock node to inspect it.</p>
+                    <button class="tree-unlock-button" type="button" hidden>Unlock</button>
+                    <form class="tree-password-form">
+                        <label class="tree-password-label" for="tree-password">Enter this character’s skill tree password</label>
+                        <input class="tree-password-input" id="tree-password" type="password" autocomplete="current-password" required>
+                        <button class="tree-password-button" type="submit">Unlock Tree</button>
+                        <p class="tree-password-status" aria-live="polite"></p>
+                        <p class="tree-password-note">Password checking runs in this browser and does not provide server-enforced security.</p>
+                    </form>
                 </div>
             </article>
         </section>

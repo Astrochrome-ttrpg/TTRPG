@@ -3,6 +3,52 @@ const campaignTools = window.campaignTools || [];
 const roster = window.characterRoster || [];
 const characterDetails = window.characterDetails || {};
 const skillTreeSelections = new Map();
+const skillTreeAccess = new Set();
+const skillTreeStorageKey = "astrochrome.skillTrees.v1";
+
+function readSkillTreeData() {
+    try {
+        return JSON.parse(localStorage.getItem(skillTreeStorageKey) || "{}");
+    } catch {
+        return {};
+    }
+}
+
+function writeSkillTreeData(data) {
+    try {
+        localStorage.setItem(skillTreeStorageKey, JSON.stringify(data));
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+function getCharacterTreeData(character) {
+    const data = readSkillTreeData();
+    const entry = data[character.id] || {};
+    if (character.id === "apollo" && !entry.apolloTreeResetV3) {
+        entry.points = 10;
+        entry.unlocked = [];
+        entry.apolloTreeResetV3 = true;
+        data[character.id] = entry;
+        writeSkillTreeData(data);
+    }
+    return {
+        all: data,
+        entry: {
+            points: Number.isFinite(entry.points) ? Math.max(0, entry.points) : (character.skillPoints || 0),
+            unlocked: Array.isArray(entry.unlocked) ? entry.unlocked : [],
+            currentHP: Number.isFinite(entry.currentHP) ? entry.currentHP : null,
+            apolloTreeResetV3: Boolean(entry.apolloTreeResetV3)
+        }
+    };
+}
+
+async function hashSkillTreePassword(password) {
+    const bytes = new TextEncoder().encode(password);
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+}
 
 const appState = {
     activeCampaignView: "home",
@@ -554,12 +600,25 @@ function renderCharacterOverview(character, details, isApollo) {
 }
 
 
-function renderHP(stats) {
+function renderHP(stats, character) {
     const currentHPElement = document.querySelector(".hp-current");
     const maxHPElement = document.querySelector(".hp-max");
     const hpBarFill = document.querySelector(".hp-bar-fill");
 
-    const { currentHP, maxHP } = stats;
+    const treeEntry = character ? getCharacterTreeData(character).entry : {};
+    const currentHP = treeEntry.currentHP ?? stats.currentHP;
+    const { maxHP } = stats;
+    const canEditHP = Boolean(character && skillTreeAccess.has(character.id));
+    currentHPElement.contentEditable = String(canEditHP);
+    if (canEditHP) {
+        currentHPElement.setAttribute("role", "textbox");
+        currentHPElement.setAttribute("aria-label", "Current HP, editable");
+        currentHPElement.setAttribute("title", "Edit current HP directly");
+    } else {
+        currentHPElement.removeAttribute("role");
+        currentHPElement.removeAttribute("aria-label");
+        currentHPElement.removeAttribute("title");
+    }
     const hpPercent = currentHP != null && maxHP > 0 ? (currentHP / maxHP) * 100 : 0;
 
     if (currentHPElement) {
@@ -669,14 +728,49 @@ function renderSkillTree(character) {
         node.setAttribute("aria-pressed", String(isSelected));
         node.setAttribute("aria-label", nodeName(node.dataset.path, node.dataset.tier));
     });
+    const characterNode = tree.querySelector(".tree-center");
+    const characterNodeSelected = selected === characterNode;
+    characterNode.classList.toggle("selected", characterNodeSelected);
+    characterNode.setAttribute("aria-pressed", String(characterNodeSelected));
+    characterNode.setAttribute("aria-label", `${character.name}, character node`);
 
     const title = tree.querySelector(".tree-info-title");
+    const pointsDisplay = tree.querySelector(".tree-points-display");
     const cost = tree.querySelector(".tree-info-cost");
     const description = tree.querySelector(".tree-info-description");
+    const unlockButton = tree.querySelector(".tree-unlock-button");
+    const passwordForm = tree.querySelector(".tree-password-form");
+    const passwordLabel = tree.querySelector(".tree-password-label");
+    const passwordInput = tree.querySelector(".tree-password-input");
+    const passwordButton = tree.querySelector(".tree-password-button");
+    const passwordStatus = tree.querySelector(".tree-password-status");
+    const { entry } = getCharacterTreeData(character);
+    const isAuthenticated = skillTreeAccess.has(character.id);
+    pointsDisplay.textContent = `Skill points: ${entry.points}`;
+    passwordLabel.textContent = `Enter ${character.name}'s skill tree password`;
+    passwordInput.autocomplete = "current-password";
+    passwordButton.textContent = "Unlock Tree";
+    passwordStatus.textContent = isAuthenticated ? "Skill tree unlocked for this session." : "";
+    passwordForm.hidden = isAuthenticated;
+
+    tree.querySelectorAll(".tree-node").forEach(node => {
+        const key = `${node.dataset.path}-${node.dataset.tier}`;
+        const isUnlocked = entry.unlocked.includes(key);
+        node.classList.toggle("unlocked", isUnlocked);
+        node.setAttribute("aria-label", `${nodeName(node.dataset.path, node.dataset.tier)}${isUnlocked ? ", unlocked" : ""}`);
+    });
+    if (selected === characterNode) {
+        title.textContent = `${character.name} — Character Node`;
+        cost.textContent = character.title || character.name;
+        description.textContent = "Starting point for all six skill paths.";
+        unlockButton.hidden = true;
+        return;
+    }
     if (!selected) {
         title.textContent = "Select a node";
-        cost.textContent = "SP cost: Pending";
-        description.textContent = "Select any unlock node to inspect it. Costs and effects await DM confirmation.";
+        cost.textContent = "SP cost: 1";
+        description.textContent = "Select an unlock node to inspect it. Each node costs 1 skill point.";
+        unlockButton.hidden = true;
         return;
     }
 
@@ -684,13 +778,20 @@ function renderSkillTree(character) {
     const tier = Number(selected.dataset.tier);
     const prerequisite = tier === 1 ? "First node in this path." : `Requires ${nodeName(path, tier - 1)}.`;
     title.textContent = nodeName(path, tier);
-    cost.textContent = "SP cost: Pending DM confirmation";
-    description.textContent = `Effect: Pending DM confirmation. ${prerequisite}`;
+    const key = `${path}-${tier}`;
+    const isUnlocked = entry.unlocked.includes(key);
+    cost.textContent = "SP cost: 1";
+    description.textContent = isUnlocked
+        ? `Already unlocked. ${prerequisite}`
+        : `Effect: Skill tree unlock. ${prerequisite}`;
+    unlockButton.hidden = isUnlocked || !isAuthenticated;
+    unlockButton.disabled = entry.points < 1 || (tier > 1 && !entry.unlocked.includes(`${path}-${tier - 1}`));
+    unlockButton.textContent = unlockButton.disabled && entry.points < 1 ? "Not enough skill points" : "Unlock";
 }
 
 
 function setupSkillTree() {
-    document.querySelectorAll("#skill-tree .tree-node").forEach(node => {
+    document.querySelectorAll("#skill-tree .tree-node, #skill-tree .tree-center").forEach(node => {
         const selectNode = () => {
             const character = getSelectedCharacter();
             skillTreeSelections.set(character.id, node);
@@ -703,6 +804,69 @@ function setupSkillTree() {
                 selectNode();
             }
         });
+    });
+
+    const tree = document.getElementById("skill-tree");
+    const passwordForm = tree.querySelector(".tree-password-form");
+    passwordForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        const character = getSelectedCharacter();
+        const input = tree.querySelector(".tree-password-input");
+        const status = tree.querySelector(".tree-password-status");
+        const password = input.value;
+        const passwordHash = await hashSkillTreePassword(password);
+        if (passwordHash !== character.treePasswordHash) {
+            status.textContent = "That password did not match.";
+            input.select();
+            return;
+        }
+        skillTreeAccess.add(character.id);
+        input.value = "";
+        renderSkillTree(character);
+        renderHP(characterDetails[character.id]?.stats || {}, character);
+    });
+
+    const currentHPElement = document.querySelector(".hp-current");
+    currentHPElement.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            currentHPElement.blur();
+        }
+    });
+    currentHPElement.addEventListener("blur", () => {
+        const character = getSelectedCharacter();
+        if (!skillTreeAccess.has(character.id)) return;
+        const stats = characterDetails[character.id]?.stats || {};
+        const valueText = currentHPElement.textContent.trim();
+        const value = /^\d+$/.test(valueText) ? Number(valueText) : NaN;
+        if (!Number.isInteger(value) || (Number.isFinite(stats.maxHP) && value > stats.maxHP)) {
+            renderHP(stats, character);
+            return;
+        }
+
+        const { all, entry } = getCharacterTreeData(character);
+        entry.currentHP = value;
+        all[character.id] = entry;
+        writeSkillTreeData(all);
+        renderHP(stats, character);
+    });
+
+    tree.querySelector(".tree-unlock-button").addEventListener("click", () => {
+        const character = getSelectedCharacter();
+        if (!skillTreeAccess.has(character.id)) return;
+        const selected = skillTreeSelections.get(character.id);
+        if (!selected) return;
+
+        const { all, entry } = getCharacterTreeData(character);
+        const path = selected.dataset.path;
+        const tier = Number(selected.dataset.tier);
+        const key = `${path}-${tier}`;
+        if (entry.unlocked.includes(key) || entry.points < 1) return;
+        if (tier > 1 && !entry.unlocked.includes(`${path}-${tier - 1}`)) return;
+        entry.points -= 1;
+        entry.unlocked.push(key);
+        all[character.id] = entry;
+        if (writeSkillTreeData(all)) renderSkillTree(character);
     });
 }
 
@@ -775,7 +939,7 @@ function renderCharacter(character) {
         section.hidden = !isApollo;
     });
     renderCharacterOverview(character, details, isApollo);
-    renderHP(stats);
+    renderHP(stats, character);
     renderCoreStats(stats, isApollo);
     renderCharacterContent(details);
     renderSkillTree(character);

@@ -2,10 +2,13 @@ window.characterRoster = [
     {
         id: "apollo",
         name: "Apollo",
+        title: "Soul Warrior",
         player: "Alex",
         accent: "#FF0000",
+        skillPoints: 10,
+        treePasswordHash: "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
         temporaryLink: {
-            label: "Temporary Apollo Sheet",
+            label: "Original Apollo Sheet",
             url: "https://docs.google.com/presentation/d/1dvqEAUdZUQQkslpxCu9iCjRraVhQgzu-2BGl2dI8tSA/edit?usp=sharing"
         }
     },
@@ -13,10 +16,12 @@ window.characterRoster = [
     {
         id: "cadaver",
         name: "Cadaver",
+        title: "Chained to Time",
         player: "Brayden",
         accent: "#9D98CF",
+        treePasswordHash: "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
         temporaryLink: {
-            label: "Temporary Cadaver Sheet",
+            label: "Original Cadaver Sheet",
             url: "https://docs.google.com/presentation/d/1gzRlNgxuLXuXU1WZ7_W0T8TWGVna0auMpX-4gNTBTLM/edit?usp=sharing"
         }
     },
@@ -24,10 +29,12 @@ window.characterRoster = [
     {
         id: "dakon",
         name: "Dakon",
+        title: "Saiyan Experiment",
         player: "Dom",
         accent: "#FFA7FE",
+        treePasswordHash: "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
         temporaryLink: {
-            label: "Temporary Dakon Sheet",
+            label: "Original Dakon Sheet",
             url: "https://docs.google.com/presentation/d/1L0jyBm1Rj9YBD7gtcDvV0sbDdU7jgUYj-m3-c4PzqwY/edit?usp=sharing"
         }
     },
@@ -35,11 +42,13 @@ window.characterRoster = [
     {
         id: "fabian",
         name: "Fabian",
+        title: "Cosmic Cloud",
         player: "Ethan",
         accent: "#00FFA6",
+        treePasswordHash: "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
         hasTransformations: false,
         temporaryLink: {
-            label: "Temporary Fabian Sheet",
+            label: "Original Fabian Sheet",
             url: "https://docs.google.com/presentation/d/1acyuuqcn-hhHtfSds2mPqBhuZxMZsG15F6zgEKqyprQ/edit?usp=sharing"
         }
     },
@@ -47,10 +56,12 @@ window.characterRoster = [
     {
         id: "fenix",
         name: "Fenix",
+        title: "Elemental Chef",
         player: "Tai",
         accent: "#F1C40F",
+        treePasswordHash: "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
         temporaryLink: {
-            label: "Temporary Fenix Sheet",
+            label: "Original Fenix Sheet",
             url: "https://docs.google.com/presentation/d/1bWUYrpORNHjOlhwAmmc-S3t-U_pyfVTH-9X6oMew5dk/edit?usp=sharing"
         }
     },
@@ -58,21 +69,25 @@ window.characterRoster = [
     {
         id: "orion-orvesta",
         name: "Orion Orvesta",
+        title: "Vampiric Sunbreather",
         player: "Liam",
         accent: "#4A7FDA",
+        treePasswordHash: "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
         hasTransformations: false,
         temporaryLink: {
-            label: "Temporary Orion Orvesta Sheet",
+            label: "Original Orion Orvesta Sheet",
             url: "https://docs.google.com/presentation/d/1z7M0s4fdIqCKDwqr3f9kUCC9qHLpGKq-rTpvzCSNChw/edit?usp=sharing"
         }
     },
     {
         id: "specter",
         name: "Specter",
+        title: "Master of Mana",
         player: "Jordan",
         accent: "#8E1CFF",
+        treePasswordHash: "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451",
         temporaryLink: {
-            label: "Temporary Specter Sheet",
+            label: "Original Specter Sheet",
             url: "https://docs.google.com/presentation/d/1-tRoWOtFv1Z1JwUzGrT3Il4m05mLmSNkFvIpelHiZW4/edit?usp=sharing"
         }
     }
