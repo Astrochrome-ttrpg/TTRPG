@@ -752,6 +752,10 @@ main {
     gap: 10px;
 }
 
+.core-stat-grid {
+    margin-bottom: 20px;
+}
+
 .stat-box {
     position: relative;
 
@@ -763,6 +767,7 @@ main {
     justify-content: center;
 
     padding: 12px;
+    text-align: center;
 
     background:
         linear-gradient(
@@ -813,13 +818,19 @@ main {
     color: white;
 }
 
-.hp-card {
-    grid-column: span 2;
+.stat-box .stat-value-text {
+    font-size: 1rem;
+    line-height: 1.25;
+}
 
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+.character-logo {
+    max-width: 100%;
+    height: auto;
+    margin-top: 4px;
+}
+
+.hp-card {
+    grid-column: 1 / -1;
 }
 
 .hp-value {
@@ -847,7 +858,7 @@ main {
 }
 
 .hp-bar {
-    width: min(100%, 220px);
+    width: 92%;
     height: 10px;
     margin-top: 10px;
 
@@ -1261,8 +1272,12 @@ main {
         grid-template-columns: 1fr;
     }
 
-    .stat-grid {
+    .combat-stats .stat-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .alignment-card {
+        grid-column: 1 / -1;
     }
 
     .profile-list > div {

@@ -369,21 +369,6 @@
 
                     <div class="stat-grid">
 
-                        <div class="stat-box">
-                            <span class="stat-label">Attack</span>
-                            <strong>19</strong>
-                        </div>
-
-                        <div class="stat-box">
-                            <span class="stat-label">Defense</span>
-                            <strong>30</strong>
-                        </div>
-
-                        <div class="stat-box">
-                            <span class="stat-label">Energy</span>
-                            <strong>35</strong>
-                        </div>
-
                         <div class="stat-box hp-card">
                             <span class="stat-label">HP</span>
 
@@ -399,8 +384,59 @@
                         </div>
 
                         <div class="stat-box">
-                            <span class="stat-label">LF</span>
+                            <span class="stat-label">Life Force</span>
                             <strong>1575</strong>
+                        </div>
+
+                        <div class="stat-box">
+                            <span class="stat-label">Character Logo</span>
+                            <svg class="character-logo" width="56" height="56" viewBox="0 0 160 160" role="img" aria-labelledby="apollo-logo-title">
+                            <title id="apollo-logo-title">Apollo's emblem</title>
+                            <defs>
+                            <radialGradient id="apollo-logo-glass" cx=".49" cy=".45" r=".61">
+                             <stop stop-color="#2b1016"/><stop offset=".55" stop-color="#2b1016"/><stop offset=".77" stop-color="#672126"/><stop offset=".93" stop-color="#EF4444"/><stop offset="1" stop-color="#f26262"/>
+                            </radialGradient>
+                            <radialGradient id="apollo-logo-depth" cx=".48" cy=".48" r=".52">
+                             <stop stop-color="#06050b"/><stop offset=".60" stop-color="#06050b" stop-opacity=".68"/><stop offset="1" stop-color="#06050b" stop-opacity="0"/>
+                            </radialGradient>
+                            <linearGradient id="apollo-logo-rim" x1=".2" y1="0" x2=".7" y2="1">
+                             <stop stop-color="#fcd8d8"/><stop offset=".35" stop-color="#f26262" stop-opacity=".92"/><stop offset=".63" stop-color="#EF4444" stop-opacity=".45"/><stop offset="1" stop-color="#fcd8d8"/>
+                            </linearGradient>
+                            <radialGradient id="apollo-logo-base" gradientUnits="userSpaceOnUse" cx="82" cy="141" r="54" gradientTransform="translate(0 68) scale(1 .52)">
+                             <stop stop-color="#fcd8d8" stop-opacity=".94"/><stop offset=".22" stop-color="#f26262" stop-opacity=".82"/><stop offset=".56" stop-color="#EF4444" stop-opacity=".40"/><stop offset="1" stop-color="#EF4444" stop-opacity="0"/>
+                            </radialGradient>
+                            <linearGradient id="apollo-logo-sweep" x1=".19" y1=".12" x2=".56" y2=".93">
+                             <stop stop-color="#fcd8d8" stop-opacity=".95"/><stop offset=".22" stop-color="#f36d6d" stop-opacity=".59"/><stop offset=".58" stop-color="#EF4444" stop-opacity=".13"/><stop offset="1" stop-color="#EF4444" stop-opacity="0"/>
+                            </linearGradient>
+                            <linearGradient id="apollo-logo-spec" x1=".10" y1=".60" x2=".87" y2=".16">
+                             <stop stop-color="#fcd8d8" stop-opacity=".04"/><stop offset=".34" stop-color="#fff" stop-opacity=".98"/><stop offset=".58" stop-color="#fcd8d8" stop-opacity=".55"/><stop offset="1" stop-color="#EF4444" stop-opacity="0"/>
+                            </linearGradient>
+                            <radialGradient id="apollo-logo-bounce" cx=".82" cy=".90" r=".63">
+                             <stop stop-color="#f36d6d" stop-opacity=".85"/><stop offset="1" stop-color="#EF4444" stop-opacity="0"/>
+                            </radialGradient>
+                            <clipPath id="apollo-logo-disc"><circle cx="80" cy="78" r="65"/></clipPath>
+                            <filter id="apollo-logo-blur" x="-65%" y="-65%" width="230%" height="230%"><feGaussianBlur stdDeviation="4.1"/></filter>
+                            <filter id="apollo-logo-soft" x="-110%" y="-110%" width="320%" height="320%"><feGaussianBlur stdDeviation="1.8"/></filter>
+                            </defs>
+
+                            <circle cx="80" cy="78" r="65" fill="url(#apollo-logo-glass)"/>
+                            <circle cx="80" cy="77" r="59" fill="url(#apollo-logo-depth)" opacity=".70"/>
+                            <g clip-path="url(#apollo-logo-disc)">
+                             <path d="M18 85C15 41 51 14 88 19C58 18 29 43 22 81Z" fill="url(#apollo-logo-sweep)" opacity="0.83"/>
+
+                             <circle cx="80" cy="78" r="65" fill="url(#apollo-logo-base)" opacity="0.71"/>
+                            </g>
+                            <circle cx="80" cy="78" r="64.7" fill="none" stroke="url(#apollo-logo-rim)" stroke-width="1.7"/>
+
+                            <g color="#fcd8d8" opacity="1"><svg viewBox="6 5.75 12 12" x="39" y="37" width="82" height="82" fill="none">
+                              <path d="M17 16.5H13.9L15.52 14.71C16.32 13.82 16.76 12.69 16.76 11.53C16.76 10.33 16.26 9.18002 15.37 8.33002C14.48 7.48002 13.27 7 12 7C10.74 7 9.53 7.48002 8.63 8.33002C7.74 9.18002 7.23999 10.33 7.23999 11.53C7.23999 12.7 7.67998 13.83 8.47998 14.71L10.1 16.5H7" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg></g>
+                            </svg>
+                        </div>
+
+                        <div class="stat-box alignment-card">
+                            <span class="stat-label">Alignment</span>
+                            <strong class="stat-value-text">Neutral Good</strong>
                         </div>
 
                     </div>
@@ -439,11 +475,6 @@
                         </div>
 
                         <div>
-                            <dt>Alignment</dt>
-                            <dd>Neutral Good</dd>
-                        </div>
-
-                        <div>
                             <dt>Age</dt>
                             <dd>27</dd>
                         </div>
@@ -474,15 +505,25 @@
         <section id="souls" class="page-section soul-section">
 
             <div class="section-heading">
-                <p class="eyebrow">Emotional Progression</p>
-                <h2>Soul Resonance (Stats)</h2>
-
-                <p class="section-description">
-                    Performing or witnessing actions associated with a trait
-                    builds resonance with that emotion.
-                </p>
+                <h2>Stats</h2>
             </div>
 
+            <div class="stat-grid core-stat-grid">
+                <div class="stat-box">
+                    <span class="stat-label">Attack</span>
+                    <strong>19 (CN: 9)</strong>
+                </div>
+
+                <div class="stat-box">
+                    <span class="stat-label">Defense</span>
+                    <strong>30 (CN: 14)</strong>
+                </div>
+
+                <div class="stat-box">
+                    <span class="stat-label">Energy</span>
+                    <strong>35 (CN: 6)</strong>
+                </div>
+            </div>
 
             <div class="soul-grid">
 
