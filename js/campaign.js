@@ -60,7 +60,7 @@ window.campaignSections = [
         parentId: "info",
         title: "Maps",
         eyebrow: "World Atlas",
-        subtitle: "[PLACEHOLDER - Campaign map information will be provided later.]"
+        subtitle: "Explore Gaia and Halkyon, territory by territory."
     },
 
     {
