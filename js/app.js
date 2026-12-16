@@ -159,7 +159,7 @@ function renderCampaignNavigation() {
 
     nav.innerHTML = "";
 
-    campaignSections.forEach((section) => {
+    campaignSections.filter(section => !section.parentId).forEach((section) => {
         const button = document.createElement("button");
 
         button.type = "button";
@@ -178,11 +178,14 @@ function renderCampaignNavigation() {
 
 
 function updateCampaignNavigation() {
-    const buttons = document.querySelectorAll(".campaign-nav-button");
+    const buttons = document.querySelectorAll(".campaign-nav .campaign-nav-button");
+    let activeSection = getCampaignSection(appState.activeCampaignView);
+    while (activeSection.parentId) {
+        activeSection = getCampaignSection(activeSection.parentId);
+    }
 
     buttons.forEach((button) => {
-        const isActive =
-            button.dataset.campaignView === appState.activeCampaignView;
+        const isActive = button.dataset.campaignView === activeSection.id;
 
         button.classList.toggle("is-active", isActive);
         button.setAttribute("aria-pressed", String(isActive));

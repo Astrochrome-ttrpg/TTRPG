@@ -264,6 +264,11 @@ main {
         transform 0.2s ease;
 }
 
+.campaign-topic-menu .toc-card {
+    min-height: 72px;
+    justify-content: center;
+}
+
 .toc-card:hover {
     border-color: rgba(255, 59, 59, 0.42);
     box-shadow:

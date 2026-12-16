@@ -8,8 +8,48 @@ window.campaignSections = [
     },
 
     {
+        id: "info",
+        label: "Info",
+        title: "Info",
+        eyebrow: "Campaign Reference",
+        subtitle: "Browse campaign lore, maps, and NPCs."
+    },
+
+    {
+        id: "system",
+        label: "System",
+        title: "System",
+        eyebrow: "Campaign Rules",
+        subtitle: "Rules and mechanics for the Astrochrome campaign."
+    },
+
+    {
+        id: "characters",
+        label: "Player Roster",
+        title: "Current Party",
+        eyebrow: "Party Roster",
+        subtitle: "Select a party member."
+    },
+
+    {
+        id: "create-character",
+        label: "CAC",
+        title: "Create a Character",
+        eyebrow: "Campaign Reference",
+        subtitle: "[PLACEHOLDER - Character creation information will be provided later.]"
+    },
+
+    {
+        id: "campaign-tools",
+        label: "Tools",
+        title: "Campaign Tools",
+        eyebrow: "Table Utilities",
+        subtitle: "Open campaign tools."
+    },
+
+    {
         id: "campaign-lore",
-        label: "Lore",
+        parentId: "info",
         title: "Lore",
         eyebrow: "Campaign Archive",
         subtitle: "[PLACEHOLDER - Campaign lore and setup will be provided later.]"
@@ -17,7 +57,7 @@ window.campaignSections = [
 
     {
         id: "maps",
-        label: "Maps",
+        parentId: "info",
         title: "Maps",
         eyebrow: "World Atlas",
         subtitle: "[PLACEHOLDER - Campaign map information will be provided later.]"
@@ -25,34 +65,74 @@ window.campaignSections = [
 
     {
         id: "npcs",
-        label: "Current NPCs",
-        title: "Current NPCs",
+        parentId: "info",
+        title: "NPCs",
         eyebrow: "Campaign Cast",
         subtitle: "[PLACEHOLDER - Named NPC information will be added later.]"
     },
 
     {
-        id: "create-character",
-        label: "Create a Character",
-        title: "Create a Character",
-        eyebrow: "Campaign Reference",
-        subtitle: "[PLACEHOLDER - Character creation information will be provided later.]"
+        id: "combat-mechanics",
+        parentId: "system",
+        title: "Combat Mechanics",
+        eyebrow: "Campaign Rules",
+        subtitle: "Browse the rules for combat."
     },
 
     {
-        id: "characters",
-        label: "Current Party",
-        title: "Current Party",
-        eyebrow: "Party Roster",
-        subtitle: "Select a party member."
+        id: "leveling-system",
+        parentId: "system",
+        title: "Leveling System",
+        eyebrow: "Campaign Rules",
+        subtitle: "Leveling rules are pending."
     },
 
     {
-        id: "campaign-tools",
-        label: "Campaign Tools",
-        title: "Campaign Tools",
-        eyebrow: "Table Utilities",
-        subtitle: "Open campaign tools."
+        id: "skill-trees",
+        parentId: "system",
+        title: "Skill Trees",
+        eyebrow: "Campaign Rules",
+        subtitle: "Skill tree rules are pending."
+    },
+
+    {
+        id: "attacking",
+        parentId: "combat-mechanics",
+        title: "Attacking",
+        eyebrow: "Combat Mechanics",
+        subtitle: "Attack rules are pending."
+    },
+
+    {
+        id: "creativity",
+        parentId: "combat-mechanics",
+        title: "Creativity",
+        eyebrow: "Combat Mechanics",
+        subtitle: "Creativity rules are pending."
+    },
+
+    {
+        id: "duo-attacks",
+        parentId: "combat-mechanics",
+        title: "Duo Attacks",
+        eyebrow: "Combat Mechanics",
+        subtitle: "Duo attack rules are pending."
+    },
+
+    {
+        id: "team-attacks",
+        parentId: "combat-mechanics",
+        title: "Team Attacks",
+        eyebrow: "Combat Mechanics",
+        subtitle: "Team attack rules are pending."
+    },
+
+    {
+        id: "fusion",
+        parentId: "combat-mechanics",
+        title: "Fusion",
+        eyebrow: "Combat Mechanics",
+        subtitle: "Fusion rules are pending."
     }
 ];
 
