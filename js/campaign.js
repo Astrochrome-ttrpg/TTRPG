@@ -140,14 +140,12 @@ window.campaignSections = [
 window.campaignTools = [
     {
         label: "Dice Roller",
-        id: "dice-roller",
-        placeholder: "[PLACEHOLDER - Dice Roller will be rebuilt here later.]"
+        id: "dice-roller"
     },
 
     {
         label: "Currency Converter",
-        id: "currency-converter",
-        placeholder: "[PLACEHOLDER - Currency Converter will be rebuilt here later.]"
+        id: "currency-converter"
     },
 
     {
@@ -155,4 +153,16 @@ window.campaignTools = [
         id: "character-sheet-creator",
         placeholder: "[PLACEHOLDER - Character Sheet Creator will be reworked here later.]"
     }
+];
+
+
+// One Omnix is 1,000 thousandths of an Omnix.
+window.campaignCurrencies = [
+    { name: "Neura", origin: "Halkyon and Okaran", omnixThousandths: 100000 },
+    { name: "Omnix", origin: "Gaia · Universally accepted", omnixThousandths: 1000 },
+    { name: "Credit", origin: "Omnix coin", omnixThousandths: 250 },
+    { name: "Firite", origin: "Emberhelm", omnixThousandths: 20 },
+    { name: "Scrift", origin: "Atherea", omnixThousandths: 10 },
+    { name: "Scale", origin: "Skaldrin", omnixThousandths: 1 },
+    { name: "Pince", origin: "Silks Reach", omnixThousandths: 1 }
 ];

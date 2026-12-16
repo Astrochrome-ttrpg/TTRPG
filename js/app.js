@@ -1,5 +1,6 @@
 const campaignSections = window.campaignSections || [];
 const campaignTools = window.campaignTools || [];
+const campaignCurrencies = window.campaignCurrencies || [];
 const roster = window.characterRoster || [];
 const characterDetails = window.characterDetails || {};
 const skillTreeSelections = new Map();
@@ -266,7 +267,6 @@ function renderCampaignToolDetail() {
     const titleElement = document.querySelector(".tool-detail-title");
     const descriptionElement =
         document.querySelector(".tool-detail-description");
-    const diceRollerPanel = document.querySelector(".dice-roller-panel");
     const buttons = document.querySelectorAll(".tool-card");
 
     if (!tool) {
@@ -285,13 +285,13 @@ function renderCampaignToolDetail() {
     }
 
     if (descriptionElement) {
-        descriptionElement.textContent = tool.placeholder;
-        descriptionElement.hidden = tool.id === "dice-roller";
+        descriptionElement.textContent = tool.placeholder ?? "";
+        descriptionElement.hidden = !tool.placeholder;
     }
 
-    if (diceRollerPanel) {
-        diceRollerPanel.hidden = tool.id !== "dice-roller";
-    }
+    document.querySelectorAll("[data-tool-panel]").forEach(panel => {
+        panel.hidden = panel.dataset.toolPanel !== tool.id;
+    });
 }
 
 
@@ -299,6 +299,45 @@ function selectCampaignTool(toolId) {
     appState.selectedToolId = toolId;
     saveNavigation();
     renderCampaignToolDetail();
+}
+
+
+function setupCurrencyConverter() {
+    const panel = document.querySelector(".currency-converter-panel");
+    const amount = panel.querySelector("#currencyAmount");
+    const from = panel.querySelector("#currencyFrom");
+    const to = panel.querySelector("#currencyTo");
+    const result = panel.querySelector("output");
+    const numberFormat = new Intl.NumberFormat(undefined, { maximumSignificantDigits: 12 });
+
+    for (const currency of campaignCurrencies) {
+        const label = `${currency.name} (${currency.origin})`;
+        from.add(new Option(label, currency.name));
+        to.add(new Option(label, currency.name));
+    }
+    from.value = "Neura";
+    to.value = "Omnix";
+
+    function updateConversion() {
+        const value = amount.valueAsNumber;
+        if (!Number.isFinite(value) || value < 0) {
+            result.value = "Enter an amount of zero or more.";
+            return;
+        }
+
+        const source = campaignCurrencies[from.selectedIndex];
+        const target = campaignCurrencies[to.selectedIndex];
+        const converted = value * (source.omnixThousandths / target.omnixThousandths);
+        if (!Number.isFinite(converted) || (value > 0 && converted === 0)) {
+            result.value = "This conversion is outside the supported range.";
+            return;
+        }
+
+        result.value = `${numberFormat.format(value)} ${source.name} = ${numberFormat.format(converted)} ${target.name}`;
+    }
+
+    panel.addEventListener("input", updateConversion);
+    updateConversion();
 }
 
 
@@ -1000,6 +1039,7 @@ renderCampaignNavigation();
 renderCharacterSelector();
 renderCampaignTools();
 setupDiceRoller();
+setupCurrencyConverter();
 setupCoreStats();
 setupSkillTree();
 renderCampaignView();

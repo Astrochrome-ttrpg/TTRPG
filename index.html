@@ -383,7 +383,7 @@
             <article class="card tool-detail">
                 <h3 class="tool-detail-title">Dice Roller</h3>
 
-                <div class="dice-roller-panel">
+                <div class="dice-roller-panel" data-tool-panel="dice-roller">
                     <label for="diceInput">Dice Expression</label>
                     <div class="dice-input-row">
                         <input
@@ -487,6 +487,25 @@
                         id="resultArea"
                         readonly
                         aria-label="Dice roll results"></textarea>
+                </div>
+
+                <div class="currency-converter-panel" data-tool-panel="currency-converter" hidden>
+                    <div class="currency-fields">
+                        <div>
+                            <label for="currencyAmount">Amount</label>
+                            <input id="currencyAmount" type="number" min="0" step="any" inputmode="decimal" value="1">
+                        </div>
+                        <div>
+                            <label for="currencyFrom">From</label>
+                            <select id="currencyFrom"></select>
+                        </div>
+                        <div>
+                            <label for="currencyTo">To</label>
+                            <select id="currencyTo"></select>
+                        </div>
+                    </div>
+
+                    <output class="currency-result" for="currencyAmount currencyFrom currencyTo"></output>
                 </div>
 
                 <p
