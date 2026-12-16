@@ -25,7 +25,7 @@ window.campaignSections = [
 
     {
         id: "characters",
-        label: "Player Roster",
+        label: "Current Party",
         title: "Current Party",
         eyebrow: "Party Roster",
         subtitle: "Select a party member."

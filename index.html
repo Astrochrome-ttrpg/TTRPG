@@ -9,16 +9,27 @@
     <link rel="stylesheet" href="css/style.css">
     <style>
         #skill-tree .character-tree { display:block; width:100%; max-width:720px; margin:auto; overflow:visible; }
-        #skill-tree { --tree-node-fill: color-mix(in srgb, var(--character-accent) 25%, white); }
-        #skill-tree .tree-lines { fill:none; stroke:color-mix(in srgb, var(--sheet-accent-text) 45%, transparent); stroke-width:1.5; }
+        #skill-tree { --tree-node-fill: white; }
+        #skill-tree { --tree-path-selected-color: var(--character-accent); }
+        #skill-tree[data-character-id="cadaver"] { --tree-path-selected-color:#BD88FF; }
+        #skill-tree .tree-lines { fill:none; stroke:rgba(255,255,255,.72); stroke-width:1.5; }
+        #skill-tree .tree-lines line[data-path] { cursor:pointer; }
+        #skill-tree .tree-lines [data-path].selected-path { stroke:url(#selected-path-gradient); stroke-width:3; }
         #skill-tree .tree-center { fill:var(--character-accent); cursor:pointer; outline:none; }
         #skill-tree .tree-center:is(:hover,:focus-visible,.selected) { stroke:var(--sheet-accent-text); stroke-width:4; }
-        #skill-tree .tree-label { fill:var(--sheet-accent-text); font-size:16px; font-weight:700; text-anchor:middle; }
+        #skill-tree .tree-center.selected { filter:drop-shadow(0 0 4px color-mix(in srgb, var(--character-accent) 65%, transparent)); }
+        #skill-tree .tree-label { fill:#F6F5F8; font-size:16px; font-weight:700; text-anchor:middle; cursor:pointer; outline:none; }
+        #skill-tree .tree-label.selected-path { fill:color-mix(in srgb, var(--tree-path-selected-color) 55%, white); }
+        #skill-tree .tree-label.selected-path { filter:drop-shadow(0 0 3px color-mix(in srgb, var(--tree-path-selected-color) 55%, transparent)); }
+        #skill-tree .tree-lines line[data-path].selected-path { filter:drop-shadow(0 0 3px color-mix(in srgb, var(--tree-path-selected-color) 65%, transparent)); }
+        #skill-tree .tree-label:focus-visible { stroke:var(--tree-path-selected-color); stroke-width:.8px; }
         #skill-tree .tree-node { cursor:pointer; outline:none; }
         #skill-tree .tree-hit { fill:transparent; }
-        #skill-tree .tree-dot { fill:var(--tree-node-fill); stroke:var(--sheet-accent-text); stroke-width:1.5; }
+        #skill-tree .tree-dot { fill:#F6F5F8; stroke:#AAA7B0; stroke-width:1.8; }
         #skill-tree .tree-node text { fill:#17171d; font-size:15px; font-weight:700; text-anchor:middle; pointer-events:none; }
-        #skill-tree .tree-node:is(:hover,:focus-visible,.selected) .tree-dot { fill:var(--sheet-accent-text); stroke:var(--character-accent); stroke-width:4; }
+        #skill-tree .tree-node:is(:hover,:focus-visible) .tree-dot { fill:#F6F5F8; stroke:#89868F; stroke-width:2.5; }
+        #skill-tree .tree-node.selected .tree-dot { fill:#F6F5F8; stroke:var(--tree-tier-color, var(--character-accent)); stroke-width:4; }
+        #skill-tree .tree-node.selected .tree-dot { filter:drop-shadow(0 0 3px var(--tree-tier-color, var(--character-accent))); }
         #skill-tree .tree-info { margin-top:20px; padding:24px 16px; border:1px solid var(--sheet-accent-border); border-radius:12px; }
         #skill-tree .tree-card { position:relative; }
         #skill-tree .tree-points-display { position:absolute; z-index:2; top:14px; right:16px; padding:8px 12px; border:1px solid var(--sheet-accent-border); border-radius:999px; background:var(--panel); color:var(--sheet-accent-text); font-weight:800; }
@@ -31,8 +42,6 @@
         #skill-tree .tree-unlock-button[hidden] { display:none; }
         #skill-tree .tree-unlock-button:disabled { opacity:.55; cursor:not-allowed; }
         #skill-tree .tree-password-status { color:var(--sheet-accent-text); }
-        #skill-tree .tree-node.unlocked .tree-dot { fill:var(--character-accent); stroke:var(--sheet-accent-text); }
-        #skill-tree .tree-node.unlocked text { fill:#101510; }
         .hp-current[contenteditable="true"] { cursor:text; }
         @media (min-width: 900px) {
             #skill-tree .tree-card {
@@ -95,7 +104,7 @@
 
     <section class="character-selector-section" hidden>
         <div class="character-selector-inner">
-            <p class="eyebrow">Party Roster</p>
+            <p class="eyebrow">Current Party</p>
             <div
                 class="character-selector"
                 aria-label="Character selector">
@@ -573,6 +582,8 @@
                         <div class="portrait-frame">
                             <img data-character-image="portrait" alt="" hidden>
                         </div>
+                        <button class="portrait-nav-button portrait-prev" type="button" data-portrait-prev aria-label="Previous portrait" hidden>‹</button>
+                        <button class="portrait-nav-button portrait-next" type="button" data-portrait-next aria-label="Next portrait" hidden>›</button>
                         <span data-portrait-placeholder>No portrait yet</span>
                     </div>
                 </article>
@@ -673,7 +684,7 @@
 
                         <div>
                             <dt>Character</dt>
-                            <dd data-character-field="name"></dd>
+                            <dd data-character-field="profileName"></dd>
                         </div>
 
                         <div>
@@ -1167,16 +1178,22 @@
             <article class="card tree-card">
                 <div class="tree-points-display">Skill points: 0</div>
                 <svg class="character-tree" viewBox="0 0 640 640" role="group" aria-label="Six-path skill tree">
+                    <defs>
+                        <linearGradient id="selected-path-gradient" gradientUnits="userSpaceOnUse" x1="320" y1="320" x2="320" y2="80">
+                            <stop offset="0%" stop-color="#F6F5F8"/>
+                            <stop offset="100%" stop-color="#F6F5F8"/>
+                        </linearGradient>
+                    </defs>
                     <g class="tree-lines"><polygon points="320.00,272.00 361.57,296.00 361.57,344.00 320.00,368.00 278.43,344.00 278.43,296.00"/>
 <polygon points="320.00,224.00 403.14,272.00 403.14,368.00 320.00,416.00 236.86,368.00 236.86,272.00"/>
 <polygon points="320.00,176.00 444.71,248.00 444.71,392.00 320.00,464.00 195.29,392.00 195.29,248.00"/>
 <polygon points="320.00,128.00 486.28,224.00 486.28,416.00 320.00,512.00 153.72,416.00 153.72,224.00"/>
-<polygon points="320.00,80.00 527.85,200.00 527.85,440.00 320.00,560.00 112.15,440.00 112.15,200.00"/><line x1="320" y1="320" x2="320.00" y2="80.00"/>
-<line x1="320" y1="320" x2="527.85" y2="200.00"/>
-<line x1="320" y1="320" x2="527.85" y2="440.00"/>
-<line x1="320" y1="320" x2="320.00" y2="560.00"/>
-<line x1="320" y1="320" x2="112.15" y2="440.00"/>
-<line x1="320" y1="320" x2="112.15" y2="200.00"/></g>
+<polygon points="320.00,80.00 527.85,200.00 527.85,440.00 320.00,560.00 112.15,440.00 112.15,200.00"/><line data-path="1" x1="320" y1="320" x2="320.00" y2="80.00"/>
+<line data-path="2" x1="320" y1="320" x2="527.85" y2="200.00"/>
+<line data-path="3" x1="320" y1="320" x2="527.85" y2="440.00"/>
+<line data-path="4" x1="320" y1="320" x2="320.00" y2="560.00"/>
+<line data-path="5" x1="320" y1="320" x2="112.15" y2="440.00"/>
+<line data-path="6" x1="320" y1="320" x2="112.15" y2="200.00"/></g>
                     <circle class="tree-center" cx="320" cy="320" r="23" role="button" tabindex="0" aria-label="Character node" aria-pressed="false"/>
                     <text class="tree-label" data-path="1" x="320" y="22" dy=".35em">Path 1</text>
                     <text class="tree-label" data-path="2" x="576" y="164" dy=".35em">Path 2</text>

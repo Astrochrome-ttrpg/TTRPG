@@ -3,6 +3,7 @@ window.characterRoster = [
         id: "apollo",
         name: "Apollo",
         title: "Soul Warrior",
+        level: 10,
         baseDamage: "3d6",
         player: "Alex",
         accent: "#FF0000",
@@ -18,9 +19,10 @@ window.characterRoster = [
         id: "cadaver",
         name: "Cadaver",
         title: "Chained to Time",
-        baseDamage: "3d6",
+        level: 10,
+        baseDamage: "2d6",
         player: "Brayden",
-        accent: "#9D98CF",
+        accent: "#AFA6D8",
         treePasswordHash: "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
         temporaryLink: {
             label: "Original Cadaver Sheet",
@@ -32,8 +34,9 @@ window.characterRoster = [
         id: "dakon",
         name: "Dakon",
         title: "Saiyan Experiment",
+        level: 10,
         baseDamage: "4d6",
-        player: "Dom",
+        player: "Dominic",
         accent: "#FFA7FE",
         treePasswordHash: "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
         temporaryLink: {
@@ -46,6 +49,7 @@ window.characterRoster = [
         id: "fabian",
         name: "Fabian",
         title: "Cosmic Cloud",
+        level: 10,
         baseDamage: "1d6",
         player: "Ethan",
         accent: "#00FFA6",
@@ -58,27 +62,14 @@ window.characterRoster = [
     },
 
     {
-        id: "fenix",
-        name: "Fenix",
-        title: "Elemental Chef",
-        baseDamage: "2d6",
-        player: "Tai",
-        accent: "#F1C40F",
-        treePasswordHash: "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
-        temporaryLink: {
-            label: "Original Fenix Sheet",
-            url: "https://docs.google.com/presentation/d/1bWUYrpORNHjOlhwAmmc-S3t-U_pyfVTH-9X6oMew5dk/edit?usp=sharing"
-        }
-    },
-
-    {
         id: "orion-orvesta",
         name: "Orion Orvesta",
         title: "Vampiric Sunbreather",
-        baseDamage: "3d6",
+        level: 10,
+        baseDamage: "2d6",
         player: "Liam",
         accent: "#4A7FDA",
-        treePasswordHash: "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
+        treePasswordHash: "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
         hasTransformations: false,
         temporaryLink: {
             label: "Original Orion Orvesta Sheet",
@@ -89,13 +80,29 @@ window.characterRoster = [
         id: "specter",
         name: "Specter",
         title: "Master of Mana",
+        level: 10,
         baseDamage: "2d6",
         player: "Jordan",
         accent: "#8E1CFF",
-        treePasswordHash: "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451",
+        treePasswordHash: "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
         temporaryLink: {
             label: "Original Specter Sheet",
             url: "https://docs.google.com/presentation/d/1-tRoWOtFv1Z1JwUzGrT3Il4m05mLmSNkFvIpelHiZW4/edit?usp=sharing"
+        }
+    },
+    {
+        id: "fenix",
+        name: "Zepakui",
+        title: "Ancient Saiyan",
+        level: 5,
+        baseDamage: "3d6",
+        player: "Hatim",
+        headerPlayerName: "Zeku",
+        accent: "#FFBF00",
+        treePasswordHash: "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451",
+        temporaryLink: {
+            label: "Original Zepakui Sheet",
+            url: "https://docs.google.com/presentation/d/16qleP3dUnuKHBJT8zq36qw30Hq5jxNJGNTdGuGW0xQ4/edit?usp=sharing"
         }
     }
 ];
@@ -104,7 +111,7 @@ window.characterRoster = [
 
 window.characterDetails = {
     apollo: {
-        portrait: "images/ApolloHeroForge.png",
+        portrait: "images/Player Characters/Apollo Portrait.png",
         profile: {
             race: "Human",
             characterClass: "Sorcerer",
@@ -224,6 +231,7 @@ window.characterDetails = {
     },
 
     cadaver: {
+        portrait: "images/Player Characters/cadaver portrait.png",
         profile: {
             race: "Half-Barkora",
             characterClass: "Katachi",
@@ -241,7 +249,257 @@ window.characterDetails = {
             attack: { value: 17, cn: 8 },
             defense: { value: 10, cn: 12 },
             energy: { value: 17, cn: 9 },
-            stamina: { value: 15, cn: 6 }
-        }
+            stamina: { value: 15, cn: 6 },
+            stat5: { name: "Charisma", value: 7, cn: 13 },
+            stat6: { name: "Concentration", value: 11, cn: 14 },
+            stat7: { name: "Dexterity", value: 15, cn: 7 },
+            stat8: { name: "Stealth", value: 10, cn: 10 },
+            stat9: { name: "Perception", value: 9, cn: 11 },
+            stat10: { name: "Strength", value: 14, cn: 6 },
+            stat11: { name: "Intelligence", value: 12, cn: 8 },
+            stat12: { name: "Precision", value: 11, cn: 9 }
+        },
+
+        skills: [
+            { name: "Parkour" },
+            { name: "Comedic Relief" }
+        ],
+
+        abilities: [
+            { name: "Superpower (Wings)" },
+            { name: "Elemental Power (Inferno)" },
+            { name: "Energy Control" }
+        ]
+    },
+
+    fabian: {
+        profile: {
+            fullName: "Fabian Alfred Ronan Tutorial",
+            race: "Fusion (Phas/Glob)",
+            characterClass: "Sorcerer",
+            level: 10,
+            age: "Unknown",
+            height: "Inconsistent",
+            weight: "0 lbs",
+            alignment: "True Neutral"
+        },
+
+        stats: {
+            currentHP: 375,
+            maxHP: 375,
+            lifeForce: 825,
+            attack: { value: 2, cn: 16 },
+            defense: { value: 29, cn: 3 },
+            energy: { value: 8, cn: 5 },
+            stamina: { value: 11, cn: 9 },
+            stat5: { name: "Intelligence", value: 32, cn: 2 },
+            stat6: { name: "Patience", value: 19, cn: 6 },
+            stat7: { name: "Fortitude", value: 10, cn: 10 },
+            stat8: { name: "Charisma", value: 14, cn: 7 },
+            stat9: { name: "Mental Strength", value: 15, cn: 5 },
+            stat10: { name: "Perception", value: 13, cn: 4 }
+        },
+
+        skills: [
+            { name: "Comedic Relief" },
+            { name: "Sense" }
+        ],
+
+        abilities: [
+            { name: "Telekinesis" },
+            { name: "Telepathy" },
+            { name: "Superpower (Flow the time of objects)" }
+        ],
+
+        personality: [
+            "They know everything, but nobody believes them."
+        ],
+
+        appearance: [
+            "A seafoam cyan, floating glob with miscellaneous colored orbs within the glob."
+        ]
+    },
+
+    dakon: {
+        profile: {
+            race: "Saiyan/Colossus",
+            characterClass: "Brawler",
+            level: 10,
+            age: 19,
+            height: "7'6\"",
+            weight: "500 lbs",
+            alignment: "Chaotic Neutral"
+        },
+
+        stats: {
+            currentHP: 562,
+            maxHP: 575,
+            lifeForce: 1600,
+            attack: { value: 15, cn: 7 },
+            defense: { value: 15, cn: 9 },
+            energy: { value: 25, cn: 8 },
+            stamina: { value: 8, cn: 11 },
+            stat5: { name: "Intimidation", value: 9, cn: 7 },
+            stat6: { name: "Dexterity", value: 10, cn: 9 },
+            stat7: { name: "Control", value: 6, cn: 14 },
+            stat8: { name: "Patience", value: 8, cn: 13 },
+            stat9: { name: "Agility", value: 9, cn: 16 },
+            stat10: { name: "Concentration", value: 12, cn: 11 },
+            stat11: { name: "Strength", value: 11, cn: 6 },
+            stat12: { name: "Anger", value: 14, cn: 10 }
+        },
+
+        skills: [
+            { name: "Slice and Dice" },
+            { name: "Energy Boost" },
+            { name: "Powerlift" }
+        ],
+
+        abilities: [
+            { name: "Superpower (Flight)" },
+            { name: "Energy Control" }
+        ],
+
+        forms: [
+            { name: "Ikari/Wrath" }
+        ],
+
+        personality: [
+            "Quite the gentle giant. He doesn't mean to destroy yet he gets out of control when angered. Just don't get him mad and all hell WON'T break loose..."
+        ],
+
+        backstory: [
+            "Born the son of a chef, Dakon was made to carry on the legacy of his father's restaurant, The Crunchy Coop. Unfortunately, this was not his destiny. Their restaurant went under, and they sold their child for enough to kickstart it back up. Little did they know who their child's buyer was, for his intentions were to destroy the cosmos. Zamasu had had enough with his failures throughout every universe, so he decided to make his own perfect form. He used his own DNA along with the biomatter of Broly (Z) to fuse into the child's body. Dakon was the ultimate fighter, capable of channeling god ki with immense strength, but world domination was not in his heart. After escaping Zamasu's grasp, he now travels the cosmos in search of his purpose and skills as a culinary artist."
+        ]
+    },
+
+    specter: {
+        portrait: "images/Player Characters/Specter Portrait.png",
+        profile: {
+            fullName: "Dan Specter",
+            race: "Human",
+            characterClass: "Sorcerer",
+            level: 10,
+            age: 20,
+            height: "6'0\"",
+            weight: "180",
+            alignment: "Lawful Neutral"
+        },
+
+        stats: {
+            currentHP: 315,
+            maxHP: 315,
+            lifeForce: 1295,
+            attack: { value: 13, cn: 7 },
+            defense: { value: 10, cn: 12 },
+            energy: { value: 16, cn: 11 },
+            stamina: { value: 20, cn: 12 },
+            stat5: { name: "Mana", value: 35, cn: 3 },
+            stat6: { name: "Perception", value: 20, cn: 8 },
+            stat7: { name: "Agility", value: 15, cn: 7 },
+            stat8: { name: "Concentration", value: 15, cn: 10 },
+            stat9: { name: "Intelligence", value: 16, cn: 6 },
+            stat10: { name: "Stealth", value: 12, cn: 9 },
+            stat11: { name: "Persuasion", value: 10, cn: 12 },
+            stat12: { name: "Dexterity", value: 11, cn: 8 }
+        },
+
+        skills: [
+            { name: "Sense" },
+            { name: "Energy Boost" }
+        ],
+
+        abilities: [
+            { name: "Energy Control" },
+            { name: "Telekinesis" },
+            { name: "Power Hungry (copy)" }
+        ]
+    },
+
+    fenix: {
+        profile: {
+            race: "Ancient Saiyan",
+            characterClass: "Brawler/Platformer",
+            level: 5,
+            age: 20,
+            height: "5'7\"",
+            weight: "150 lbs",
+            alignment: "Chaotic Good"
+        },
+
+        stats: {
+            currentHP: 500,
+            maxHP: 500,
+            lifeForce: 1000,
+            attack: { value: 19, cn: 8 },
+            defense: { value: 7, cn: 15 },
+            energy: { value: 14, cn: 9 },
+            stamina: { value: 9, cn: 12 },
+            stat5: { name: "Perception", value: 12, cn: 10 },
+            stat6: { name: "Concentration", value: 8, cn: 14 },
+            stat7: { name: "Adaptation", value: 26, cn: 6 },
+            stat8: { name: "Agility", value: 24, cn: 5 },
+            stat9: { name: "Instinct", value: 22, cn: 7 },
+            stat10: { name: "Intelligence", value: 10, cn: 11 },
+            stat11: { name: "Stealth", value: 5, cn: 14 },
+            stat12: { name: "Control", value: 6, cn: 16 }
+        },
+
+        skills: [
+            { name: "Sense" },
+            { name: "Energy Boost" },
+            { name: "Creativity" }
+        ],
+
+        abilities: [
+            { name: "Superpower (Monkey See, Monkey Do)" },
+            { name: "Power Hungry (Copy)" }
+        ]
+    },
+
+    "orion-orvesta": {
+        portrait: "images/Player Characters/Orion With Jacket.png",
+        portraits: [
+            "images/Player Characters/Orion With Jacket.png",
+            "images/Player Characters/Orion no Jacket.png"
+        ],
+        profile: {
+            race: "Half Vampire",
+            characterClass: "Sorcerer",
+            level: 10,
+            age: 18,
+            height: "6'5\"",
+            weight: "238 lbs",
+            alignment: "Chaotic Good"
+        },
+
+        stats: {
+            currentHP: 462,
+            maxHP: 475,
+            lifeForce: 1500,
+            attack: { value: 9, cn: 7 },
+            defense: { value: 7, cn: 12 },
+            energy: { value: 12, cn: 10 },
+            stamina: { value: 6, cn: 14 },
+            stat5: { name: "Charisma", value: 35, cn: 2 },
+            stat6: { name: "Luck", value: 25, cn: 5 },
+            stat7: { name: "Perception", value: 17, cn: 8 },
+            stat8: { name: "Street Smarts", value: 19, cn: 6 },
+            stat9: { name: "Concentration", value: 2, cn: 3 },
+            stat10: { name: "Agility", value: 12, cn: 9 },
+            stat11: { name: "Determination", value: 12, cn: 10 },
+            stat12: { name: "Dexterity", value: 7, cn: 16 }
+        },
+
+        skills: [
+            { name: "Comedic Relief" },
+            { name: "Parkour" },
+            { name: "Sense" }
+        ],
+
+        abilities: [
+            { name: "Energy Control" },
+            { name: "Power Hungry (steal)" }
+        ]
     }
 };

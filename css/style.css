@@ -735,6 +735,7 @@ main {
 }
 
 .portrait-placeholder {
+    position: relative;
     width: 100%;
     display: flex;
     align-items: center;
@@ -776,9 +777,40 @@ main {
 .portrait-frame img {
     width: auto;
     height: auto;
+    max-width: 100%;
     max-height: 452px;
     border: 1px solid var(--frame-trim);
 }
+
+.portrait-placeholder.has-carousel .portrait-frame {
+    max-width: calc(100% - 112px);
+}
+
+.portrait-nav-button {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 44px;
+    padding: 0;
+    transform: translateY(-50%);
+    border: 1px solid var(--frame-trim);
+    border-radius: 8px;
+    background: rgba(9, 9, 14, 0.78);
+    color: white;
+    font-size: 1.8rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.portrait-nav-button[hidden] {
+    display: none;
+}
+
+.portrait-prev { left: 0; }
+.portrait-next { right: 0; }
 
 [data-portrait-placeholder] {
     border: 1px dashed var(--sheet-accent-border);

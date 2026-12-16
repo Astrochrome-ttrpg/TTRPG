@@ -4,6 +4,8 @@ const campaignCurrencies = window.campaignCurrencies || [];
 const roster = window.characterRoster || [];
 const characterDetails = window.characterDetails || {};
 const skillTreeSelections = new Map();
+const skillTreePathSelections = new Map();
+const characterPortraitIndexes = new Map();
 const skillTreeAccess = new Set();
 const skillTreeStorageKey = "astrochrome.skillTrees.v1";
 
@@ -106,6 +108,18 @@ function setCharacterAccent(character) {
         "--character-accent",
         character.accent
     );
+
+    const sheet = document.querySelector(".character-sheet");
+    const skillTree = document.getElementById("skill-tree");
+    if (character.id === "fenix") {
+        sheet.style.setProperty("--sheet-accent-text", character.accent);
+        sheet.style.setProperty("--sheet-accent-border", character.accent);
+        skillTree.style.setProperty("--sheet-accent-text", "white");
+    } else {
+        sheet.style.removeProperty("--sheet-accent-text");
+        sheet.style.removeProperty("--sheet-accent-border");
+        skillTree.style.removeProperty("--sheet-accent-text");
+    }
 }
 
 
@@ -135,7 +149,7 @@ function renderHeaderForCharacter(character, profile) {
     const subtitleElement = document.querySelector(".character-subtitle");
 
     if (eyebrowElement) {
-        eyebrowElement.textContent = `Player: ${character.player}`;
+        eyebrowElement.textContent = `Player: ${character.headerPlayerName || character.player}`;
     }
 
     if (nameElement) {
@@ -143,7 +157,8 @@ function renderHeaderForCharacter(character, profile) {
     }
 
     if (subtitleElement) {
-        const { race, characterClass, level, alignment } = profile;
+        const { race, characterClass, alignment } = profile;
+        const level = profile.level ?? character.level;
         const description = [race, characterClass, level == null ? null : `Level ${level}`, alignment];
         subtitleElement.textContent = description.filter(Boolean).join(" • ");
         subtitleElement.hidden = !subtitleElement.textContent;
@@ -214,7 +229,7 @@ function renderCharacterSelector() {
 
         button.innerHTML = `
             <span class="selector-name">${character.name}</span>
-            <span class="selector-player">${character.player}</span>
+            <span class="selector-player">${character.headerPlayerName || character.player}</span>
         `;
 
         button.addEventListener("click", () => {
@@ -600,11 +615,73 @@ function setCharacterAreaVisible(isVisible) {
 }
 
 
+function getCharacterPortraits(details) {
+    if (Array.isArray(details.portraits) && details.portraits.length) {
+        return details.portraits;
+    }
+    return details.portrait ? [details.portrait] : [];
+}
+
+
+function renderCharacterPortrait(character, details) {
+    const portraits = getCharacterPortraits(details);
+    const savedIndex = characterPortraitIndexes.get(character.id) || 0;
+    const index = portraits.length ? savedIndex % portraits.length : 0;
+    const image = document.querySelector('[data-character-image="portrait"]');
+    const hasPortrait = portraits.length > 0;
+    const portraitPlaceholder = document.querySelector(".portrait-placeholder");
+
+    image.hidden = !hasPortrait;
+    if (hasPortrait) {
+        image.src = portraits[index];
+        image.alt = portraits.length > 1
+            ? `${character.name} portrait ${index + 1} of ${portraits.length}`
+            : `${character.name} portrait`;
+    } else {
+        image.removeAttribute("src");
+        image.alt = "";
+    }
+
+    portraitPlaceholder.classList.toggle("has-carousel", portraits.length > 1);
+    document.querySelector("[data-portrait-placeholder]").hidden = hasPortrait;
+    document.querySelectorAll("[data-portrait-prev], [data-portrait-next]").forEach(button => {
+        button.hidden = portraits.length < 2;
+    });
+}
+
+
+function setupPortraitCarousel() {
+    const changePortrait = direction => {
+        const character = getSelectedCharacter();
+        const details = characterDetails[character.id] || {};
+        const portraits = getCharacterPortraits(details);
+        if (portraits.length < 2) return;
+
+        const current = characterPortraitIndexes.get(character.id) || 0;
+        characterPortraitIndexes.set(character.id, (current + direction + portraits.length) % portraits.length);
+        renderCharacterPortrait(character, details);
+    };
+
+    document.querySelector("[data-portrait-prev]").addEventListener("click", () => changePortrait(-1));
+    document.querySelector("[data-portrait-next]").addEventListener("click", () => changePortrait(1));
+}
+
+
+function mixAccentWithWhite(hexColor, accentPercent) {
+    const hex = hexColor.replace("#", "").slice(0, 6);
+    const channels = [0, 2, 4].map(start => parseInt(hex.slice(start, start + 2), 16));
+    const mixed = channels.map(channel => Math.round(255 + (channel - 255) * accentPercent / 100));
+    return `#${mixed.map(channel => channel.toString(16).padStart(2, "0")).join("")}`;
+}
+
+
 function renderCharacterOverview(character, details, isApollo) {
     const fields = {
         ...details.profile,
         name: character.name,
+        profileName: details.profile?.fullName ?? character.name,
         player: character.player,
+        level: details.profile?.level ?? character.level,
         lifeForce: details.stats?.lifeForce,
         baseDamage: details.stats?.baseDamage ?? character.baseDamage
     };
@@ -615,6 +692,7 @@ function renderCharacterOverview(character, details, isApollo) {
 
     document.querySelectorAll("[data-character-image]").forEach(image => {
         const kind = image.dataset.characterImage;
+        if (kind === "portrait") return;
         const source = details[kind];
         image.hidden = !source;
         if (source) {
@@ -626,7 +704,7 @@ function renderCharacterOverview(character, details, isApollo) {
         }
     });
 
-    document.querySelector("[data-portrait-placeholder]").hidden = Boolean(details.portrait);
+    renderCharacterPortrait(character, details);
     const showApolloLogo = isApollo && !details.logo;
     document.querySelector("[data-apollo-logo]").toggleAttribute("hidden", !showApolloLogo);
     document.querySelector("[data-logo-placeholder]").hidden = showApolloLogo || Boolean(details.logo);
@@ -694,7 +772,7 @@ function renderCoreStats(stats, isApollo) {
         const stat = stats[card.dataset.coreStat];
         const name = card.querySelector("[data-stat-name]");
         if (name) {
-            card.hidden = isApollo;
+            card.hidden = isApollo || !stat;
             name.textContent = stat?.name ?? `Stat ${card.dataset.statNumber}`;
         }
 
@@ -730,9 +808,12 @@ function renderCharacterContent(details) {
             }
             const title = document.createElement("h3");
             title.textContent = name;
-            const body = document.createElement("p");
-            body.textContent = description;
-            card.append(title, body);
+            card.append(title);
+            if (description || kind === "skills" || kind === "abilities") {
+                const body = document.createElement("p");
+                body.textContent = description || "Description not provided.";
+                card.append(body);
+            }
             container.append(card);
         });
     });
@@ -752,7 +833,9 @@ function renderCharacterContent(details) {
 
 function renderSkillTree(character) {
     const tree = document.getElementById("skill-tree");
+    tree.dataset.characterId = character.id;
     const selected = skillTreeSelections.get(character.id);
+    const selectedPath = skillTreePathSelections.get(character.id) || selected?.dataset.path || null;
     const paths = characterDetails[character.id]?.skillTreePaths || [];
     const pathName = path => paths[Number(path) - 1];
     const nodeName = (path, tier) => {
@@ -764,8 +847,50 @@ function renderSkillTree(character) {
     tree.querySelectorAll(".tree-label").forEach(label => {
         const { path } = label.dataset;
         label.textContent = pathName(path) ?? `Path ${path}`;
+        const isSelectedPath = path === selectedPath;
+        label.classList.toggle("selected-path", isSelectedPath);
+        label.setAttribute("role", "button");
+        label.setAttribute("tabindex", "0");
+        label.setAttribute("aria-pressed", String(isSelectedPath));
     });
+    tree.querySelectorAll(".tree-lines line[data-path]").forEach(line => {
+        const isSelectedPath = line.dataset.path === selectedPath;
+        line.classList.toggle("selected-path", isSelectedPath);
+        line.setAttribute("role", "button");
+        line.setAttribute("tabindex", "0");
+        line.setAttribute("aria-label", pathName(line.dataset.path) ?? `Path ${line.dataset.path}`);
+        line.setAttribute("aria-pressed", String(isSelectedPath));
+    });
+    const selectedPathLine = selectedPath
+        ? tree.querySelector(`.tree-lines line[data-path="${selectedPath}"]`)
+        : null;
+    if (selectedPathLine) {
+        const gradient = tree.querySelector("#selected-path-gradient");
+        gradient.setAttribute("x1", "320");
+        gradient.setAttribute("y1", "320");
+        gradient.setAttribute("x2", selectedPathLine.getAttribute("x2"));
+        gradient.setAttribute("y2", selectedPathLine.getAttribute("y2"));
+        const highlightColor = character.id === "cadaver" ? "#BD88FF" : character.accent;
+        const offsets = [0, 20, 40, 60, 80, 100];
+        const intensities = [30, 30, 48, 65, 82, 100];
+        const stops = offsets.map((offset, index) => {
+            const stop = document.createElementNS("http://www.w3.org/2000/svg", "stop");
+            stop.setAttribute("offset", `${offset}%`);
+            stop.setAttribute("stop-color", mixAccentWithWhite(highlightColor, intensities[index]));
+            return stop;
+        });
+        gradient.replaceChildren(...stops);
+    }
     tree.querySelectorAll(".tree-node").forEach(node => {
+        const tier = Number(node.dataset.tier);
+        const accentMix = Math.round(30 + ((tier - 1) / 4) * 70);
+        const pathAccent = character.id === "cadaver" && node.dataset.path === selectedPath
+            ? "#BD88FF"
+            : "var(--character-accent)";
+        node.style.setProperty(
+            "--tree-tier-color",
+            `color-mix(in srgb, ${pathAccent} ${accentMix}%, white)`
+        );
         const isSelected = node === selected;
         node.classList.toggle("selected", isSelected);
         node.setAttribute("aria-pressed", String(isSelected));
@@ -838,6 +963,11 @@ function setupSkillTree() {
         const selectNode = () => {
             const character = getSelectedCharacter();
             skillTreeSelections.set(character.id, node);
+            if (node.classList.contains("tree-node")) {
+                skillTreePathSelections.set(character.id, node.dataset.path);
+            } else {
+                skillTreePathSelections.delete(character.id);
+            }
             renderSkillTree(character);
         };
         node.addEventListener("click", selectNode);
@@ -850,6 +980,22 @@ function setupSkillTree() {
     });
 
     const tree = document.getElementById("skill-tree");
+    const selectPath = element => {
+        const character = getSelectedCharacter();
+        skillTreeSelections.delete(character.id);
+        skillTreePathSelections.set(character.id, element.dataset.path);
+        renderSkillTree(character);
+    };
+    tree.querySelectorAll(".tree-label, .tree-lines line[data-path]").forEach(pathControl => {
+        pathControl.addEventListener("click", () => selectPath(pathControl));
+        pathControl.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                selectPath(pathControl);
+            }
+        });
+    });
+
     const passwordForm = tree.querySelector(".tree-password-form");
     passwordForm.addEventListener("submit", async event => {
         event.preventDefault();
@@ -1041,6 +1187,7 @@ renderCampaignTools();
 setupDiceRoller();
 setupCurrencyConverter();
 setupCoreStats();
+setupPortraitCarousel();
 setupSkillTree();
 renderCampaignView();
 

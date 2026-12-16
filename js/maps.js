@@ -13,7 +13,7 @@
 window.campaignMaps = {
     gaia: {
         label: "Gaia",
-        image: "images/gaia.png",
+        image: "images/Maps/gaia.png",
         imageWidth: 6165,
         imageHeight: 2341,
         intro: "Gaia's territories do not have names yet, so their panels are placeholders for now. The Omnix is universally accepted here.",
@@ -41,7 +41,7 @@ window.campaignMaps = {
 
     halkyon: {
         label: "Halkyon",
-        image: "images/halkyon.png",
+        image: "images/Maps/halkyon.png",
         imageWidth: 2674,
         imageHeight: 1037,
         intro: "Ten territories share the Halkyon landmass. The gray island south of Emberhelm is blank and unaffiliated for now.",
