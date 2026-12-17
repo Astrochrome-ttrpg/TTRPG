@@ -667,6 +667,30 @@ function setupPortraitCarousel() {
 }
 
 
+function setupLogoLightbox() {
+    const dialog = document.querySelector(".logo-lightbox");
+    const content = dialog.querySelector(".logo-lightbox-content");
+
+    document.querySelector(".combat-stats").addEventListener("click", event => {
+        const logo = event.target.closest(".character-logo");
+        if (!logo || logo.hidden) return;
+
+        const enlargedLogo = logo.cloneNode(true);
+        enlargedLogo.removeAttribute("hidden");
+        enlargedLogo.classList.remove("character-logo");
+        enlargedLogo.classList.add("logo-lightbox-art");
+        content.replaceChildren(enlargedLogo);
+        dialog.showModal();
+    });
+
+    dialog.querySelector(".logo-lightbox-close").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", event => {
+        if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("close", () => content.replaceChildren());
+}
+
+
 function mixAccentWithWhite(hexColor, accentPercent) {
     const hex = hexColor.replace("#", "").slice(0, 6);
     const channels = [0, 2, 4].map(start => parseInt(hex.slice(start, start + 2), 16));
@@ -907,6 +931,7 @@ function renderSkillTree(character) {
     const cost = tree.querySelector(".tree-info-cost");
     const description = tree.querySelector(".tree-info-description");
     const unlockButton = tree.querySelector(".tree-unlock-button");
+    const refundButton = tree.querySelector(".tree-refund-button");
     const passwordForm = tree.querySelector(".tree-password-form");
     const passwordLabel = tree.querySelector(".tree-password-label");
     const passwordInput = tree.querySelector(".tree-password-input");
@@ -932,6 +957,7 @@ function renderSkillTree(character) {
         cost.textContent = character.title || character.name;
         description.textContent = "Starting point for all six skill paths.";
         unlockButton.hidden = true;
+        refundButton.hidden = true;
         return;
     }
     if (!selected) {
@@ -939,6 +965,7 @@ function renderSkillTree(character) {
         cost.textContent = "SP cost: 1";
         description.textContent = "Select an unlock node to inspect it. Each node costs 1 skill point.";
         unlockButton.hidden = true;
+        refundButton.hidden = true;
         return;
     }
 
@@ -948,13 +975,20 @@ function renderSkillTree(character) {
     title.textContent = nodeName(path, tier);
     const key = `${path}-${tier}`;
     const isUnlocked = entry.unlocked.includes(key);
+    const hasHigherUnlock = entry.unlocked.some(unlockedKey => {
+        const [unlockedPath, unlockedTier] = unlockedKey.split("-");
+        return unlockedPath === path && Number(unlockedTier) > tier;
+    });
     cost.textContent = "SP cost: 1";
     description.textContent = isUnlocked
-        ? `Already unlocked. ${prerequisite}`
+        ? `Already unlocked.${hasHigherUnlock ? " Refund higher unlocks first." : ""} ${prerequisite}`
         : `Effect: Skill tree unlock. ${prerequisite}`;
     unlockButton.hidden = isUnlocked || !isAuthenticated;
     unlockButton.disabled = entry.points < 1 || (tier > 1 && !entry.unlocked.includes(`${path}-${tier - 1}`));
     unlockButton.textContent = unlockButton.disabled && entry.points < 1 ? "Not enough skill points" : "Unlock";
+    refundButton.hidden = !isUnlocked || !isAuthenticated;
+    refundButton.disabled = hasHigherUnlock;
+    refundButton.textContent = hasHigherUnlock ? "Refund higher unlocks first" : "Refund";
 }
 
 
@@ -1054,6 +1088,29 @@ function setupSkillTree() {
         if (tier > 1 && !entry.unlocked.includes(`${path}-${tier - 1}`)) return;
         entry.points -= 1;
         entry.unlocked.push(key);
+        all[character.id] = entry;
+        if (writeSkillTreeData(all)) renderSkillTree(character);
+    });
+
+    tree.querySelector(".tree-refund-button").addEventListener("click", () => {
+        const character = getSelectedCharacter();
+        if (!skillTreeAccess.has(character.id)) return;
+        const selected = skillTreeSelections.get(character.id);
+        if (!selected?.classList.contains("tree-node")) return;
+
+        const { all, entry } = getCharacterTreeData(character);
+        const path = selected.dataset.path;
+        const tier = Number(selected.dataset.tier);
+        const key = `${path}-${tier}`;
+        const isUnlocked = entry.unlocked.includes(key);
+        const hasHigherUnlock = entry.unlocked.some(unlockedKey => {
+            const [unlockedPath, unlockedTier] = unlockedKey.split("-");
+            return unlockedPath === path && Number(unlockedTier) > tier;
+        });
+        if (!isUnlocked || hasHigherUnlock) return;
+
+        entry.unlocked = entry.unlocked.filter(unlockedKey => unlockedKey !== key);
+        entry.points += 1;
         all[character.id] = entry;
         if (writeSkillTreeData(all)) renderSkillTree(character);
     });
@@ -1188,6 +1245,7 @@ setupDiceRoller();
 setupCurrencyConverter();
 setupCoreStats();
 setupPortraitCarousel();
+setupLogoLightbox();
 setupSkillTree();
 renderCampaignView();
 

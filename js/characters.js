@@ -97,7 +97,6 @@ window.characterRoster = [
         level: 5,
         baseDamage: "3d6",
         player: "Hatim",
-        headerPlayerName: "Zeku",
         accent: "#FFBF00",
         treePasswordHash: "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451",
         temporaryLink: {
@@ -232,6 +231,7 @@ window.characterDetails = {
 
     cadaver: {
         portrait: "images/Player Characters/cadaver portrait.png",
+        logo: "images/Player Characters/Cadaver Logo.png",
         profile: {
             race: "Half-Barkora",
             characterClass: "Katachi",
@@ -273,6 +273,8 @@ window.characterDetails = {
     },
 
     fabian: {
+        portrait: "images/Player Characters/Fabian Portrait.png",
+        logo: "images/Player Characters/Fabian Logo.png",
         profile: {
             fullName: "Fabian Alfred Ronan Tutorial",
             race: "Fusion (Phas/Glob)",
@@ -321,6 +323,8 @@ window.characterDetails = {
     },
 
     dakon: {
+        portrait: "images/Player Characters/Dakon Portrait.png",
+        logo: "images/Player Characters/Dakon Logo.png",
         profile: {
             race: "Saiyan/Colossus",
             characterClass: "Brawler",
@@ -417,6 +421,8 @@ window.characterDetails = {
     },
 
     fenix: {
+        portrait: "images/Player Characters/Zekapui Portrait.png",
+        logo: "images/Player Characters/Zepakui Logo.png",
         profile: {
             race: "Ancient Saiyan",
             characterClass: "Brawler/Platformer",

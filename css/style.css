@@ -992,9 +992,11 @@ main {
 }
 
 .character-logo {
-    max-width: 100%;
+    width: 100%;
+    max-width: 96px;
     height: auto;
-    margin-top: 4px;
+    margin-top: 0;
+    object-fit: contain;
 }
 
 .stat-note {
