@@ -48,6 +48,14 @@ window.campaignSections = [
     },
 
     {
+        id: "music-player",
+        label: "Music Player",
+        title: "Music Player",
+        eyebrow: "Campaign Audio",
+        subtitle: "Listen to the campaign’s shared YouTube playback."
+    },
+
+    {
         id: "campaign-lore",
         parentId: "info",
         title: "Lore",
