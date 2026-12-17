@@ -570,6 +570,47 @@
         </section>
 
 
+        <section class="page-section campaign-view" data-campaign-view="music-player" hidden>
+            <div class="section-heading"><h2>Music Player</h2></div>
+            <div class="card music-room">
+                <p id="music-status" role="status">Connecting to the music room…</p>
+                <button id="music-join" class="roll-btn" type="button" disabled>Join playback</button>
+
+                <form id="music-login" class="music-controls" hidden>
+                    <label for="music-password">DM password</label>
+                    <input id="music-password" type="password" maxlength="256" autocomplete="current-password" required>
+                    <button class="campaign-nav-button" type="submit">Sign in as DM</button>
+                </form>
+
+                <section id="music-dm" aria-label="DM music controls" hidden>
+                    <form id="music-enqueue" class="music-controls">
+                        <label for="music-link">YouTube link</label>
+                        <input id="music-link" type="url" maxlength="2048" placeholder="https://www.youtube.com/watch?v=…" required>
+                        <button class="roll-btn" type="submit">Add to queue</button>
+                    </form>
+                    <div class="music-controls">
+                        <button class="campaign-nav-button" id="music-play-pause" type="button">Pause for everyone</button>
+                        <button class="campaign-nav-button" id="music-skip" type="button">Skip video</button>
+                    </div>
+                    <form id="music-seek" class="music-controls">
+                        <label for="music-timestamp">Timestamp (m:ss or seconds)</label>
+                        <input id="music-timestamp" type="text" maxlength="18" placeholder="1:30" required>
+                        <button class="campaign-nav-button" type="submit">Seek for everyone</button>
+                    </form>
+                    <form id="music-volume" class="music-controls">
+                        <label for="music-volume-value">Shared volume (%)</label>
+                        <input id="music-volume-value" type="number" min="0" max="100" step="1" required>
+                        <button class="campaign-nav-button" type="submit">Set volume</button>
+                    </form>
+                    <h3>Queue</h3>
+                    <p id="music-queue-empty">The queue is empty.</p>
+                    <ol id="music-queue"></ol>
+                    <button class="campaign-nav-button" id="music-logout" type="button">Sign out as DM</button>
+                </section>
+                <p id="music-feedback" role="status"></p>
+            </div>
+        </section>
+
         <div class="character-sheet" hidden>
 
         <!-- =====================================
@@ -1351,6 +1392,15 @@
     </dialog>
 
 
+    <aside id="music-dock" class="music-dock" aria-label="Shared YouTube player" hidden>
+        <div class="music-dock-controls">
+            <button class="campaign-nav-button" id="music-retry" type="button" hidden>Start playback</button>
+            <button class="campaign-nav-button" id="music-leave" type="button">Leave playback</button>
+        </div>
+        <div class="music-video"><div id="music-video"></div></div>
+        <p id="music-player-message" role="status" hidden></p>
+    </aside>
+
     <footer class="site-footer">
         <p>Astrochrome Campaign Hub</p>
     </footer>
@@ -1359,6 +1409,7 @@
     <script src="js/campaign.js"></script>
     <script src="js/characters.js"></script>
     <script src="js/app.js"></script>
+    <script src="js/music.js"></script>
     <script src="js/maps.js"></script>
 
 </body>
