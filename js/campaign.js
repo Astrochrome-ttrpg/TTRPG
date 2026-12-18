@@ -50,6 +50,7 @@ window.campaignSections = [
     {
         id: "music-player",
         label: "Music Player",
+        unavailable: true,
         title: "Music Player",
         eyebrow: "Campaign Audio",
         subtitle: "Create or join a password-protected campaign music session."

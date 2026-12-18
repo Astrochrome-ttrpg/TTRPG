@@ -1,10 +1,17 @@
 ﻿(() => {
     const view = document.querySelector('[data-campaign-view="music-player"]');
     const field = id => document.getElementById(`music-${id}`);
+    const status = field("status");
+    const code = new URL(location.href).searchParams.get("musicRoom");
+    if (getCampaignSection(view.dataset.campaignView).unavailable) {
+        status.textContent = "Music Player is currently unavailable.";
+        if (code) selectCampaignView(view.dataset.campaignView);
+        return;
+    }
+
     const endpoint = new URL("api/music", document.baseURI);
     const lobby = field("lobby");
     const panel = field("session");
-    const status = field("status");
     const feedback = field("feedback");
     const invite = field("invite-link");
     const playbackPlayer = window.createCampaignMusicPlayer((type, data) => {
@@ -200,7 +207,6 @@
         }
     });
 
-    const code = new URL(location.href).searchParams.get("musicRoom");
     if (code && /^[\da-f]{12}$/i.test(code)) {
         field("join-code").value = code.toUpperCase();
         document.querySelector('.campaign-nav-button[data-campaign-view="music-player"]')?.click();

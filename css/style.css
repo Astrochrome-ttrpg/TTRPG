@@ -220,12 +220,16 @@ main {
         transform 0.2s ease;
 }
 
-.campaign-nav-button:hover,
+.campaign-nav-button:enabled:hover,
 .campaign-nav-button.is-active {
     color: var(--text);
     background: rgba(var(--site-accent-rgb), 0.14);
     border-color: rgba(var(--site-accent-rgb), 0.42);
     transform: translateY(-1px);
+}
+
+.campaign-nav .campaign-nav-button:disabled {
+    cursor: not-allowed;
 }
 
 

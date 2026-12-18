@@ -187,7 +187,8 @@ function renderCampaignNavigation() {
         button.className = "campaign-nav-button";
         button.dataset.campaignView = section.id;
         button.setAttribute("aria-pressed", "false");
-        button.textContent = section.label;
+        button.disabled = section.unavailable === true;
+        button.textContent = button.disabled ? `${section.label} (Unavailable)` : section.label;
 
         button.addEventListener("click", () => {
             selectCampaignView(section.id);
