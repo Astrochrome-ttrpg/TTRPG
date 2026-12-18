@@ -1753,7 +1753,10 @@
     <aside id="music-dock" class="music-dock" aria-label="Campaign music" hidden>
         <div class="music-dock-header">
             <div><strong id="music-dock-title"></strong><p id="music-progress">0:00</p></div>
-            <button id="music-open" class="campaign-nav-button" type="button">Open queue</button>
+            <div class="music-actions">
+                <button id="music-dock-next" class="campaign-nav-button" type="button" hidden>Next video</button>
+                <button id="music-open" class="campaign-nav-button" type="button">Open queue</button>
+            </div>
         </div>
         <div class="music-video"><div id="music-youtube"></div></div>
         <div class="music-actions music-local-controls">

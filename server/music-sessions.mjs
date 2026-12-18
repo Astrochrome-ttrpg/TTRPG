@@ -122,14 +122,17 @@ export function createMusicSessions({ databaseFile, publicOrigin, graceSeconds }
             case "stop":
             case "next": {
                 if (!playback.track || playback.track.key !== action.key) return "The current video changed. Try again.";
-                if (action.type === "seek" && (!Number.isFinite(action.position) || action.position < 0 || action.position > 86400)) {
+                if (action.timeline !== undefined && action.timeline !== playback.timeline) return "Playback changed. Try again.";
+                const usesPosition = action.type === "seek" ||
+                    (["play", "pause"].includes(action.type) && action.position !== undefined);
+                if (usesPosition && (!Number.isFinite(action.position) || action.position < 0 || action.position > 86400)) {
                     return "Enter a timestamp within 24 hours.";
                 }
                 if (action.type === "next" && !playback.queue.length) return "Add another video to the queue first.";
                 const position = playback.position + (playback.playing ? Math.max(0, now - playback.anchor) / 1000 : 0);
                 playback.position = position;
                 playback.anchor = now;
-                if (action.type === "seek") playback.position = action.position;
+                if (usesPosition) playback.position = action.position;
                 if (action.type === "play") playback.playing = true;
                 if (action.type === "pause") playback.playing = false;
                 if (action.type === "stop") {

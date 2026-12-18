@@ -6,7 +6,7 @@ Open **Music Player** to create a session with a name and an 8 to 128 character 
 
 Reconnects use the session cookie and an authenticated Server-Sent Events connection. If the host disconnects, listeners see that the site is waiting for the host. The server closes the session after the configured grace period and notifies connected listeners. Refreshing in the same browser restores the host or listener role.
 
-The host adds individual YouTube videos by link. The first video becomes current and later additions appear in the upcoming queue. The host can play, pause, stop, advance manually, seek, or set the shared volume. A track name is optional.
+The host adds individual YouTube videos by link. The first video becomes current and later additions appear in the upcoming queue. The host can play, pause, stop, advance manually, seek, or set the shared volume. A track name is optional. The host can also play, pause, and seek in the corner YouTube player, or select **Next video** beside it to advance the shared queue.
 
 Select **Start audio** to listen. A visible YouTube player stays open across the campaign’s tabs. Each listener can set personal volume, which is saved in their browser and multiplied by the shared volume. If the browser blocks playback, the player offers a second **Start audio** prompt. If a video is unavailable in one browser, that browser shows the error without changing the room state. Playback pauses locally when the browser tab is hidden and catches up when it becomes visible.
 

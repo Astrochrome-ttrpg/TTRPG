@@ -7,7 +7,10 @@
     const status = field("status");
     const feedback = field("feedback");
     const invite = field("invite-link");
-    const playbackPlayer = window.createCampaignMusicPlayer();
+    const playbackPlayer = window.createCampaignMusicPlayer((type, data) => {
+        if (session?.role !== "host" || session.status === "ended") return false;
+        return control(type, data);
+    });
     const sharedVolume = field("shared-volume");
 
     let session;
@@ -59,7 +62,8 @@
         field("current").textContent = playback.track?.title ?? "No video selected.";
         field("toggle").textContent = playback.playing ? "Pause" : "Play";
         field("toggle").disabled = field("stop").disabled = field("seek").querySelector("button").disabled = !playback.track;
-        field("next").disabled = !playback.queue.length;
+        field("next").disabled = field("dock-next").disabled = !playback.queue.length;
+        field("dock-next").hidden = !isHost;
         if (previousPlayback?.volume !== playback.volume && document.activeElement !== sharedVolume) sharedVolume.value = playback.volume;
         if (previousPlayback?.version !== playback.version) {
             field("queue").replaceChildren(...playback.queue.map(track => {
@@ -129,16 +133,16 @@
         if (requestPending) return false;
         requestPending = true;
         revision++;
-        button.disabled = true;
+        if (button) button.disabled = true;
         feedback.textContent = "";
         try {
             const next = await request(path, data);
-            button.disabled = false;
+            if (button) button.disabled = false;
             showSession(next);
             return true;
         } catch (error) {
             feedback.textContent = error.message;
-            button.disabled = false;
+            if (button) button.disabled = false;
             return false;
         } finally {
             requestPending = false;
@@ -167,6 +171,7 @@
     field("toggle").addEventListener("click", event => control(session.playback.playing ? "pause" : "play", {}, event.currentTarget));
     field("stop").addEventListener("click", event => control("stop", {}, event.currentTarget));
     field("next").addEventListener("click", event => control("next", {}, event.currentTarget));
+    field("dock-next").addEventListener("click", event => control("next", {}, event.currentTarget));
     field("seek").addEventListener("submit", event => {
         event.preventDefault();
         const value = field("seek-position").value.trim();
