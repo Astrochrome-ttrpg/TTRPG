@@ -886,43 +886,87 @@
 
         <section class="page-section campaign-view" data-campaign-view="music-player" hidden>
             <div class="section-heading"><h2>Music Player</h2></div>
-            <div class="card music-room">
-                <p id="music-status" role="status">Connecting to the music room…</p>
-                <button id="music-join" class="roll-btn" type="button" disabled>Join playback</button>
+            <p id="music-status" class="music-status" role="status">Connecting to music sessions?</p>
 
-                <form id="music-login" class="music-controls" hidden>
-                    <label for="music-password">DM password</label>
-                    <input id="music-password" type="password" maxlength="256" autocomplete="current-password" required>
-                    <button class="campaign-nav-button" type="submit">Sign in as DM</button>
+            <div id="music-lobby" class="music-lobby" hidden>
+                <form id="music-create" class="card music-form">
+                    <h3>Host a session</h3>
+                    <label for="music-session-name">Session name</label>
+                    <input id="music-session-name" name="name" maxlength="64" required>
+                    <label for="music-create-password">Session password</label>
+                    <input id="music-create-password" name="password" type="password"
+                        minlength="8" maxlength="128" autocomplete="new-password" required>
+                    <button class="roll-btn" type="submit">Create session</button>
                 </form>
-
-                <section id="music-dm" aria-label="DM music controls" hidden>
-                    <form id="music-enqueue" class="music-controls">
-                        <label for="music-link">YouTube link</label>
-                        <input id="music-link" type="url" maxlength="2048" placeholder="https://www.youtube.com/watch?v=…" required>
-                        <button class="roll-btn" type="submit">Add to queue</button>
-                    </form>
-                    <div class="music-controls">
-                        <button class="campaign-nav-button" id="music-play-pause" type="button">Pause for everyone</button>
-                        <button class="campaign-nav-button" id="music-skip" type="button">Skip video</button>
-                    </div>
-                    <form id="music-seek" class="music-controls">
-                        <label for="music-timestamp">Timestamp (m:ss or seconds)</label>
-                        <input id="music-timestamp" type="text" maxlength="18" placeholder="1:30" required>
-                        <button class="campaign-nav-button" type="submit">Seek for everyone</button>
-                    </form>
-                    <form id="music-volume" class="music-controls">
-                        <label for="music-volume-value">Shared volume (%)</label>
-                        <input id="music-volume-value" type="number" min="0" max="100" step="1" required>
-                        <button class="campaign-nav-button" type="submit">Set volume</button>
-                    </form>
-                    <h3>Queue</h3>
-                    <p id="music-queue-empty">The queue is empty.</p>
-                    <ol id="music-queue"></ol>
-                    <button class="campaign-nav-button" id="music-logout" type="button">Sign out as DM</button>
-                </section>
-                <p id="music-feedback" role="status"></p>
+                <form id="music-join" class="card music-form">
+                    <h3>Join a session</h3>
+                    <label for="music-join-code">Invite code</label>
+                    <input id="music-join-code" name="code" maxlength="12" autocomplete="off" spellcheck="false" required>
+                    <label for="music-join-password">Session password</label>
+                    <input id="music-join-password" name="password" type="password"
+                        minlength="8" maxlength="128" autocomplete="current-password" required>
+                    <button class="roll-btn" type="submit">Join session</button>
+                </form>
             </div>
+
+            <article id="music-session" class="card music-session" hidden>
+                <div>
+                    <p class="eyebrow" id="music-role"></p>
+                    <h3 id="music-name"></h3>
+                </div>
+                <div id="music-invite" hidden>
+                    <label for="music-invite-link">Invite link</label>
+                    <div class="music-actions">
+                        <input id="music-invite-link" type="url" readonly>
+                        <button id="music-copy" class="campaign-nav-button" type="button">Copy link</button>
+                    </div>
+                    <p class="music-hint">Share the session password with your players separately.</p>
+                </div>
+                <div>
+                    <h3>Now playing</h3>
+                    <p id="music-current">No video selected.</p>
+                    <button id="music-enable" class="roll-btn" type="button" hidden>Start audio</button>
+                </div>
+                <div id="music-host-playback" class="music-host-playback" hidden>
+                    <form id="music-add-track" class="music-form">
+                        <label for="music-youtube-url">YouTube video link</label>
+                        <input id="music-youtube-url" name="url" type="url" maxlength="2048" required>
+                        <label for="music-track-title">Track name (optional)</label>
+                        <input id="music-track-title" name="title" maxlength="100">
+                        <button class="roll-btn" type="submit">Add video</button>
+                    </form>
+                    <div class="music-actions">
+                        <button id="music-toggle" class="campaign-nav-button" type="button">Play</button>
+                        <button id="music-stop" class="campaign-nav-button" type="button">Stop</button>
+                        <button id="music-next" class="campaign-nav-button" type="button">Next video</button>
+                    </div>
+                    <form id="music-seek" class="music-form">
+                        <label for="music-seek-position">Seek to (m:ss or seconds)</label>
+                        <div class="music-actions">
+                            <input id="music-seek-position" name="position" placeholder="1:30" maxlength="18" required>
+                            <button class="campaign-nav-button" type="submit">Seek for everyone</button>
+                        </div>
+                    </form>
+                    <form id="music-shared" class="music-form">
+                        <label for="music-shared-volume">Shared volume (%)</label>
+                        <div class="music-actions">
+                            <input id="music-shared-volume" name="volume" type="number" min="0" max="100" step="1" required>
+                            <button class="campaign-nav-button" type="submit">Set shared volume</button>
+                        </div>
+                    </form>
+                </div>
+                <div>
+                    <h3>Upcoming queue</h3>
+                    <p id="music-queue-empty">No upcoming videos.</p>
+                    <ol id="music-queue" class="music-queue"></ol>
+                </div>
+                <div class="music-actions">
+                    <button id="music-leave" class="campaign-nav-button" type="button" hidden>Leave session</button>
+                    <button id="music-end" class="campaign-nav-button" type="button" hidden>End session</button>
+                </div>
+            </article>
+
+            <p id="music-feedback" role="status"></p>
         </section>
 
         <div class="character-sheet" hidden>
@@ -1706,21 +1750,17 @@
     </dialog>
 
 
-    <aside id="music-dock" class="music-dock" aria-label="Shared YouTube player" hidden>
-        <div class="music-dock-controls">
-            <button class="campaign-nav-button" id="music-retry" type="button" hidden>Start playback</button>
-            <button class="campaign-nav-button" id="music-leave" type="button">Leave playback</button>
+    <aside id="music-dock" class="music-dock" aria-label="Campaign music" hidden>
+        <div class="music-dock-header">
+            <div><strong id="music-dock-title"></strong><p id="music-progress">0:00</p></div>
+            <button id="music-open" class="campaign-nav-button" type="button">Open queue</button>
         </div>
-        <div class="music-video"><div id="music-video"></div></div>
-        <p id="music-player-message" role="status" hidden></p>
-    </aside>
-
-    <aside id="music-dock" class="music-dock" aria-label="Shared YouTube player" hidden>
-        <div class="music-dock-controls">
-            <button class="campaign-nav-button" id="music-retry" type="button" hidden>Start playback</button>
-            <button class="campaign-nav-button" id="music-leave" type="button">Leave playback</button>
+        <div class="music-video"><div id="music-youtube"></div></div>
+        <div class="music-actions music-local-controls">
+            <label for="music-personal">Personal volume</label>
+            <input id="music-personal" type="range" min="0" max="100" value="100">
+            <button id="music-retry" class="campaign-nav-button" type="button" hidden>Start audio</button>
         </div>
-        <div class="music-video"><div id="music-video"></div></div>
         <p id="music-player-message" role="status" hidden></p>
     </aside>
 
@@ -1732,6 +1772,7 @@
     <script src="js/campaign.js"></script>
     <script src="js/characters.js"></script>
     <script src="js/app.js"></script>
+    <script src="js/music-player.js"></script>
     <script src="js/music.js"></script>
     <script src="js/maps.js"></script>
 

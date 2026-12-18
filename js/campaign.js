@@ -52,7 +52,7 @@ window.campaignSections = [
         label: "Music Player",
         title: "Music Player",
         eyebrow: "Campaign Audio",
-        subtitle: "Listen to the campaign’s shared YouTube playback."
+        subtitle: "Create or join a password-protected campaign music session."
     },
 
     {
