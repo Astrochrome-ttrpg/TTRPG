@@ -32,25 +32,25 @@
         #skill-tree .tree-node.selected .tree-dot { fill:#F6F5F8; stroke:var(--tree-tier-color, var(--character-accent)); stroke-width:4; }
         #skill-tree .tree-node.selected .tree-dot { filter:drop-shadow(0 0 3px var(--tree-tier-color, var(--character-accent))); }
         #skill-tree .tree-node.unlocked.selected .tree-dot { fill:var(--character-accent); stroke:var(--tree-tier-color); stroke-width:4; filter:drop-shadow(0 0 3px var(--tree-tier-color)); }
-        #skill-tree .tree-info { margin-top:20px; padding:24px 16px; border:1px solid var(--sheet-accent-border); border-radius:12px; }
+        #skill-tree .tree-info { margin-top:20px; padding:24px 16px; border:2px solid var(--sheet-accent-border); border-radius:12px; }
         #skill-tree .tree-card { position:relative; }
-        #skill-tree .tree-points-display { position:absolute; z-index:2; top:14px; right:16px; padding:8px 12px; border:1px solid var(--sheet-accent-border); border-radius:999px; background:var(--panel); color:var(--sheet-accent-text); font-weight:800; }
+        #skill-tree .tree-points-display { position:absolute; z-index:2; top:14px; right:16px; padding:8px 12px; border:2px solid var(--sheet-accent-border); border-radius:999px; background:var(--panel); color:var(--sheet-accent-text); font-weight:800; }
         #skill-tree .tree-info-title { color:var(--sheet-accent-text); }
         #skill-tree .tree-info p { margin-top:8px; }
         #skill-tree .tree-password-form { display:grid; gap:10px; margin-top:18px; }
         #skill-tree .tree-password-form[hidden] { display:none; }
-        #skill-tree .tree-password-input { width:100%; padding:10px; border:1px solid var(--sheet-accent-border); border-radius:8px; background:var(--panel); color:var(--text); }
+        #skill-tree .tree-password-input { width:100%; padding:10px; border:2px solid var(--sheet-accent-border); border-radius:8px; background:var(--panel); color:var(--text); }
         #skill-tree .tree-password-button, #skill-tree .tree-unlock-button, #skill-tree .tree-refund-button { width:fit-content; padding:10px 16px; border:0; border-radius:8px; background:var(--character-accent); color:#111; font-weight:800; cursor:pointer; }
         #skill-tree .tree-unlock-button[hidden], #skill-tree .tree-refund-button[hidden] { display:none; }
         #skill-tree .tree-unlock-button:disabled, #skill-tree .tree-refund-button:disabled { opacity:.55; cursor:not-allowed; }
         #skill-tree .tree-password-status { color:var(--sheet-accent-text); }
         .hp-current[contenteditable="true"] { cursor:text; }
         .character-logo { cursor:zoom-in; }
-        .logo-lightbox { position:relative; width:fit-content; max-width:92vw; max-height:92vh; padding:48px 24px 24px; overflow:auto; border:1px solid rgba(255,255,255,.25); border-radius:16px; background:#08080d; }
+        .logo-lightbox { position:relative; width:fit-content; max-width:92vw; max-height:92vh; padding:48px 24px 24px; overflow:auto; border:2px solid rgba(255,255,255,.25); border-radius:16px; background:#08080d; }
         .logo-lightbox::backdrop { background:rgba(0,0,0,.82); backdrop-filter:blur(3px); }
         .logo-lightbox-content { display:grid; place-items:center; }
         .logo-lightbox-art { display:block; width:min(80vw,700px); max-height:78vh; height:auto; margin:0; object-fit:contain; }
-        .logo-lightbox-close { position:absolute; top:10px; right:10px; width:36px; height:36px; border:1px solid rgba(255,255,255,.35); border-radius:50%; background:#22222b; color:white; font-size:1.4rem; cursor:pointer; }
+        .logo-lightbox-close { position:absolute; top:10px; right:10px; width:36px; height:36px; border:2px solid rgba(255,255,255,.35); border-radius:50%; background:#22222b; color:white; font-size:1.4rem; cursor:pointer; }
         @media (min-width: 900px) {
             #skill-tree .tree-card {
                 display: grid;
@@ -137,7 +137,7 @@
                     type="button"
                     data-view-target="campaign-lore">
                     <span>Lore</span>
-                    <p>[PLACEHOLDER - Campaign lore and setup will be provided later.]</p>
+                    <p>Discover the origins of Gaia and Halkyon, the Primordials, and the Triple M.</p>
                 </button>
 
                 <button
@@ -161,7 +161,7 @@
                     type="button"
                     data-view-target="create-character">
                     <span>Create a Character</span>
-                    <p>[PLACEHOLDER - Character creation reference will be provided later.]</p>
+                    <p>Browse races, classes, skills, abilities, and character guidelines.</p>
                 </button>
 
                 <button
@@ -236,6 +236,9 @@
                 <button class="toc-card card" type="button" data-view-target="attacking">
                     <span>Attacking</span>
                 </button>
+                <button class="toc-card card" type="button" data-view-target="movement">
+                    <span>Movement</span>
+                </button>
                 <button class="toc-card card" type="button" data-view-target="creativity">
                     <span>Creativity</span>
                 </button>
@@ -249,6 +252,10 @@
                     <span>Fusion</span>
                 </button>
             </div>
+
+            <article class="card mechanics-copy mechanics-overview-copy">
+                <p>Combat in Astrochrome is designed to give players freedom in how they approach encounters. Rather than relying entirely on predetermined attacks and movement distances, players use their character's stats, abilities, and creativity to overcome their opponents.</p>
+            </article>
         </section>
 
 
@@ -259,35 +266,134 @@
 
         <section class="page-section campaign-view" data-campaign-view="skill-trees" hidden>
             <div class="section-heading"><h2>Skill Trees</h2></div>
+            <article class="card skill-tree-guide">
+                <h3>Skill Tree Mechanics</h3>
+                <p>Astrochrome uses a radial progression system known as the <strong>Skill Tree</strong>. Each character develops through multiple personalized paths instead of following a traditional linear tree.</p>
+                <p>The <strong>Skill Web</strong> is a secondary progression system that rewards players with additional upgrades and ways to customize their characters.</p>
+
+                <h4>Skill Web Structure</h4>
+                <p>Each character receives a personalized Skill Web with six individual paths arranged around a central character node. Each path contains five unlockable upgrades, for 30 unlocks in each ring.</p>
+                <p>The six paths are unique to each character rather than using universal categories. Each Skill Web can reflect the character's abilities, personality, strengths, and preferred playstyle.</p>
+
+                <h4>Unlocks</h4>
+                <p>Unlocks can offer a variety of improvements and additions, including:</p>
+                <ul class="skill-tree-unlock-list">
+                    <li>Stat boosts</li>
+                    <li>New uses for existing abilities</li>
+                    <li>Entirely new abilities</li>
+                    <li>Equipment and mech accessories</li>
+                    <li>Mobility improvements</li>
+                    <li>Defensive upgrades</li>
+                    <li>Combat advantages</li>
+                    <li>Perks for use outside of combat</li>
+                </ul>
+                <p>There are no prerequisites or required unlock orders. Players can purchase any available unlock whenever they have enough Skill Points, regardless of its position within the Skill Web. Unlocks can also be purchased during combat.</p>
+
+                <h4>Skill Point Costs</h4>
+                <p>Each path follows the same Skill Point cost structure.</p>
+                <div class="skill-tree-table-wrap">
+                    <table class="skill-tree-table">
+                        <thead>
+                            <tr><th scope="col">Unlock</th><th scope="col">Skill Point Cost</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>First</td><td>3 SP</td></tr>
+                            <tr><td>Second</td><td>5 SP</td></tr>
+                            <tr><td>Third</td><td>6 SP</td></tr>
+                            <tr><td>Fourth</td><td>6 SP</td></tr>
+                            <tr><td>Fifth</td><td>8 SP</td></tr>
+                            <tr><th scope="row">Total per path</th><td><strong>28 SP</strong></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>With six paths containing five unlocks each, completing an entire ring requires 168 Skill Points. Players can keep leftover Skill Points after purchasing an unlock. Costs do not need to be multiples of five.</p>
+
+                <h4>Earning Skill Points</h4>
+                <p>Players earn Skill Points whenever they level up. Standard level ups award 1d4 Skill Points. Milestone level ups award 2d6 Skill Points and are expected approximately once every five levels. These rewards average about 3.4 Skill Points per level up.</p>
+
+                <h4>Skill Web Progression Across Campaigns</h4>
+                <p>The Skill Web expands as characters progress through multiple campaigns. Each campaign introduces another ring of 30 unlocks, allowing characters to keep developing while retaining their existing progression.</p>
+                <div class="skill-tree-table-wrap">
+                    <table class="skill-tree-table">
+                        <thead>
+                            <tr><th scope="col">Campaign</th><th scope="col">Levels</th><th scope="col">Skill Web</th><th scope="col">Stat Cap</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><th scope="row">Campaign 1</th><td>1 to 50</td><td>Original ring with six paths and 30 unlocks</td><td>35</td></tr>
+                            <tr><th scope="row">Campaign 2</th><td>51 to 100</td><td>Second ring adds 30 unlocks</td><td>50</td></tr>
+                            <tr><th scope="row">Campaign 3</th><td>101 to 150</td><td>Third ring adds 30 unlocks</td><td>85</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Each additional ring follows the same six path structure and costs 168 Skill Points to complete. Raising the stat cap does not automatically increase a character's stats. It allows them to continue developing beyond the previous limit.</p>
+
+                <h4>Character Specific Progression</h4>
+                <p>Every character receives a Skill Web tailored to their abilities and characteristics. Characters who share a race or class do not need to have similar Skill Webs. Their paths and unlocks are designed around their individual identities rather than being determined entirely by race or class.</p>
+                <p>Some characters may have additional progression mechanics that interact with their Skill Web.</p>
+
+                <h5>Apollo's Emotional Traits</h5>
+                <p>Apollo has a separate progression system of nine emotional traits, each with five levels. He earns trait points through relevant experiences and actions, with a roll of 1d4 determining the points received. Each trait requires 35 points to reach its next level.</p>
+                <p>His emotional trait progression is intended to integrate with his Skill Web rather than duplicate its existing mechanics. Shared unlocks and unique ultimate abilities are available through his emotional traits. Unique ultimate abilities become available at trait level five.</p>
+            </article>
         </section>
 
 
         <section class="page-section campaign-view" data-campaign-view="attacking" hidden>
             <div class="section-heading"><h2>Attacking</h2></div>
+            <article class="card mechanics-copy">
+                <p>Every character has a base damage value determined by their current level. Base damage is rolled using six sided dice, or d6, with the number of dice increasing as characters level up.</p>
+                <p>At Level 1, characters start with 1d6 base damage. By Level 50, this increases to 10d6 base damage.</p>
+                <p>When players make attacks using their character's stats, they must roll a twenty sided die, or d20, and beat the corresponding Contest Number, or CN, to succeed. Passing the stat check allows the player to add d6 to their damage.</p>
+                <p>Characters can also receive additional damage dice while in transformed states. These extra dice are added to their regular base damage and any bonuses earned through successful stat checks.</p>
+            </article>
+            <button class="campaign-nav-button" type="button" data-view-target="combat-mechanics">Back to Combat Mechanics</button>
+        </section>
+
+
+        <section class="page-section campaign-view" data-campaign-view="movement" hidden>
+            <div class="section-heading"><h2>Movement</h2></div>
+            <article class="card mechanics-copy">
+                <p>Movement in Astrochrome is determined by character stats and a d20 success or failure roll. Characters with higher movement related stats, such as Speed when applicable, can generally accomplish more during their turns.</p>
+                <p>Movement is not calculated using squares, tiles, or predetermined distances. Instead, it depends on the character's speed stats and the circumstances of the encounter.</p>
+            </article>
             <button class="campaign-nav-button" type="button" data-view-target="combat-mechanics">Back to Combat Mechanics</button>
         </section>
 
 
         <section class="page-section campaign-view" data-campaign-view="creativity" hidden>
             <div class="section-heading"><h2>Creativity</h2></div>
+            <article class="card mechanics-copy">
+                <p>Creativity is an important part of combat in Astrochrome. Players are encouraged to think outside the box and find unusual ways to use their abilities, surroundings, and equipment.</p>
+                <p>Creative approaches during combat can lower the Contest Number of the relevant stat check, making it easier for players to succeed with their actions.</p>
+                <p>The system rewards experimentation and clever problem solving, rather than limiting players to the abilities and attacks listed on their character sheets.</p>
+            </article>
             <button class="campaign-nav-button" type="button" data-view-target="combat-mechanics">Back to Combat Mechanics</button>
         </section>
 
 
         <section class="page-section campaign-view" data-campaign-view="duo-attacks" hidden>
             <div class="section-heading"><h2>Duo Attacks</h2></div>
+            <article class="card mechanics-copy">
+                <p>Duo Attacks allow two characters to work together to perform a special combined attack. These attacks can combine the abilities, strengths, and fighting styles of both characters.</p>
+            </article>
             <button class="campaign-nav-button" type="button" data-view-target="combat-mechanics">Back to Combat Mechanics</button>
         </section>
 
 
         <section class="page-section campaign-view" data-campaign-view="team-attacks" hidden>
             <div class="section-heading"><h2>Team Attacks</h2></div>
+            <article class="card mechanics-copy">
+                <p>Team Attacks expand on Duo Attacks by allowing multiple party members to coordinate a shared attack. These maneuvers let players combine their abilities and deal damage through coordinated teamwork.</p>
+            </article>
             <button class="campaign-nav-button" type="button" data-view-target="combat-mechanics">Back to Combat Mechanics</button>
         </section>
 
 
         <section class="page-section campaign-view" data-campaign-view="fusion" hidden>
             <div class="section-heading"><h2>Fusion</h2></div>
+            <article class="card mechanics-copy">
+                <p>Fusion allows two or more compatible characters to combine into a single being. The resulting character can potentially use combined attributes, abilities, and fighting styles, creating an entirely different combat experience.</p>
+            </article>
             <button class="campaign-nav-button" type="button" data-view-target="combat-mechanics">Back to Combat Mechanics</button>
         </section>
 
@@ -301,32 +407,157 @@
                 <h2>Create a Character</h2>
             </div>
 
-            <div class="reference-grid">
-                <article class="card content-placeholder">
-                    <h3>How Character Creation Works</h3>
-                    <p>[PLACEHOLDER - Character creation rules will be provided later.]</p>
-                </article>
+            <article class="card character-creation-reference">
+                <h3>Character Creation Guide</h3>
 
-                <article class="card content-placeholder">
-                    <h3>Races</h3>
-                    <p>[PLACEHOLDER - Race information will be provided later.]</p>
-                </article>
+                <div class="creation-guide-grid">
+                    <section>
+                        <h4>Building Your Character</h4>
+                        <ul>
+                            <li>All players start at level 1.</li>
+                            <li>Your character receives stats designed around the character you want to play. Stats can reach 35 between levels 1 and 20.</li>
+                            <li><strong>CN</strong> means Contest Number. When you roll using a stat, beat the CN to succeed at the intended outcome.</li>
+                            <li>Age, height, weight, and genetics are cosmetic. Choose what fits your character.</li>
+                            <li>Players are expected to roleplay their characters and take part in conversations and situations during sessions. Improvisation helps keep the game engaging.</li>
+                            <li>If you do not have dice, use the Communal Dice Bot, Google, or ask the game host to roll.</li>
+                            <li>Read the rules before joining a session and treat everyone civilly.</li>
+                            <li>You can join the campaign at any time. The party travels often, and the universe is designed to keep expanding.</li>
+                        </ul>
+                    </section>
 
-                <article class="card content-placeholder">
-                    <h3>Classes</h3>
-                    <p>[PLACEHOLDER - Class information will be provided later.]</p>
-                </article>
+                    <section>
+                        <h4>Skills and Abilities</h4>
+                        <p>Characters have five total slots for skills and abilities. The allocation can be two skills and three abilities, or three skills and two abilities. Choose the split that fits your character.</p>
+                        <p>One ability slot can be used for <strong>Superpower</strong>. This can be a familiar power such as flight, super speed, super strength, or teleportation. It can also be another power, such as a quirk or a kagune. A character can have one Superpower. Heroes and villains can have three powers.</p>
+                    </section>
 
-                <article class="card content-placeholder">
-                    <h3>Skills</h3>
-                    <p>[PLACEHOLDER - Skill information will be provided later.]</p>
-                </article>
+                    <section>
+                        <h4>Pets and Companions</h4>
+                        <ul>
+                            <li><strong>Pet:</strong> Cosmetic only. A pet cannot take actions and adds flavor and depth to a character.</li>
+                            <li><strong>Companion:</strong> Can help outside of combat, in situations that do not involve fighting.</li>
+                            <li><strong>Familiar:</strong> Bound to the character by their soul and can help both in and out of combat.</li>
+                        </ul>
+                    </section>
 
-                <article class="card content-placeholder">
-                    <h3>Abilities</h3>
-                    <p>[PLACEHOLDER - Ability information will be provided later.]</p>
-                </article>
-            </div>
+                    <section>
+                        <h4>Worlds</h4>
+                        <p><strong>Gaia:</strong> Old Earth is a cyberpunk world under one government. Most places are technology filled cities of many sizes, with a few forests and other natural areas.</p>
+                        <p><strong>Halkyon:</strong> New Earth is home to most races that are not human or technology related. Many places govern themselves and have their own systems.</p>
+                        <p>Pronunciation: Gaia sounds like “guy uh.” Halkyon sounds like “halk ee on,” with “halk” rhyming with “chalk.”</p>
+                    </section>
+                </div>
+
+                <section class="creation-list-section">
+                    <h4>Races</h4>
+                    <ul class="creation-option-list">
+                        <li><strong>Human:</strong> Plain and simple.</li>
+                        <li><strong>Half Human:</strong> A combination of a creature and a human.</li>
+                        <li><strong>Bionic:</strong> A cyborg.</li>
+                        <li><strong>Mecka:</strong> An android.</li>
+                        <li><strong>Draconic:</strong> Has a dragon bloodline and can turn into a dragon when filled with enough rage.</li>
+                        <li><strong>Colossus:</strong> A brute giant race.</li>
+                        <li><strong>Scalian:</strong> Humanoid lizard people. Other types may be possible.</li>
+                        <li><strong>Elemental:</strong> A being made of an element.</li>
+                        <li><strong>Undead:</strong> Zombies, skeletons, and similar beings.</li>
+                        <li><strong>Angelic:</strong> Beings made from holy energy.</li>
+                        <li><strong>Demonic:</strong> Evil incarnate with access to unholy power.</li>
+                        <li><strong>Fusion:</strong> Two races combined together through a rare alignment of the stars.</li>
+                        <li><strong>Phasmoton:</strong> Can walk through walls, disappear, and fly.</li>
+                        <li><strong>Snobbit:</strong> Made of ice and snow, but not cold hearted.</li>
+                        <li><strong>Namekian:</strong> A humble race of slug people with great strength and concentration.</li>
+                        <li><strong>Saiyan:</strong> Has the potential of a low class Saiyan and can surpass their limits.</li>
+                        <li><strong>Kabilon:</strong> Melee weapon using bandits who cyber steal.</li>
+                        <li><strong>Globbix:</strong> Beings made of pure, safe for work slime.</li>
+                    </ul>
+                </section>
+
+                <section class="creation-list-section">
+                    <h4>Half Human Types</h4>
+                    <ul class="creation-option-list">
+                        <li><strong>Smollint:</strong> Technically not a dwarf, but close enough for the concept.</li>
+                        <li><strong>Pandian:</strong> A bear person, usually a panda, but any bear species is possible.</li>
+                        <li><strong>Entari:</strong> Insect humanoids.</li>
+                        <li><strong>Silkin:</strong> Spider people.</li>
+                        <li><strong>Barkora:</strong> Dogs, wolves, and similar animals.</li>
+                        <li><strong>Spiritina:</strong> Half ghost, in the style of Danny Phantom.</li>
+                        <li><strong>Cambion:</strong> A human and demon half breed.</li>
+                        <li><strong>HalfDead:</strong> Half undead, such as a zombie or vampire.</li>
+                        <li><strong>Kiterline:</strong> Cat humans, including tigers and panthers.</li>
+                        <li><strong>Half Elemental:</strong> Has neutral and elemental forms.</li>
+                        <li><strong>Namekling:</strong> Half Namekian.</li>
+                        <li><strong>Serpentling:</strong> Half Scalian.</li>
+                        <li><strong>Globling:</strong> Half Globbix.</li>
+                    </ul>
+                </section>
+
+                <section class="creation-list-section">
+                    <h4>Classes</h4>
+                    <ul class="creation-option-list">
+                        <li><strong>Katachi:</strong> Elemental class.</li>
+                        <li><strong>Digicaster:</strong> Hacker.</li>
+                        <li><strong>Automa:</strong> Mech pilot.</li>
+                        <li><strong>Bioclone:</strong> Shapeshifter.</li>
+                        <li><strong>Sorcerer:</strong> Energy master.</li>
+                        <li><strong>Technician:</strong> Gadget smith.</li>
+                        <li><strong>Engineer:</strong> Weapons crafter.</li>
+                        <li><strong>Nobleton:</strong> Superhero.</li>
+                        <li><strong>Mastermind:</strong> Supervillain.</li>
+                        <li><strong>Brawler:</strong> Martial artist who specializes in hand to hand combat.</li>
+                        <li><strong>Katanist:</strong> Swordsman or melee weapon specialist.</li>
+                        <li><strong>Metaforge:</strong> Blacksmith.</li>
+                        <li><strong>Spirit Master:</strong> Manifests the true essence of the soul as untapped power, similar to stands or personas.</li>
+                        <li><strong>Sharpshooter:</strong> Skilled with ranged weapons.</li>
+                        <li><strong>Servant:</strong> Loyal to a god or deity and gains access to their power.</li>
+                        <li><strong>Whisperer:</strong> Tames living creatures of most varieties.</li>
+                        <li><strong>Cullinar:</strong> Master of cooking. Their food can create different effects.</li>
+                        <li><strong>Platformer:</strong> High speed and low defense, with a focus on dodging.</li>
+                        <li><strong>Idol:</strong> A celebrity who may have money, but has a harder time getting good stats.</li>
+                    </ul>
+                </section>
+
+                <div class="creation-choice-grid">
+                    <section class="creation-list-section">
+                        <h4>Skills</h4>
+                        <ul class="creation-option-list">
+                            <li><strong>Lockpick:</strong> Improves chances of hacking and getting into places.</li>
+                            <li><strong>Sauder:</strong> Makes it easier to work on small pieces of technology for smithing or crafting.</li>
+                            <li><strong>Cook:</strong> Allows the character to make healing meals from nearby items.</li>
+                            <li><strong>Proposition:</strong> Offers trades.</li>
+                            <li><strong>Comedic Relief:</strong> Boosts charisma and luck.</li>
+                            <li><strong>Parkour:</strong> Increases agility and dexterity.</li>
+                            <li><strong>Slice and Dice:</strong> Skill with bladed weapons.</li>
+                            <li><strong>Gunsling:</strong> Knows how to use ranged weapons.</li>
+                            <li><strong>Tame:</strong> Improves chances of befriending non player characters, animals, and beasts.</li>
+                            <li><strong>Sense:</strong> Boosts perception.</li>
+                            <li><strong>Circuit Breaker:</strong> Hacks objects and bends them to the player's will.</li>
+                            <li><strong>Malficiency:</strong> Hacks neurological and cybernetic beings.</li>
+                            <li><strong>Creativity:</strong> Makes crafting and smithing a wider range of things easier.</li>
+                            <li><strong>Menace:</strong> Boosts intimidation.</li>
+                            <li><strong>Focus:</strong> Boosts concentration.</li>
+                            <li><strong>Energy Boost:</strong> Provides more energy.</li>
+                            <li><strong>Powerlift:</strong> Provides an intense strength boost.</li>
+                            <li><strong>Thievery:</strong> Improves chances of stealing valuable items and provides a small luck boost.</li>
+                        </ul>
+                    </section>
+
+                    <section class="creation-list-section">
+                        <h4>Abilities</h4>
+                        <ul class="creation-option-list">
+                            <li><strong>Elemental Power:</strong> Choose Inferno, Tidal, Nature's Beauty, Thunderous, Tempest, or Novatic.</li>
+                            <li><strong>Energy Control</strong></li>
+                            <li><strong>Telekinesis</strong></li>
+                            <li><strong>Superpower:</strong> Such as flight, super speed, super strength, or teleportation.</li>
+                            <li><strong>Weapon Crafting</strong></li>
+                            <li><strong>Psychokinesis</strong></li>
+                            <li><strong>Floating Jumps</strong></li>
+                            <li><strong>Gravity Manipulation</strong></li>
+                            <li><strong>Power Hungry:</strong> Replaces this ability for one battle by letting the character steal an enemy's ability.</li>
+                            <li><strong>Gadget Smithing</strong></li>
+                        </ul>
+                    </section>
+                </div>
+            </article>
         </section>
 
 
@@ -339,8 +570,91 @@
                 <h2>Lore</h2>
             </div>
 
-            <article class="card content-placeholder">
-                <p>[PLACEHOLDER - Campaign lore and setup will be provided later.]</p>
+            <nav class="lore-section-index" aria-label="Lore sections">
+                <a href="#lore-gaia-halkyon">The History of Gaia and Halkyon</a>
+                <a href="#lore-planets">Planets Created by the Triple M</a>
+                <a href="#lore-okaran">The History of Okaran</a>
+            </nav>
+
+            <article id="lore-gaia-halkyon" class="card lore-history">
+                <h3>The History of Gaia and Halkyon</h3>
+                <h4>The Primordials Emerge</h4>
+                <p>During the formation of Earth, a unique race of humanoid aliens evolved: the First Humans, more accurately known as the <strong>Primordials</strong>. They built a vastly advanced civilization and developed technology capable of rearranging matter to create new things. Always drawn to organic life like themselves, they used their <strong>Matter Manipulation Machine</strong>, known to some as the <strong>Triple M</strong>, to reshape the moon so it could sustain their people.</p>
+
+                <h4>The Moon Becomes New Earth</h4>
+                <p>At the time, Earth had no water and was little more than a wasteland. The Primordials terraformed the moon, colonized it, grew it to roughly the size of Earth, and moved it to a more suitable location for their people.</p>
+
+                <h4>Life Develops on Halkyon</h4>
+                <p>Over the following millennia, the Primordials continued using the Triple M to create and discover new forms of organic life. Their experiments gave rise to the many unique races that now live on New Earth. The original Primordials still reside within <strong>True Halkyon</strong>, a country on New Earth. The original inhabitants can be found there, while the rest of Halkyon is home to the many races and civilizations that developed through their experimentation.</p>
+
+                <h4>Gaia and Halkyon Make Contact</h4>
+                <p>New Earth eventually contacted Old Earth and established a trading system. Old Earth, now known as <strong>Gaia</strong>, provides organic substances such as crops, water, and plants. New Earth, known as <strong>Halkyon</strong>, provides resources that allow Gaia to develop technology as impressive as New Earth’s, if not better.</p>
+                <p>The two planets have developed very different identities. Gaia is primarily inhabited by humans and centers on technology, machinery, cybernetics, and modern civilization. Halkyon is home to a wide variety of experimented races and unusual forms of life, many created through the Primordials’ use of the Triple M.</p>
+
+                <h4>Travel Between Worlds</h4>
+                <p>Facilities within the trading system hold <strong>Communal Portals</strong> to other planets. Most people use them to travel between Old and New Earth. Other planets have also been made with the Triple M, and many unique races and creatures roam these strange places.</p>
+
+                <h4>The Triple M Today</h4>
+                <p>The Triple M remains an incredibly powerful technology, but its use is subject to few laws and regulations. Each use carries an enormous price, making it something only the wealthiest individuals and organizations can realistically afford. Though it can create and rearrange matter on an extraordinary scale, access is determined largely by wealth. The Primordials and other wealthy individuals can continue experimenting with new life, while ordinary citizens are generally unable to afford such work.</p>
+            </article>
+
+            <article id="lore-planets" class="card lore-history lore-planets">
+                <h3>Planets Created by the Triple M</h3>
+                <p>Throughout history, the Primordials and other individuals with access to the Triple M have used its extraordinary capabilities to create entirely new planets. Many planets have been created through this technology, but only a select few are currently known to the players. The existence of additional worlds will be revealed as the story progresses.</p>
+                <p>Some of these planets are home to familiar races and civilizations, while others contain entirely unique forms of life. Each world has its own resources, environments, and inhabitants.</p>
+
+                <h5>Planet Vegeta</h5>
+                <p>A planet inhabited by Saiyans, who live relatively primitive lives compared to what many would expect from their race. Without the influence of the Frieza Force, the Saiyans have been left to survive using the natural resources available to them. They construct their armor and equipment from materials such as leaves, sticks, vines, and stones.</p>
+
+                <h5>Planet Plant</h5>
+                <p>A planet inhabited by the Tuffles, an intelligent race with access to advanced technology. The planet eventually became home to both the Tuffles and Saiyans, following a series of events that would change the history of both races.</p>
+
+                <h5>Namek</h5>
+                <p>A planet that has yet to be created, but is expected to become part of the known planetary network in the near future.</p>
+
+                <h5>Hoth</h5>
+                <p>A remote, frozen world covered in snow, ice, and glaciers. Its harsh climate is home to dangerous wildlife.</p>
+
+                <h5>Dagobah</h5>
+                <p>A humid, swamp covered world filled with dense jungle growth, bogs, and a wide variety of creatures.</p>
+
+                <h5>Coruscant</h5>
+                <p>A vast city world covered in layers of urban development, with countless people and cultures living among its towering structures.</p>
+
+                <h5>Planet Wisp</h5>
+                <p>A lush world of green fields, forests, and colorful plant life. It is home to the Wisps, though parts of its natural landscape have been overtaken by massive construction projects.</p>
+
+                <h5>Jungle Moon</h5>
+                <p>A wild moon covered in dense jungle. It contains the remains of an abandoned outpost and overlooks the ruins of a former colony.</p>
+
+                <h5>Zebes</h5>
+                <p>Homeworld associated with the Space Pirates and enormous underground environments.</p>
+
+                <h5>SR388</h5>
+                <p>Native homeworld of the Metroids and X Parasites.</p>
+
+                <p class="lore-planets-outro">Many more worlds are waiting to be discovered. For now, these are the only planets currently known to the players.</p>
+            </article>
+
+            <article id="lore-okaran" class="card lore-history">
+                <h3>The History of Okaran</h3>
+
+                <h4>The Saiyans of Planet Vegeta</h4>
+                <p>At some point in history, an individual used a Matter Manipulation Machine to create an entirely new planet known as <strong>Planet Vegeta</strong>. This planet would eventually become home to a population of Saiyans, though their way of life was far different from what many would expect.</p>
+                <p>Unlike the Saiyans associated with the Frieza Force, these Saiyans were never under its control. They were left to survive using whatever resources their planet had to offer. With no advanced technology or established military infrastructure, they relied heavily on their natural strength and surroundings. Their armor and equipment were crafted from leaves, sticks, vines, stones, and other materials found throughout the planet.</p>
+
+                <h4>The Saiyans and Tuffles of Planet Plant</h4>
+                <p>However, the individual responsible for creating Planet Vegeta was not satisfied with how slowly its inhabitants were progressing. Wanting to introduce something that would challenge the Saiyans and encourage their development, they created another planet known as <strong>Planet Plant</strong>.</p>
+                <p>Planet Plant was home to the Tuffles, an intelligent race that possessed technology far beyond anything the Saiyans had developed. Seeing an opportunity to conquer another world, the Saiyans invaded Planet Plant. The Tuffles fought back against their attackers, but rather than allowing the conflict to continue indefinitely, the two races eventually reached a peace treaty.</p>
+                <p>The agreement established a relationship that benefited both civilizations. The Saiyans would protect Planet Plant from outside threats and help gather and farm its natural resources. In return, the Tuffles would provide the Saiyans with a place to call home, alongside their advanced technology and equipment. The Tuffles began developing armor and other technological advancements for the Saiyans, allowing them to become much more capable than they had been on Planet Vegeta.</p>
+
+                <h4>The Fall of Planet Plant</h4>
+                <p>For approximately 75 years, the two races maintained this arrangement. However, their relationship eventually deteriorated, leading to a major dispute between the Saiyans and Tuffles. The Tuffles had developed technology specifically capable of counteracting the Saiyans, including methods of preventing them from transforming into their <strong>Oozaru</strong>, or Great Ape, forms.</p>
+                <p>Unable to overcome the Tuffles and their technological advancements, the Saiyans were forced to flee Planet Plant. The resulting conflict left only a few thousand Saiyans alive, with the surviving population having to find somewhere new to settle.</p>
+
+                <h4>A New Home in Halkyon</h4>
+                <p>Fortunately, Halkyon had an area of land that was still largely uninhabited and available for a new civilization. The surviving Saiyans eventually made their way to this region and established a new home for themselves.</p>
+                <p>This region would become known as <strong>Okaran</strong>, a country within Halkyon that would eventually become the homeland of the Saiyans.</p>
             </article>
         </section>
 
@@ -1284,8 +1598,8 @@
                 </svg>
                 <div class="tree-info" aria-live="polite">
                     <h3 class="tree-info-title">Select a node</h3>
-                    <p class="tree-info-cost">SP cost: 1</p>
-                    <p class="tree-info-description">Select an unlock node to inspect it.</p>
+                    <p class="tree-info-cost">Select an unlock to see its SP cost.</p>
+                    <p class="tree-info-description">Each node shows its Skill Point cost.</p>
                     <button class="tree-unlock-button" type="button" hidden>Unlock</button>
                     <button class="tree-refund-button" type="button" hidden>Refund</button>
                     <form class="tree-password-form">

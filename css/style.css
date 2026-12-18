@@ -9,9 +9,11 @@
     --panel: #17171d;
     --panel-2: #202028;
 
+    --site-accent: #504795;
+    --site-accent-rgb: 80, 71, 149;
     --red: #d62f2f;
-    --red-dark: #8f1d1d;
-    --red-bright: #ff3b3b;
+    --red-dark: #504795;
+    --red-bright: #504795;
     --character-accent: #FF0000;
     --roll-result-color: #ffffff;
 
@@ -41,7 +43,7 @@ html {
 body {
     margin: 0;
     background:
-        radial-gradient(circle at top, rgba(214, 47, 47, 0.12), transparent 28%),
+        radial-gradient(circle at top, rgba(var(--site-accent-rgb), 0.12), transparent 28%),
         linear-gradient(180deg, #0a0a0d 0%, #101015 45%, #09090c 100%);
     color: var(--text);
     font-family: Arial, Helvetica, sans-serif;
@@ -206,7 +208,7 @@ main {
 
     background: rgba(255, 255, 255, 0.03);
 
-    border: 1px solid var(--border);
+    border: 2px solid var(--border);
     border-radius: 8px;
 
     cursor: pointer;
@@ -221,8 +223,8 @@ main {
 .campaign-nav-button:hover,
 .campaign-nav-button.is-active {
     color: var(--text);
-    background: rgba(214, 47, 47, 0.14);
-    border-color: rgba(255, 59, 59, 0.42);
+    background: rgba(var(--site-accent-rgb), 0.14);
+    border-color: rgba(var(--site-accent-rgb), 0.42);
     transform: translateY(-1px);
 }
 
@@ -270,10 +272,10 @@ main {
 }
 
 .toc-card:hover {
-    border-color: rgba(255, 59, 59, 0.42);
+    border-color: rgba(var(--site-accent-rgb), 0.42);
     box-shadow:
         0 18px 50px rgba(0, 0, 0, 0.35),
-        0 0 18px rgba(255, 59, 59, 0.18);
+        0 0 18px rgba(var(--site-accent-rgb), 0.18);
     transform: translateY(-2px);
 }
 
@@ -301,10 +303,226 @@ main {
 .content-placeholder p {
     padding: 14px;
 
-    border-left: 3px solid rgba(255, 59, 59, 0.55);
+    border-left: 3px solid rgba(var(--site-accent-rgb), 0.55);
     border-radius: 8px;
 
     background: rgba(255, 255, 255, 0.035);
+}
+
+.mechanics-copy p {
+    margin: 0 0 14px;
+    color: var(--text-soft);
+}
+
+.mechanics-copy p:last-child {
+    margin-bottom: 0;
+}
+
+.mechanics-overview-copy {
+    width: 100%;
+    margin-top: 24px;
+}
+
+.skill-tree-guide h3,
+.skill-tree-guide h4,
+.skill-tree-guide h5 {
+    color: var(--red-bright);
+}
+
+.skill-tree-guide h3 {
+    margin-top: 0;
+    font-size: 1.6rem;
+}
+
+.skill-tree-guide h4 {
+    margin: 30px 0 10px;
+    font-size: 1.2rem;
+}
+
+.skill-tree-guide h5 {
+    margin: 24px 0 8px;
+    font-size: 1.05rem;
+}
+
+.skill-tree-guide p {
+    color: var(--text-soft);
+}
+
+.skill-tree-unlock-list {
+    columns: 2;
+    margin: 0 0 16px;
+    padding-left: 22px;
+    color: var(--text-soft);
+}
+
+.skill-tree-unlock-list li {
+    margin-bottom: 6px;
+    break-inside: avoid;
+}
+
+.skill-tree-table-wrap {
+    max-width: 100%;
+    margin: 14px 0 18px;
+    overflow-x: auto;
+}
+
+.skill-tree-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--text-soft);
+}
+
+.skill-tree-table th,
+.skill-tree-table td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+.skill-tree-table th {
+    color: var(--text);
+    background: rgba(var(--site-accent-rgb), 0.08);
+}
+
+.skill-tree-table td:last-child {
+    white-space: nowrap;
+}
+
+.character-creation-reference {
+    grid-column: 1 / -1;
+}
+
+.character-creation-reference h3 {
+    margin-bottom: 24px;
+}
+
+.character-creation-reference h4 {
+    margin: 0 0 12px;
+    color: var(--red-bright);
+    font-size: 1.2rem;
+}
+
+.creation-guide-grid,
+.creation-choice-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.creation-guide-grid section,
+.creation-list-section {
+    min-width: 0;
+}
+
+.creation-guide-grid section {
+    padding: 18px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.025);
+}
+
+.creation-guide-grid p {
+    margin: 0 0 12px;
+    color: var(--text-soft);
+}
+
+.creation-guide-grid p:last-child {
+    margin-bottom: 0;
+}
+
+.creation-guide-grid ul,
+.creation-option-list {
+    margin: 0;
+    padding-left: 22px;
+    color: var(--text-soft);
+}
+
+.creation-guide-grid li,
+.creation-option-list li {
+    margin-bottom: 8px;
+}
+
+.creation-guide-grid li:last-child,
+.creation-option-list li:last-child {
+    margin-bottom: 0;
+}
+
+.creation-list-section {
+    margin-top: 32px;
+}
+
+.creation-option-list {
+    columns: 2;
+    column-gap: 36px;
+}
+
+.creation-option-list li {
+    break-inside: avoid;
+    padding-right: 12px;
+}
+
+.creation-choice-grid .creation-option-list {
+    columns: 1;
+}
+
+[data-campaign-view="campaign-lore"] > .section-heading h2 {
+    font-size: clamp(2.8rem, 6vw, 5rem);
+}
+
+.lore-section-index {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: -12px 0 24px;
+}
+
+.lore-section-index a {
+    padding: 8px 12px;
+    color: var(--red-bright);
+    font-weight: 700;
+    border: 2px solid rgba(var(--site-accent-rgb), 0.35);
+    border-radius: 8px;
+    background: rgba(var(--site-accent-rgb), 0.08);
+}
+
+.lore-section-index a:hover,
+.lore-section-index a:focus-visible {
+    background: rgba(var(--site-accent-rgb), 0.18);
+}
+
+.lore-history h4 {
+    margin: 28px 0 8px;
+    color: var(--red-bright);
+    font-size: 1.15rem;
+}
+
+.lore-history + .lore-history {
+    margin-top: 24px;
+}
+
+.lore-history h5 {
+    margin: 20px 0 6px;
+    color: var(--red-bright);
+    font-size: 1rem;
+}
+
+.lore-history h3 {
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.1;
+}
+
+.lore-history h3 + h4 {
+    margin-top: 40px;
+}
+
+.lore-history p {
+    margin: 0 0 14px;
+    color: var(--text-soft);
+}
+
+.lore-history .lore-planets-outro {
+    margin-top: 28px;
 }
 
 .tool-card {
@@ -323,12 +541,12 @@ main {
     background:
         linear-gradient(
             145deg,
-            rgba(214, 47, 47, 0.12),
+            rgba(var(--site-accent-rgb), 0.12),
             rgba(255, 255, 255, 0.02)
         ),
         var(--panel);
 
-    border: 1px solid var(--border);
+    border: 2px solid var(--border);
 
     cursor: pointer;
 
@@ -340,10 +558,10 @@ main {
 
 .tool-card:hover,
 .tool-card.is-active {
-    border-color: rgba(255, 59, 59, 0.42);
+    border-color: rgba(var(--site-accent-rgb), 0.42);
     box-shadow:
         0 18px 50px rgba(0, 0, 0, 0.35),
-        0 0 18px rgba(255, 59, 59, 0.18);
+        0 0 18px rgba(var(--site-accent-rgb), 0.18);
     transform: translateY(-2px);
 }
 
@@ -382,7 +600,7 @@ main {
     flex: 1 1 160px;
     min-width: 0;
     padding: 9px 12px;
-    border: 1px solid var(--border);
+    border: 2px solid var(--border);
     border-radius: 8px;
     background: var(--bg-soft);
     color: var(--text);
@@ -413,7 +631,7 @@ body:has(.music-dock:not([hidden])) {
     z-index: 20;
     width: min(360px, calc(100% - 24px));
     padding: 8px;
-    border: 1px solid var(--border);
+    border: 2px solid var(--border);
     border-radius: 12px;
     background: var(--panel);
     box-shadow: var(--shadow);
@@ -481,7 +699,7 @@ body:has(.music-dock:not([hidden])) {
 
 .currency-result {
     padding: 12px 16px;
-    border: 1px solid var(--border);
+    border: 2px solid var(--border);
     border-radius: 8px;
     background: var(--bg-soft);
     font-weight: 700;
@@ -501,7 +719,7 @@ body:has(.music-dock:not([hidden])) {
 
     background: rgba(0, 0, 0, 0.28);
 
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 2px solid rgba(255, 255, 255, 0.12);
     border-radius: 8px;
 }
 
@@ -511,8 +729,8 @@ body:has(.music-dock:not([hidden])) {
 .currency-fields input:focus,
 .currency-fields select:focus {
     outline: none;
-    border-color: rgba(255, 59, 59, 0.55);
-    box-shadow: 0 0 0 3px rgba(255, 59, 59, 0.12);
+    border-color: rgba(var(--site-accent-rgb), 0.55);
+    box-shadow: 0 0 0 3px rgba(var(--site-accent-rgb), 0.12);
 }
 
 .roll-btn,
@@ -526,11 +744,11 @@ body:has(.music-dock:not([hidden])) {
     background:
         linear-gradient(
             145deg,
-            rgba(214, 47, 47, 0.55),
-            rgba(143, 29, 29, 0.8)
+            rgba(var(--site-accent-rgb), 0.55),
+            rgba(var(--site-accent-rgb), 0.8)
         );
 
-    border: 1px solid rgba(255, 59, 59, 0.45);
+    border: 2px solid rgba(var(--site-accent-rgb), 0.45);
     border-radius: 8px;
 
     cursor: pointer;
@@ -574,7 +792,7 @@ body:has(.music-dock:not([hidden])) {
     flex-wrap: wrap;
     gap: 10px 14px;
 
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 2px solid rgba(255, 255, 255, 0.12);
     border-radius: 8px;
 }
 
@@ -611,7 +829,7 @@ body:has(.music-dock:not([hidden])) {
 }
 
 .dc-outcome.show.failure {
-    color: #ff7b7b;
+    color: var(--site-accent);
 }
 
 .dc-outcome.show.impossible {
@@ -683,7 +901,7 @@ body:has(.music-dock:not([hidden])) {
             rgba(255, 255, 255, 0.02)
         );
 
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 2px solid rgba(255, 255, 255, 0.08);
     border-radius: 10px;
 
     cursor: pointer;
@@ -738,7 +956,7 @@ body:has(.music-dock:not([hidden])) {
         ),
         var(--panel);
 
-    border: 1px solid var(--border);
+    border: 2px solid var(--border);
     border-radius: var(--radius);
 
     box-shadow: var(--shadow);
@@ -874,7 +1092,7 @@ body:has(.music-dock:not([hidden])) {
     height: auto;
     max-width: 100%;
     max-height: 452px;
-    border: 1px solid var(--frame-trim);
+    border: 2px solid var(--frame-trim);
 }
 
 .portrait-placeholder.has-carousel .portrait-frame {
@@ -891,7 +1109,7 @@ body:has(.music-dock:not([hidden])) {
     height: 44px;
     padding: 0;
     transform: translateY(-50%);
-    border: 1px solid var(--frame-trim);
+    border: 2px solid var(--frame-trim);
     border-radius: 8px;
     background: rgba(9, 9, 14, 0.78);
     color: white;
@@ -908,7 +1126,7 @@ body:has(.music-dock:not([hidden])) {
 .portrait-next { right: 0; }
 
 [data-portrait-placeholder] {
-    border: 1px dashed var(--sheet-accent-border);
+    border: 2px dashed var(--sheet-accent-border);
     border-radius: 12px;
     display: grid;
     place-items: center;
@@ -1027,7 +1245,7 @@ body:has(.music-dock:not([hidden])) {
             color-mix(in srgb, var(--character-accent) 7%, transparent)
         );
 
-    border: 1px solid var(--sheet-accent-border);
+    border: 2px solid var(--sheet-accent-border);
     border-radius: 16px;
 
     overflow: hidden;
@@ -1138,7 +1356,7 @@ body:has(.music-dock:not([hidden])) {
 
     background: rgba(0, 0, 0, 0.32);
 
-    border: 1px solid var(--sheet-accent-border);
+    border: 2px solid var(--sheet-accent-border);
 }
 
 .hp-bar-fill {
@@ -1195,7 +1413,7 @@ body:has(.music-dock:not([hidden])) {
     font-size: 0.9rem;
     font-weight: 800;
 
-    border: 1px solid color-mix(
+    border: 2px solid color-mix(
         in srgb,
         var(--character-accent) 55%,
         transparent
@@ -1308,7 +1526,7 @@ body:has(.music-dock:not([hidden])) {
 
     background: rgba(255, 255, 255, 0.05);
 
-    border: 1px solid var(--border);
+    border: 2px solid var(--border);
     border-radius: 999px;
 
     white-space: nowrap;
@@ -1464,6 +1682,19 @@ body:has(.music-dock:not([hidden])) {
     .reference-grid,
     .tool-grid {
         grid-template-columns: 1fr;
+    }
+
+    .creation-guide-grid,
+    .creation-choice-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .creation-option-list {
+        columns: 1;
+    }
+
+    .skill-tree-unlock-list {
+        columns: 1;
     }
 
     .toc-card {
@@ -1684,7 +1915,7 @@ body:has(.music-dock:not([hidden])) {
             rgba(255, 255, 255, 0.03)
         );
 
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    border: 2px solid rgba(255, 255, 255, 0.07);
 
     box-shadow:
         inset 0 2px 5px rgba(0, 0, 0, 0.45);
@@ -1938,7 +2169,7 @@ body:has(.music-dock:not([hidden])) {
     height: clamp(360px, 52vh, 500px);
     overflow: hidden;
     background: #05001f;
-    border: 1px solid var(--border);
+    border: 2px solid var(--border);
     border-radius: 14px;
     cursor: grab;
     touch-action: none;
@@ -1947,7 +2178,7 @@ body:has(.music-dock:not([hidden])) {
 }
 
 .atlas-viewport:focus-visible {
-    outline: 2px solid rgba(255, 59, 59, 0.65);
+    outline: 2px solid rgba(var(--site-accent-rgb), 0.65);
     outline-offset: 2px;
 }
 
@@ -1996,7 +2227,7 @@ body:has(.music-dock:not([hidden])) {
     font-size: 0.85rem;
     font-weight: 800;
     background: rgba(10, 10, 13, 0.92);
-    border: 1px solid rgba(255, 59, 59, 0.45);
+    border: 2px solid rgba(var(--site-accent-rgb), 0.45);
     border-radius: 8px;
     pointer-events: none;
     white-space: nowrap;
@@ -2019,14 +2250,14 @@ body:has(.music-dock:not([hidden])) {
     font-size: 0.9rem;
     font-weight: 900;
     background: rgba(10, 10, 13, 0.88);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    border: 2px solid rgba(255, 255, 255, 0.16);
     border-radius: 8px;
     cursor: pointer;
 }
 
 .atlas-controls button:hover {
-    border-color: rgba(255, 59, 59, 0.55);
-    background: rgba(143, 29, 29, 0.75);
+    border-color: rgba(var(--site-accent-rgb), 0.55);
+    background: rgba(var(--site-accent-rgb), 0.75);
 }
 
 .atlas-panel {
@@ -2060,7 +2291,7 @@ body:has(.music-dock:not([hidden])) {
     margin: 14px 0;
     padding: 12px 14px;
     background: rgba(255, 255, 255, 0.035);
-    border-left: 3px solid rgba(255, 59, 59, 0.55);
+    border-left: 3px solid rgba(var(--site-accent-rgb), 0.55);
     border-radius: 8px;
 }
 
@@ -2093,14 +2324,14 @@ body:has(.music-dock:not([hidden])) {
     color: var(--text);
     font: inherit;
     background: rgba(0, 0, 0, 0.28);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 2px solid rgba(255, 255, 255, 0.12);
     border-radius: 8px;
 }
 
 .atlas-search:focus {
     outline: none;
-    border-color: rgba(255, 59, 59, 0.55);
-    box-shadow: 0 0 0 3px rgba(255, 59, 59, 0.12);
+    border-color: rgba(var(--site-accent-rgb), 0.55);
+    box-shadow: 0 0 0 3px rgba(var(--site-accent-rgb), 0.12);
 }
 
 .atlas-territory-list {
@@ -2124,7 +2355,7 @@ body:has(.music-dock:not([hidden])) {
     font-weight: 700;
     text-align: left;
     background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--border);
+    border: 2px solid var(--border);
     border-radius: 8px;
     cursor: pointer;
 }
@@ -2139,8 +2370,8 @@ body:has(.music-dock:not([hidden])) {
 .atlas-territory-button:hover,
 .atlas-territory-button.is-active {
     color: var(--text);
-    background: rgba(214, 47, 47, 0.14);
-    border-color: rgba(255, 59, 59, 0.42);
+    background: rgba(var(--site-accent-rgb), 0.14);
+    border-color: rgba(var(--site-accent-rgb), 0.42);
 }
 
 .atlas-list-empty {

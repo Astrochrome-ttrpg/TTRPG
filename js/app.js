@@ -8,6 +8,11 @@ const skillTreePathSelections = new Map();
 const characterPortraitIndexes = new Map();
 const skillTreeAccess = new Set();
 const skillTreeStorageKey = "astrochrome.skillTrees.v1";
+const skillTreeCosts = [3, 5, 6, 6, 8];
+
+function getSkillTreeCost(tier) {
+    return skillTreeCosts[tier - 1] || 0;
+}
 
 function readSkillTreeData() {
     try {
@@ -949,8 +954,9 @@ function renderSkillTree(character) {
     tree.querySelectorAll(".tree-node").forEach(node => {
         const key = `${node.dataset.path}-${node.dataset.tier}`;
         const isUnlocked = entry.unlocked.includes(key);
+        const nodeCost = getSkillTreeCost(Number(node.dataset.tier));
         node.classList.toggle("unlocked", isUnlocked);
-        node.setAttribute("aria-label", `${nodeName(node.dataset.path, node.dataset.tier)}${isUnlocked ? ", unlocked" : ""}`);
+        node.setAttribute("aria-label", `${nodeName(node.dataset.path, node.dataset.tier)}, ${nodeCost} Skill Points${isUnlocked ? ", unlocked" : ""}`);
     });
     if (selected === characterNode) {
         title.textContent = `${character.name} — Character Node`;
@@ -962,8 +968,8 @@ function renderSkillTree(character) {
     }
     if (!selected) {
         title.textContent = "Select a node";
-        cost.textContent = "SP cost: 1";
-        description.textContent = "Select an unlock node to inspect it. Each node costs 1 skill point.";
+        cost.textContent = "Select a node to see its SP cost.";
+        description.textContent = "Each node displays its Skill Point cost.";
         unlockButton.hidden = true;
         refundButton.hidden = true;
         return;
@@ -971,6 +977,7 @@ function renderSkillTree(character) {
 
     const path = selected.dataset.path;
     const tier = Number(selected.dataset.tier);
+    const nodeCost = getSkillTreeCost(tier);
     const prerequisite = tier === 1 ? "First node in this path." : `Requires ${nodeName(path, tier - 1)}.`;
     title.textContent = nodeName(path, tier);
     const key = `${path}-${tier}`;
@@ -979,13 +986,13 @@ function renderSkillTree(character) {
         const [unlockedPath, unlockedTier] = unlockedKey.split("-");
         return unlockedPath === path && Number(unlockedTier) > tier;
     });
-    cost.textContent = "SP cost: 1";
+    cost.textContent = `SP cost: ${nodeCost}`;
     description.textContent = isUnlocked
         ? `Already unlocked.${hasHigherUnlock ? " Refund higher unlocks first." : ""} ${prerequisite}`
         : `Effect: Skill tree unlock. ${prerequisite}`;
     unlockButton.hidden = isUnlocked || !isAuthenticated;
-    unlockButton.disabled = entry.points < 1 || (tier > 1 && !entry.unlocked.includes(`${path}-${tier - 1}`));
-    unlockButton.textContent = unlockButton.disabled && entry.points < 1 ? "Not enough skill points" : "Unlock";
+    unlockButton.disabled = entry.points < nodeCost || (tier > 1 && !entry.unlocked.includes(`${path}-${tier - 1}`));
+    unlockButton.textContent = entry.points < nodeCost ? `Need ${nodeCost} SP` : "Unlock";
     refundButton.hidden = !isUnlocked || !isAuthenticated;
     refundButton.disabled = hasHigherUnlock;
     refundButton.textContent = hasHigherUnlock ? "Refund higher unlocks first" : "Refund";
@@ -1084,10 +1091,13 @@ function setupSkillTree() {
         const path = selected.dataset.path;
         const tier = Number(selected.dataset.tier);
         const key = `${path}-${tier}`;
-        if (entry.unlocked.includes(key) || entry.points < 1) return;
+        const nodeCost = getSkillTreeCost(tier);
+        if (entry.unlocked.includes(key) || entry.points < nodeCost) return;
         if (tier > 1 && !entry.unlocked.includes(`${path}-${tier - 1}`)) return;
-        entry.points -= 1;
+        entry.points -= nodeCost;
         entry.unlocked.push(key);
+        entry.unlockCosts = entry.unlockCosts || {};
+        entry.unlockCosts[key] = nodeCost;
         all[character.id] = entry;
         if (writeSkillTreeData(all)) renderSkillTree(character);
     });
@@ -1110,7 +1120,9 @@ function setupSkillTree() {
         if (!isUnlocked || hasHigherUnlock) return;
 
         entry.unlocked = entry.unlocked.filter(unlockedKey => unlockedKey !== key);
-        entry.points += 1;
+        const refundCost = entry.unlockCosts?.[key] ?? 1;
+        entry.points += refundCost;
+        if (entry.unlockCosts) delete entry.unlockCosts[key];
         all[character.id] = entry;
         if (writeSkillTreeData(all)) renderSkillTree(character);
     });
@@ -1211,7 +1223,7 @@ function renderCampaignView() {
     }
 
     setCharacterAccent({
-        accent: "#FF0000"
+        accent: "#504795"
     });
     updateMainNavigation();
     renderHeaderForCampaign(activeSection);

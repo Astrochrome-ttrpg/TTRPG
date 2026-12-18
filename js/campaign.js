@@ -36,7 +36,7 @@ window.campaignSections = [
         label: "CAC",
         title: "Create a Character",
         eyebrow: "Campaign Reference",
-        subtitle: "[PLACEHOLDER - Character creation information will be provided later.]"
+        subtitle: "Browse races, classes, skills, abilities, and character guidelines."
     },
 
     {
@@ -60,7 +60,7 @@ window.campaignSections = [
         parentId: "info",
         title: "Lore",
         eyebrow: "Campaign Archive",
-        subtitle: "[PLACEHOLDER - Campaign lore and setup will be provided later.]"
+        subtitle: "Discover the origins of Gaia and Halkyon, the Primordials, and the Triple M."
     },
 
     {
@@ -100,7 +100,7 @@ window.campaignSections = [
         parentId: "system",
         title: "Skill Trees",
         eyebrow: "Campaign Rules",
-        subtitle: "Skill tree rules are pending."
+        subtitle: "A personalized radial progression system with unlocks across campaigns."
     },
 
     {
@@ -108,7 +108,15 @@ window.campaignSections = [
         parentId: "combat-mechanics",
         title: "Attacking",
         eyebrow: "Combat Mechanics",
-        subtitle: "Attack rules are pending."
+        subtitle: "Base damage, stat checks, and attack bonuses."
+    },
+
+    {
+        id: "movement",
+        parentId: "combat-mechanics",
+        title: "Movement",
+        eyebrow: "Combat Mechanics",
+        subtitle: "Movement is guided by character stats and the encounter."
     },
 
     {
@@ -116,7 +124,7 @@ window.campaignSections = [
         parentId: "combat-mechanics",
         title: "Creativity",
         eyebrow: "Combat Mechanics",
-        subtitle: "Creativity rules are pending."
+        subtitle: "Use abilities, surroundings, and equipment in creative ways."
     },
 
     {
@@ -124,7 +132,7 @@ window.campaignSections = [
         parentId: "combat-mechanics",
         title: "Duo Attacks",
         eyebrow: "Combat Mechanics",
-        subtitle: "Duo attack rules are pending."
+        subtitle: "Two characters coordinate a combined attack."
     },
 
     {
@@ -132,7 +140,7 @@ window.campaignSections = [
         parentId: "combat-mechanics",
         title: "Team Attacks",
         eyebrow: "Combat Mechanics",
-        subtitle: "Team attack rules are pending."
+        subtitle: "Multiple party members coordinate a shared attack."
     },
 
     {
@@ -140,7 +148,7 @@ window.campaignSections = [
         parentId: "combat-mechanics",
         title: "Fusion",
         eyebrow: "Combat Mechanics",
-        subtitle: "Fusion rules are pending."
+        subtitle: "Compatible characters combine into a single being."
     }
 ];
 
