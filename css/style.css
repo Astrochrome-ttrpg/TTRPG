@@ -1306,6 +1306,30 @@ body:has(.music-dock:not([hidden])) {
         box-shadow 0.2s ease;
 }
 
+.life-force-card.fabian-life-force {
+    background: linear-gradient(
+        145deg,
+        color-mix(in srgb, #ffde00ff 30%, transparent),
+        color-mix(in srgb, #ffde00ff 12%, transparent)
+    );
+}
+
+.level-card.fabian-level-card {
+    background: linear-gradient(
+        145deg,
+        color-mix(in srgb, #f562ffff 30%, transparent),
+        color-mix(in srgb, #f562ffff 12%, transparent)
+    );
+}
+
+.logo-card.fabian-logo-card {
+    background: linear-gradient(
+        145deg,
+        color-mix(in srgb, #724bffff 30%, transparent),
+        color-mix(in srgb, #724bffff 12%, transparent)
+    );
+}
+
 .stat-box:hover {
     transform: translateY(-3px);
     border-color: color-mix(in srgb, var(--character-accent) 75%, white 5%);

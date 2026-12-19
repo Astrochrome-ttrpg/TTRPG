@@ -128,6 +128,9 @@ function setCharacterAccent(character) {
 
     const sheet = document.querySelector(".character-sheet");
     const skillTree = document.getElementById("skill-tree");
+    sheet.querySelector(".life-force-card")?.classList.toggle("fabian-life-force", character.id === "fabian");
+    sheet.querySelector(".level-card")?.classList.toggle("fabian-level-card", character.id === "fabian");
+    sheet.querySelector(".logo-card")?.classList.toggle("fabian-logo-card", character.id === "fabian");
     if (character.id === "zepakui") {
         sheet.style.setProperty("--sheet-accent-text", character.accent);
         sheet.style.setProperty("--sheet-accent-border", character.accent);
