@@ -31,6 +31,15 @@ function writeSkillTreeData(data) {
     }
 }
 
+function migrateLegacyZepakuiSkillTreeData() {
+    const data = readSkillTreeData();
+    if (!data.zepakui && data.fenix) {
+        data.zepakui = data.fenix;
+        delete data.fenix;
+        writeSkillTreeData(data);
+    }
+}
+
 function getCharacterTreeData(character) {
     const data = readSkillTreeData();
     const entry = data[character.id] || {};
@@ -82,8 +91,11 @@ function restoreNavigation() {
         if (campaignSections.some(section => section.id === saved.activeCampaignView)) {
             appState.activeCampaignView = saved.activeCampaignView;
         }
-        if (roster.some(character => character.id === saved.selectedCharacterId)) {
-            appState.selectedCharacterId = saved.selectedCharacterId;
+        const selectedCharacterId = saved.selectedCharacterId === "fenix"
+            ? "zepakui"
+            : saved.selectedCharacterId;
+        if (roster.some(character => character.id === selectedCharacterId)) {
+            appState.selectedCharacterId = selectedCharacterId;
         }
         if (campaignTools.some(tool => tool.id === saved.selectedToolId)) {
             appState.selectedToolId = saved.selectedToolId;
@@ -116,7 +128,7 @@ function setCharacterAccent(character) {
 
     const sheet = document.querySelector(".character-sheet");
     const skillTree = document.getElementById("skill-tree");
-    if (character.id === "fenix") {
+    if (character.id === "zepakui") {
         sheet.style.setProperty("--sheet-accent-text", character.accent);
         sheet.style.setProperty("--sheet-accent-border", character.accent);
         skillTree.style.setProperty("--sheet-accent-text", "white");
@@ -867,16 +879,23 @@ function renderSkillTree(character) {
     const selected = skillTreeSelections.get(character.id);
     const selectedPath = skillTreePathSelections.get(character.id) || selected?.dataset.path || null;
     const paths = characterDetails[character.id]?.skillTreePaths || [];
-    const pathName = path => paths[Number(path) - 1];
+    const pathDetails = path => paths[Number(path) - 1] || null;
+    const pathName = path => {
+        const details = pathDetails(path);
+        return typeof details === "string" ? details : details?.name;
+    };
     const nodeName = (path, tier) => {
         const name = pathName(path);
         return name ? `${name} ${tier}` : `Path ${path}, tier ${tier}`;
     };
+    const pathDescriptions = path => pathDetails(path)?.descriptions || [];
 
     tree.querySelector(".character-tree").setAttribute("aria-label", `${character.name}'s six-path skill tree`);
     tree.querySelectorAll(".tree-label").forEach(label => {
         const { path } = label.dataset;
         label.textContent = pathName(path) ?? `Path ${path}`;
+        const labelX = Number(label.getAttribute("x"));
+        label.style.textAnchor = labelX < 320 ? "start" : labelX > 320 ? "end" : "middle";
         const isSelectedPath = path === selectedPath;
         label.classList.toggle("selected-path", isSelectedPath);
         label.setAttribute("role", "button");
@@ -936,6 +955,12 @@ function renderSkillTree(character) {
     const pointsDisplay = tree.querySelector(".tree-points-display");
     const cost = tree.querySelector(".tree-info-cost");
     const description = tree.querySelector(".tree-info-description");
+    const pathDescriptionList = tree.querySelector(".tree-info-path-description");
+    const pathNotesSection = tree.querySelector(".tree-info-path-notes");
+    const pathNotesHeading = pathNotesSection.querySelector(".tree-info-notes-heading");
+    const pathNotesList = pathNotesSection.querySelector(".tree-info-notes-list");
+    const unassignedNotesSection = tree.querySelector(".tree-info-unassigned-notes");
+    const unassignedNotesList = tree.querySelector(".tree-info-unassigned-list");
     const unlockButton = tree.querySelector(".tree-unlock-button");
     const refundButton = tree.querySelector(".tree-refund-button");
     const passwordForm = tree.querySelector(".tree-password-form");
@@ -951,6 +976,34 @@ function renderSkillTree(character) {
     passwordButton.textContent = "Unlock Tree";
     passwordStatus.textContent = isAuthenticated ? "Skill tree unlocked for this session." : "";
     passwordForm.hidden = isAuthenticated;
+
+    const activePathDetails = selectedPath ? pathDetails(selectedPath) : null;
+    const activePathDescriptions = selectedPath ? pathDescriptions(selectedPath) : [];
+    pathDescriptionList.replaceChildren(...activePathDescriptions.map(text => {
+        const item = document.createElement("li");
+        item.textContent = text;
+        return item;
+    }));
+    pathDescriptionList.hidden = activePathDescriptions.length === 0;
+
+    const pathNotes = activePathDetails?.developmentNotes || [];
+    pathNotesHeading.textContent = activePathDetails?.developmentNotesTitle || "Path development notes";
+    pathNotesList.replaceChildren(...pathNotes.map(text => {
+        const item = document.createElement("li");
+        item.textContent = text;
+        return item;
+    }));
+    pathNotesSection.hidden = pathNotes.length === 0;
+
+    const unassignedNotes = characterDetails[character.id]?.skillTreeDevelopmentNotes || [];
+    unassignedNotesList.replaceChildren(...unassignedNotes.map(note => {
+        const item = document.createElement("li");
+        const label = document.createElement("strong");
+        label.textContent = `${note.title}: `;
+        item.append(label, document.createTextNode(note.description));
+        return item;
+    }));
+    unassignedNotesSection.hidden = unassignedNotes.length === 0;
 
     tree.querySelectorAll(".tree-node").forEach(node => {
         const key = `${node.dataset.path}-${node.dataset.tier}`;
@@ -968,9 +1021,15 @@ function renderSkillTree(character) {
         return;
     }
     if (!selected) {
-        title.textContent = "Select a node";
-        cost.textContent = "Select a node to see its SP cost.";
-        description.textContent = "Each node displays its Skill Point cost.";
+        if (activePathDetails) {
+            title.textContent = activePathDetails.name;
+            cost.textContent = "5 unlock slots. Total path cost: 28 SP.";
+            description.textContent = "Select one of this path's unlock slots to see its cost. Unlock descriptions remain unassigned.";
+        } else {
+            title.textContent = "Select a path or unlock";
+            cost.textContent = "Each path has five unlock slots.";
+            description.textContent = "Select a path or node to inspect its details.";
+        }
         unlockButton.hidden = true;
         refundButton.hidden = true;
         return;
@@ -979,24 +1038,19 @@ function renderSkillTree(character) {
     const path = selected.dataset.path;
     const tier = Number(selected.dataset.tier);
     const nodeCost = getSkillTreeCost(tier);
-    const prerequisite = tier === 1 ? "First node in this path." : `Requires ${nodeName(path, tier - 1)}.`;
+    const selectedPathDetails = pathDetails(path);
     title.textContent = nodeName(path, tier);
     const key = `${path}-${tier}`;
     const isUnlocked = entry.unlocked.includes(key);
-    const hasHigherUnlock = entry.unlocked.some(unlockedKey => {
-        const [unlockedPath, unlockedTier] = unlockedKey.split("-");
-        return unlockedPath === path && Number(unlockedTier) > tier;
-    });
+    const unlockDescription = selectedPathDetails?.unlockDescriptions?.[tier - 1] || null;
     cost.textContent = `SP cost: ${nodeCost}`;
-    description.textContent = isUnlocked
-        ? `Already unlocked.${hasHigherUnlock ? " Refund higher unlocks first." : ""} ${prerequisite}`
-        : `Effect: Skill tree unlock. ${prerequisite}`;
+    description.textContent = `${isUnlocked ? "Already unlocked. " : ""}${unlockDescription || "Unlock description has not been assigned yet."}`;
     unlockButton.hidden = isUnlocked || !isAuthenticated;
-    unlockButton.disabled = entry.points < nodeCost || (tier > 1 && !entry.unlocked.includes(`${path}-${tier - 1}`));
+    unlockButton.disabled = entry.points < nodeCost;
     unlockButton.textContent = entry.points < nodeCost ? `Need ${nodeCost} SP` : "Unlock";
     refundButton.hidden = !isUnlocked || !isAuthenticated;
-    refundButton.disabled = hasHigherUnlock;
-    refundButton.textContent = hasHigherUnlock ? "Refund higher unlocks first" : "Refund";
+    refundButton.disabled = false;
+    refundButton.textContent = "Refund";
 }
 
 
@@ -1094,7 +1148,6 @@ function setupSkillTree() {
         const key = `${path}-${tier}`;
         const nodeCost = getSkillTreeCost(tier);
         if (entry.unlocked.includes(key) || entry.points < nodeCost) return;
-        if (tier > 1 && !entry.unlocked.includes(`${path}-${tier - 1}`)) return;
         entry.points -= nodeCost;
         entry.unlocked.push(key);
         entry.unlockCosts = entry.unlockCosts || {};
@@ -1114,11 +1167,7 @@ function setupSkillTree() {
         const tier = Number(selected.dataset.tier);
         const key = `${path}-${tier}`;
         const isUnlocked = entry.unlocked.includes(key);
-        const hasHigherUnlock = entry.unlocked.some(unlockedKey => {
-            const [unlockedPath, unlockedTier] = unlockedKey.split("-");
-            return unlockedPath === path && Number(unlockedTier) > tier;
-        });
-        if (!isUnlocked || hasHigherUnlock) return;
+        if (!isUnlocked) return;
 
         entry.unlocked = entry.unlocked.filter(unlockedKey => unlockedKey !== key);
         const refundCost = entry.unlockCosts?.[key] ?? 1;
@@ -1250,6 +1299,7 @@ document.querySelectorAll("[data-view-target]").forEach((button) => {
     });
 });
 
+migrateLegacyZepakuiSkillTreeData();
 restoreNavigation();
 renderCampaignNavigation();
 renderCharacterSelector();

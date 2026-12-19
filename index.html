@@ -37,6 +37,10 @@
         #skill-tree .tree-points-display { position:absolute; z-index:2; top:14px; right:16px; padding:8px 12px; border:2px solid var(--sheet-accent-border); border-radius:999px; background:var(--panel); color:var(--sheet-accent-text); font-weight:800; }
         #skill-tree .tree-info-title { color:var(--sheet-accent-text); }
         #skill-tree .tree-info p { margin-top:8px; }
+        #skill-tree .tree-info-path-description, #skill-tree .tree-info-notes-list { margin:8px 0; padding-left:20px; color:var(--text-soft); }
+        #skill-tree .tree-info-notes-heading { margin:14px 0 6px; color:var(--sheet-accent-text); font-size:.9rem; }
+        #skill-tree .tree-info-notes-list li { margin-bottom:5px; }
+        #skill-tree .tree-info-notes-list li:last-child { margin-bottom:0; }
         #skill-tree .tree-password-form { display:grid; gap:10px; margin-top:18px; }
         #skill-tree .tree-password-form[hidden] { display:none; }
         #skill-tree .tree-password-input { width:100%; padding:10px; border:2px solid var(--sheet-accent-border); border-radius:8px; background:var(--panel); color:var(--text); }
@@ -1146,6 +1150,8 @@
                 <h2>Stats</h2>
             </div>
 
+            <p class="apollo-only" hidden>Apollo’s emotional traits are a separate progression system with nine traits and five levels each. Relevant experiences and actions award trait points, with 1d4 determining the amount earned. Each trait requires 35 points to advance to the next level.</p>
+
             <div class="core-stat-grid">
                 <div class="stat-box attack" data-core-stat="attack">
                     <span class="stat-label">Attack</span>
@@ -1644,6 +1650,15 @@
                     <h3 class="tree-info-title">Select a node</h3>
                     <p class="tree-info-cost">Select an unlock to see its SP cost.</p>
                     <p class="tree-info-description">Each node shows its Skill Point cost.</p>
+                    <ul class="tree-info-path-description" hidden></ul>
+                    <section class="tree-info-path-notes" hidden>
+                        <h4 class="tree-info-notes-heading">Path development notes</h4>
+                        <ul class="tree-info-notes-list"></ul>
+                    </section>
+                    <section class="tree-info-unassigned-notes" hidden>
+                        <h4 class="tree-info-notes-heading">Unassigned development notes</h4>
+                        <ul class="tree-info-unassigned-list tree-info-notes-list"></ul>
+                    </section>
                     <button class="tree-unlock-button" type="button" hidden>Unlock</button>
                     <button class="tree-refund-button" type="button" hidden>Refund</button>
                     <form class="tree-password-form">

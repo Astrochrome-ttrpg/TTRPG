@@ -1,3 +1,14 @@
+function createSkillWebPath(name, descriptions, developmentNotesTitle = "", developmentNotes = []) {
+    return {
+        name,
+        descriptions,
+        unlockDescriptions: Array(5).fill(null),
+        developmentNotesTitle,
+        developmentNotes
+    };
+}
+
+
 window.characterRoster = [
     {
         id: "apollo",
@@ -91,7 +102,7 @@ window.characterRoster = [
         }
     },
     {
-        id: "fenix",
+        id: "zepakui",
         name: "Zepakui",
         title: "Ancient Saiyan",
         level: 5,
@@ -142,7 +153,14 @@ window.characterDetails = {
             { name: "Energy Control", description: "Channel emotional energy into attacks, manifestations and other abilities." }
         ],
 
-        skillTreePaths: ["Fortitude", "Defense", "Health", "Stamina", "Strength", "Animosity"],
+        skillTreePaths: [
+            createSkillWebPath("Fortitude", ["Focuses on mental and emotional strength."]),
+            createSkillWebPath("Defense", ["Provides a Defense stat boost."]),
+            createSkillWebPath("Health", ["Increases the Health stat.", "Also slightly increases healing."]),
+            createSkillWebPath("Stamina", ["Provides a Stamina stat boost."]),
+            createSkillWebPath("Strength", ["Provides an Attack stat boost.", "Increases Soul Energy damage."]),
+            createSkillWebPath("Animosity", ["Helps the Hate stat become easier to obtain."])
+        ],
 
         forms: [
             { name: "Determined", description: "Apollo's established Determination-based form." }
@@ -218,13 +236,13 @@ window.characterDetails = {
             fear: {
                 level: 0,
                 progress: 2,
-                threshold: 50
+                threshold: 35
             },
 
             hate: {
                 level: 0,
                 progress: 0,
-                threshold: 100
+                threshold: 35
             }
         }
     },
@@ -269,6 +287,15 @@ window.characterDetails = {
             { name: "Superpower (Wings)" },
             { name: "Elemental Power (Inferno)" },
             { name: "Energy Control" }
+        ],
+
+        skillTreePaths: [
+            createSkillWebPath("Weapon Proficiency", ["Improves weapon proficiency."]),
+            createSkillWebPath("Stealth", ["Provides a Stealth stat boost."]),
+            createSkillWebPath("Stamina", ["Provides a Stamina stat boost."]),
+            createSkillWebPath("Demonic", ["Helps Cadaver fight the demonic control over his body."]),
+            createSkillWebPath("Fire", ["Increases elemental Fire ability damage."]),
+            createSkillWebPath("Mobility", ["Improves the Agility stat."])
         ]
     },
 
@@ -277,7 +304,7 @@ window.characterDetails = {
         logo: "images/Player Characters/Fabian Logo.png",
         profile: {
             fullName: "Fabian Alfred Ronan Tutorial",
-            race: "Fusion (Phas/Glob)",
+            race: "Fusion (Phasmoton / Globbix)",
             characterClass: "Sorcerer",
             level: 10,
             age: "Unknown",
@@ -313,6 +340,15 @@ window.characterDetails = {
             { name: "Superpower (Flow the time of objects)" }
         ],
 
+        skillTreePaths: [
+            createSkillWebPath("Multitasking", ["Increases the maximum number of objects Fabian can move simultaneously.", "Current maximum: 3 objects."]),
+            createSkillWebPath("Weightlifter", ["Increases the maximum weight of objects Fabian can lift.", "Current maximum: 25 lbs."]),
+            createSkillWebPath("Focus", ["Improves his ability to catch objects.", "Improves the speed of moving objects.", "Improves object trajectory and aiming."]),
+            createSkillWebPath("Telepathy", ["Improves control over other minds.", "Increases communication distance."]),
+            createSkillWebPath("Support", ["Contains the Power Technique called Save Scum.", "When another player fails a CN check, Fabian can assist their action to fix the failure.", "This ability improves through the path."]),
+            createSkillWebPath("Psych Boost", ["Grants +1d6 on attack rolls.", "Grants +3 on d20 rolls involving non-attack actions."])
+        ],
+
         personality: [
             "They know everything, but nobody believes them."
         ],
@@ -326,7 +362,7 @@ window.characterDetails = {
         portrait: "images/Player Characters/Dakon Portrait.png",
         logo: "images/Player Characters/Dakon Logo.png",
         profile: {
-            race: "Saiyan/Colossus",
+            race: "Saiyan / Colossus",
             characterClass: "Brawler",
             level: 10,
             age: 19,
@@ -362,6 +398,27 @@ window.characterDetails = {
         abilities: [
             { name: "Superpower (Flight)" },
             { name: "Energy Control" }
+        ],
+
+        skillTreePaths: [
+            createSkillWebPath("Wrath", ["Becoming angrier increases Dakon's strength.", "Also decreases enemy Defense."]),
+            createSkillWebPath("Bulwark", ["Increases Health and Defense."]),
+            createSkillWebPath(
+                "Ki Control",
+                ["Develops proficiency in ki.", "Includes ki weapons, armor, attacks, and techniques."],
+                "Additional Ki Control mechanics currently identified:",
+                [
+                    "Ki charge boost and reduced charge time.",
+                    "Ki Battleaxe.",
+                    "Ki Bind.",
+                    "Ki Armor.",
+                    "Negates one-fourth of incoming physical damage.",
+                    "Negates one-half of incoming energy damage."
+                ]
+            ),
+            createSkillWebPath("Zenkai", ["When an enemy's power is greater than or equal to Dakon's, he gains twice the XP and recovers faster.", "After experiencing a near-death situation, Dakon receives a small permanent increase in power."]),
+            createSkillWebPath("Forms", ["Increases transformation duration and durability.", "Boosts Concentration and Control while transformed."]),
+            createSkillWebPath("Divinity", ["Dakon's Zamasu DNA provides a healing factor.", "Progression is milestone-based."])
         ],
 
         forms: [
@@ -417,15 +474,24 @@ window.characterDetails = {
             { name: "Energy Control" },
             { name: "Telekinesis" },
             { name: "Power Hungry (copy)" }
+        ],
+
+        skillTreePaths: [
+            createSkillWebPath("Condense", ["Focuses mana into hardened energy for different techniques."]),
+            createSkillWebPath("Remaster", ["Adapts current energy to previous mana capabilities and spells."]),
+            createSkillWebPath("Spellcarve", ["Uses Power Hungry to adapt techniques into usable mana spells."]),
+            createSkillWebPath("Concentration", ["Provides a Concentration stat boost."]),
+            createSkillWebPath("Agility", ["Provides an Agility stat boost."]),
+            createSkillWebPath("Defense", ["Provides a Defense stat boost."])
         ]
     },
 
-    fenix: {
+    zepakui: {
         portrait: "images/Player Characters/Zekapui Portrait.png",
         logo: "images/Player Characters/Zepakui Logo.png",
         profile: {
             race: "Ancient Saiyan",
-            characterClass: "Brawler/Platformer",
+            characterClass: "Brawler / Platformer",
             level: 5,
             age: 20,
             height: "5'7\"",
@@ -460,6 +526,15 @@ window.characterDetails = {
         abilities: [
             { name: "Superpower (Monkey See, Monkey Do)" },
             { name: "Power Hungry (Copy)" }
+        ],
+
+        skillTreePaths: [
+            createSkillWebPath("Copy Storage (Energy)", ["Focuses on storing copied Energy abilities."]),
+            createSkillWebPath("Copy Storage (Physical)", ["Focuses on storing copied Physical abilities."]),
+            createSkillWebPath("Ki Control", ["Focuses on energy adaptation and ki knowledge."]),
+            createSkillWebPath("Spirit Control", ["Includes spirit fission, stealing ki, healing, and related abilities."]),
+            createSkillWebPath("Instinct", ["Improves Zepakui's reflexes."]),
+            createSkillWebPath("Creativity", ["Focuses on combining abilities and creating combos."])
         ]
     },
 
@@ -506,6 +581,22 @@ window.characterDetails = {
         abilities: [
             { name: "Energy Control" },
             { name: "Power Hungry (steal)" }
+        ],
+
+        skillTreePaths: [
+            createSkillWebPath("Hamon", ["Provides an Energy stat increase."]),
+            createSkillWebPath("Control", ["Provides a Concentration stat increase."]),
+            createSkillWebPath("Stand", ["Unlocks Orion's Stand and its capabilities."]),
+            createSkillWebPath("Genetics", ["Increases the amount of DNA Orion can copy."]),
+            createSkillWebPath("Sunlight", ["Allows Orion to absorb energy from the sun and use it to fuel Hamon."]),
+            createSkillWebPath("Vampirism", ["Gradually unlocks additional vampire techniques."])
+        ],
+
+        skillTreeDevelopmentNotes: [
+            {
+                title: "Current",
+                description: "Allows Orion to control the positive and negative aspects of his Hamon energy. Its exact placement within the six paths has not yet been determined."
+            }
         ]
     }
 };
