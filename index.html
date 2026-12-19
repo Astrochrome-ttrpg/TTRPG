@@ -19,6 +19,7 @@
         #skill-tree .tree-center:is(:hover,:focus-visible,.selected) { stroke:var(--sheet-accent-text); stroke-width:4; }
         #skill-tree .tree-center.selected { filter:drop-shadow(0 0 4px color-mix(in srgb, var(--character-accent) 65%, transparent)); }
         #skill-tree .tree-label { fill:#F6F5F8; font-size:16px; font-weight:700; text-anchor:middle; cursor:pointer; outline:none; }
+        #skill-tree[data-character-id="zepakui"] .tree-label[data-path="2"] { font-size:15px; transform:translateX(82px); }
         #skill-tree .tree-label.selected-path { fill:color-mix(in srgb, var(--tree-path-selected-color) 55%, white); }
         #skill-tree .tree-label.selected-path { filter:drop-shadow(0 0 3px color-mix(in srgb, var(--tree-path-selected-color) 55%, transparent)); }
         #skill-tree .tree-lines line[data-path].selected-path { filter:drop-shadow(0 0 3px color-mix(in srgb, var(--tree-path-selected-color) 65%, transparent)); }
@@ -75,6 +76,7 @@
         @media(max-width:650px) {
             #skill-tree .tree-card { padding:8px; }
             #skill-tree .tree-label { font-size:19px; }
+            #skill-tree[data-character-id="zepakui"] .tree-label[data-path="2"] { font-size:14px; transform:translateX(74px); }
             #skill-tree .tree-node text { font-size:19px; }
         }
     </style>

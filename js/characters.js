@@ -24,7 +24,6 @@ window.characterRoster = [
         baseDamage: "3d6",
         player: "Alex",
         accent: "#FF0000",
-        skillPoints: 10,
         treePasswordHash: "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
         temporaryLink: {
             label: "Original Apollo Sheet",

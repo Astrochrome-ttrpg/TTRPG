@@ -8,6 +8,7 @@ const skillTreePathSelections = new Map();
 const characterPortraitIndexes = new Map();
 const skillTreeAccess = new Set();
 const skillTreeStorageKey = "astrochrome.skillTrees.v1";
+const startingSkillPoints = 10;
 const skillTreeCosts = [3, 5, 6, 6, 8];
 
 function getSkillTreeCost(tier) {
@@ -44,21 +45,28 @@ function getCharacterTreeData(character) {
     const data = readSkillTreeData();
     const entry = data[character.id] || {};
     if (character.id === "apollo" && !entry.apolloTreeResetV3) {
-        entry.points = 10;
+        entry.points = startingSkillPoints;
         entry.unlocked = [];
         entry.unlockCosts = {};
         entry.apolloTreeResetV3 = true;
         data[character.id] = entry;
         writeSkillTreeData(data);
     }
+    if (character.id === "zepakui" && !entry.zepakuiFiveSPApplied) {
+        entry.points = 5;
+        entry.zepakuiFiveSPApplied = true;
+        data[character.id] = entry;
+        writeSkillTreeData(data);
+    }
     return {
         all: data,
         entry: {
-            points: Number.isFinite(entry.points) ? Math.max(0, entry.points) : (character.skillPoints || 0),
+            points: Number.isFinite(entry.points) ? Math.max(0, entry.points) : startingSkillPoints,
             unlocked: Array.isArray(entry.unlocked) ? entry.unlocked : [],
             unlockCosts: entry.unlockCosts || {},
             currentHP: Number.isFinite(entry.currentHP) ? entry.currentHP : null,
-            apolloTreeResetV3: Boolean(entry.apolloTreeResetV3)
+            apolloTreeResetV3: Boolean(entry.apolloTreeResetV3),
+            zepakuiFiveSPApplied: Boolean(entry.zepakuiFiveSPApplied)
         }
     };
 }
