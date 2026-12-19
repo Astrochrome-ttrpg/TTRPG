@@ -323,10 +323,12 @@ window.characterDetails = {
             stamina: { value: 11, cn: 9 },
             stat5: { name: "Intelligence", value: 32, cn: 2 },
             stat6: { name: "Patience", value: 19, cn: 6 },
-            stat7: { name: "Fortitude", value: 10, cn: 10 },
+            stat7: { name: "Focus", value: 10, cn: 10 },
             stat8: { name: "Charisma", value: 14, cn: 7 },
             stat9: { name: "Mental Strength", value: 15, cn: 5 },
-            stat10: { name: "Perception", value: 13, cn: 4 }
+            stat10: { name: "Perception", value: 13, cn: 4 },
+            stat11: { name: "Dexterity", value: 7, cn: 16 },
+            stat12: { name: "Influence", value: 35, cn: 3 }
         },
 
         skills: [
