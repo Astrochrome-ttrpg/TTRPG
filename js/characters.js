@@ -1,8 +1,14 @@
-function createSkillWebPath(name, descriptions, developmentNotesTitle = "", developmentNotes = []) {
+function createSkillWebPath(name, descriptions, {
+    unlocks = [],
+    progress = [],
+    developmentNotesTitle = "",
+    developmentNotes = []
+} = {}) {
     return {
         name,
         descriptions,
-        unlockDescriptions: Array(5).fill(null),
+        unlocks,
+        progress,
         developmentNotesTitle,
         developmentNotes
     };
@@ -154,12 +160,60 @@ window.characterDetails = {
         ],
 
         skillTreePaths: [
-            createSkillWebPath("Fortitude", ["Focuses on mental and emotional strength."]),
-            createSkillWebPath("Defense", ["Provides a Defense stat boost."]),
-            createSkillWebPath("Health", ["Increases the Health stat.", "Also slightly increases healing."]),
-            createSkillWebPath("Stamina", ["Provides a Stamina stat boost."]),
-            createSkillWebPath("Strength", ["Provides an Attack stat boost.", "Increases Soul Energy damage."]),
-            createSkillWebPath("Animosity", ["Helps the Hate stat become easier to obtain."])
+            createSkillWebPath("Fortitude", ["Improves Soul Energy control and output."], {
+                unlocks: [
+                    { name: "Energy Regulation", description: "Improves Apollo's ability to control and regulate his Soul Energy output. (+1 on d20 rolls that involve soul traits)" },
+                    { name: "Multi Trait Activation", description: "Allows Apollo to use two different Soul Traits within the same turn." },
+                    { name: "Output Precision", description: "Allows Apollo to adjust the amount of Soul Energy output more precisely when using his traits. (+3 on d20 rolls involving energy)" },
+                    { name: "Soul Attack", description: "Gives +1d6 on soul energy attacks." },
+                    { name: "Multi Trait Mastery", description: "Further expands Apollo's ability to utilize multiple Soul Traits within a single turn. (+5 on d20 rolls when using 3 or more traits in a turn)" }
+                ]
+            }),
+            createSkillWebPath("Defense", ["Provides a Defense stat boost."], {
+                unlocks: [
+                    { name: "Defense Boost I", description: "+2 Defense stat.", statBoosts: { defense: 2 } },
+                    { name: "Defense Boost II", description: "+2 Defense stat. Gain +2 to d20 rolls when blocking incoming attacks.", statBoosts: { defense: 2 } },
+                    { name: "Defense Boost III", description: "+2 Defense stat. Gain +2 to d20 rolls when deflecting projectile attacks.", statBoosts: { defense: 2 } },
+                    { name: "Defense Boost IV", description: "+3 Defense stat. Gain +3 to d20 rolls when bracing against strong attacks.", statBoosts: { defense: 3 } },
+                    { name: "Defense Boost V", description: "+3 Defense stat. Gain an additional +3 to d20 rolls when blocking, deflecting, or bracing.", statBoosts: { defense: 3 } }
+                ]
+            }),
+            createSkillWebPath("Health", ["Increases the Health stat.", "Also slightly increases healing."], {
+                unlocks: [
+                    { name: "Health Boost I", description: "+10 Health.", statBoosts: { currentHP: 10, maxHP: 10 } },
+                    { name: "Health Boost II", description: "+10 Health. Gain +2 to healing received.", statBoosts: { currentHP: 10, maxHP: 10 } },
+                    { name: "Health Boost III", description: "+20 Health. Gain +2 to d20 rolls involving healing yourself/others.", statBoosts: { currentHP: 20, maxHP: 20 } },
+                    { name: "Health Boost IV", description: "+20 Health. Gain an additional +25hp when being healed.", statBoosts: { currentHP: 20, maxHP: 20 } },
+                    { name: "Health Boost V", description: "+50 Health. Gain an additional +5 to d20 rolls involving healing yourself/others.", statBoosts: { currentHP: 50, maxHP: 50 } }
+                ]
+            }),
+            createSkillWebPath("Stamina", ["Provides a Stamina stat boost."], {
+                unlocks: [
+                    { name: "Stamina Boost I", description: "+2 Stamina stat.", statBoosts: { stamina: 2 } },
+                    { name: "Stamina Boost II", description: "+2 Stamina stat. Reduce time needed to recover after battles.", statBoosts: { stamina: 2 } },
+                    { name: "Stamina Boost III", description: "+2 Stamina stat. Improve energy recovery between encounters.", statBoosts: { stamina: 2 } },
+                    { name: "Stamina Boost IV", description: "+3 Stamina stat. Reduce the energy cost of sustained actions.", statBoosts: { stamina: 3 } },
+                    { name: "Stamina Boost V", description: "+3 Stamina stat. Further improve energy recovery and resistance to exhaustion.", statBoosts: { stamina: 3 } }
+                ]
+            }),
+            createSkillWebPath("Strength", ["Provides an Attack stat boost.", "Increases Soul Energy damage."], {
+                unlocks: [
+                    { name: "Strength Boost I", description: "+2 Attack stat.", statBoosts: { attack: 2 } },
+                    { name: "Strength Boost II", description: "+2 Attack stat. Gain +1d6 damage to all physical attacks.", statBoosts: { attack: 2 } },
+                    { name: "Strength Boost III", description: "+2 Attack stat. Gain +1d6 damage to all Soul Energy attacks.", statBoosts: { attack: 2 } },
+                    { name: "Strength Boost IV", description: "+3 Attack stat. Gain an additional +1 on d20 attacking rolls.", statBoosts: { attack: 3 } },
+                    { name: "Strength Boost V", description: "+3 Attack stat. +1d6 to Base DMG.", statBoosts: { attack: 3, baseDamageD6: 1 } }
+                ]
+            }),
+            createSkillWebPath("Animosity", ["Helps the Hate stat become easier to obtain."], {
+                unlocks: [
+                    { name: "Growing Resentment", description: "Reduce the Hate trait's unlock CN from 99 to 95.", hateCN: 95 },
+                    { name: "Deepening Grudge", description: "Reduce the Hate trait's unlock CN from 95 to 90.", hateCN: 90 },
+                    { name: "Lingering Hatred", description: "Reduce the XP required per Hate level from 35 to 30.", hateThreshold: 30 },
+                    { name: "Unforgiving Nature", description: "Reduce the Hate trait's unlock CN from 90 to 85. Get +5 on rolls when using Hate-based attacks.", hateCN: 85 },
+                    { name: "Pure Animosity", description: "Reduce the Hate trait's unlock CN from 85 to 80. Gain an additional +1d6 damage when using Hate-based attacks.", hateCN: 80 }
+                ]
+            })
         ],
 
         forms: [
@@ -240,6 +294,7 @@ window.characterDetails = {
             },
 
             hate: {
+                cn: 99,
                 level: 0,
                 progress: 0,
                 threshold: 35
@@ -270,7 +325,7 @@ window.characterDetails = {
             stamina: { value: 15, cn: 6 },
             stat5: { name: "Charisma", value: 7, cn: 13 },
             stat6: { name: "Concentration", value: 11, cn: 14 },
-            stat7: { name: "Dexterity", value: 15, cn: 7 },
+            stat7: { name: "Agility", value: 15, cn: 7 },
             stat8: { name: "Stealth", value: 10, cn: 10 },
             stat9: { name: "Perception", value: 9, cn: 11 },
             stat10: { name: "Strength", value: 14, cn: 6 },
@@ -290,12 +345,60 @@ window.characterDetails = {
         ],
 
         skillTreePaths: [
-            createSkillWebPath("Weapon Proficiency", ["Improves weapon proficiency."]),
-            createSkillWebPath("Stealth", ["Provides a Stealth stat boost."]),
-            createSkillWebPath("Stamina", ["Provides a Stamina stat boost."]),
-            createSkillWebPath("Demonic", ["Helps Cadaver fight the demonic control over his body."]),
-            createSkillWebPath("Fire", ["Increases elemental Fire ability damage."]),
-            createSkillWebPath("Mobility", ["Improves the Agility stat."])
+            createSkillWebPath("Weapon Proficiency", ["Improves weapon proficiency."], {
+                unlocks: [
+                    { name: "Weapon Training I", description: "+3 on melee weapon based attack rolls." },
+                    { name: "Weapon Training II", description: "Gain +2 on d20 rolls when attacking with weapons." },
+                    { name: "Weapon Training III", description: "Improve weapon handling and combat versatility. +5 to d20 rolls when using a weapon." },
+                    { name: "Weapon Training IV", description: "Gain 1d6 when attacking using a weapon." },
+                    { name: "Weapon Mastery", description: "+5 on d20 rolls with weapons and +1d6 on weapon attack rolls." }
+                ]
+            }),
+            createSkillWebPath("Stealth", ["Provides a Stealth stat boost."], {
+                unlocks: [
+                    { name: "Stealth Boost I", description: "+2 Stealth stat.", statBoosts: { stealth: 2 } },
+                    { name: "Stealth Boost II", description: "+2 Stealth stat. Gain a +2 bonus to d20 rolls when sneaking.", statBoosts: { stealth: 2 } },
+                    { name: "Stealth Boost III", description: "+2 Stealth stat. Become harder to detect while stationary or hiding. -5 on enemy perception rolls.", statBoosts: { stealth: 2 } },
+                    { name: "Stealth Boost IV", description: "+3 Stealth stat. Gain +3 to d20 rolls when avoiding detection.", statBoosts: { stealth: 3 } },
+                    { name: "Stealth Boost V", description: "+3 Stealth stat. Lower Stealth CN to 2.", statBoosts: { stealth: 3 }, statCNs: { stealth: 2 } }
+                ]
+            }),
+            createSkillWebPath("Stamina", ["Provides a Stamina stat boost."], {
+                unlocks: [
+                    { name: "Stamina Boost I", description: "+1 Stamina stat.", statBoosts: { stamina: 1 } },
+                    { name: "Stamina Boost II", description: "+2 Stamina stat. Reduce time needed to recover after battles.", statBoosts: { stamina: 2 } },
+                    { name: "Stamina Boost III", description: "+2 Stamina stat. Improve energy recovery between encounters.", statBoosts: { stamina: 2 } },
+                    { name: "Stamina Boost IV", description: "+3 Stamina stat. Short rests recover a bit of health.", statBoosts: { stamina: 3 } },
+                    { name: "Stamina Boost V", description: "+3 Stamina stat. Gain a bonus action during each battle.", statBoosts: { stamina: 3 } }
+                ]
+            }),
+            createSkillWebPath("Demonic", ["Helps Cadaver fight the demonic control over his body."], {
+                unlocks: [
+                    { name: "Demonic Resistance I", description: "Gain +2 to d20 rolls when resisting demonic influence or possession." },
+                    { name: "Demonic Resistance II", description: "Gain +3 to d20 rolls when resisting demonic control. Reduce the effectiveness of demonic attempts to manipulate Cadaver's body." },
+                    { name: "Demonic Adaptation", description: "Cadaver becomes more accustomed to the demonic energy within him, allowing him to consciously use it without immediately being influenced by its owner." },
+                    { name: "Demonic Proficiency", description: "Gain the ability to channel demonic energy into attacks. Gain +1d6 damage when using demonic energy offensively." },
+                    { name: "Demonic Mastery", description: "Cadaver gains greater ownership over the demonic energy within him, significantly improving his resistance to possession and allowing him to use demonic techniques without relying on the demon's cooperation." }
+                ]
+            }),
+            createSkillWebPath("Fire", ["Increases elemental Fire ability damage."], {
+                unlocks: [
+                    { name: "Fire Boost I", description: "Gain +1d6 damage when using fire-based attacks." },
+                    { name: "Fire Boost II", description: "Increase the range of fire-based attacks and techniques." },
+                    { name: "Fire Beam", description: "Unlock the ability to fire concentrated beams of fire energy." },
+                    { name: "Fire Shield", description: "Unlock the ability to create shields of fire energy for defensive purposes." },
+                    { name: "Fire Mastery", description: "Gain +1d6 for all fire attacks and +5 on all d20 rolls involving fire." }
+                ]
+            }),
+            createSkillWebPath("Mobility", ["Improves the Agility stat."], {
+                unlocks: [
+                    { name: "Mobility Boost I", description: "+1 Agility stat.", statBoosts: { agility: 1 } },
+                    { name: "Mobility Boost II", description: "+2 Agility stat. Gain +2 to d20 rolls when dodging attacks.", statBoosts: { agility: 2 } },
+                    { name: "Mobility Boost III", description: "+2 Agility stat. Gain +3 to d20 rolls when performing aerial maneuvers.", statBoosts: { agility: 2 } },
+                    { name: "Mobility Boost IV", description: "+3 Agility stat. Gain an additional +3 to d20 rolls when dodging attacks.", statBoosts: { agility: 3 } },
+                    { name: "Mobility Boost V", description: "+3 Agility stat. Gain an additional +5 to d20 rolls when moving quickly.", statBoosts: { agility: 3 } }
+                ]
+            })
         ]
     },
 
@@ -343,12 +446,63 @@ window.characterDetails = {
         ],
 
         skillTreePaths: [
-            createSkillWebPath("Multitasking", ["Increases the maximum number of objects Fabian can move simultaneously.", "Current maximum: 3 objects."]),
-            createSkillWebPath("Weightlifter", ["Increases the maximum weight of objects Fabian can lift.", "Current maximum: 25 lbs."]),
-            createSkillWebPath("Focus", ["Improves his ability to catch objects.", "Improves the speed of moving objects.", "Improves object trajectory and aiming."]),
-            createSkillWebPath("Telepathy", ["Improves control over other minds.", "Increases communication distance."]),
-            createSkillWebPath("Support", ["Contains the Power Technique called Save Scum.", "When another player fails a CN check, Fabian can assist their action to fix the failure.", "This ability improves through the path."]),
-            createSkillWebPath("Psych Boost", ["Grants +1d6 on attack rolls.", "Grants +3 on d20 rolls involving non-attack actions."])
+            createSkillWebPath("Multitasking", ["Increases the maximum number of objects Fabian can move simultaneously."], {
+                progress: [{ key: "maximum", base: 3, prefix: "Current maximum: ", suffix: " objects." }],
+                unlocks: [
+                    { name: "Multitasking I", description: "Increase the maximum number of simultaneously controlled objects from 3 to 4.", progressValues: { maximum: 4 } },
+                    { name: "Multitasking II", description: "Increase the maximum to 5 objects.", progressValues: { maximum: 5 } },
+                    { name: "Multitasking III", description: "Increase the maximum to 6 objects.", progressValues: { maximum: 6 } },
+                    { name: "Multitasking IV", description: "Increase the maximum to 7 objects.", progressValues: { maximum: 7 } },
+                    { name: "Multitasking V", description: "Increase the maximum to 8 objects.", progressValues: { maximum: 8 } }
+                ]
+            }),
+            createSkillWebPath("Weightlifter", ["Increases the maximum weight of objects Fabian can lift."], {
+                progress: [{ key: "maximum", base: 25, prefix: "Current maximum: ", suffix: " lbs." }],
+                unlocks: [
+                    { name: "Weightlifter I", description: "Increase maximum lifting capacity from 25 lbs to 100 lbs. Gain +2 Mental Strength.", statBoosts: { "mental strength": 2 }, progressValues: { maximum: 100 } },
+                    { name: "Weightlifter II", description: "Increase maximum lifting capacity to 200 lbs. Gain +2 Mental Strength.", statBoosts: { "mental strength": 2 }, progressValues: { maximum: 200 } },
+                    { name: "Weightlifter III", description: "Increase maximum lifting capacity to 300 lbs. Gain +2 Mental Strength. Gain +2 to d20 rolls involving Mental Strength.", statBoosts: { "mental strength": 2 }, progressValues: { maximum: 300 } },
+                    { name: "Weightlifter IV", description: "Increase maximum lifting capacity to 400 lbs. Gain +3 to d20 rolls involving Mental Strength.", progressValues: { maximum: 400 } },
+                    { name: "Weightlifter V", description: "Increase maximum lifting capacity to 500 lbs. Gain +5 to d20 rolls involving Mental Strength.", progressValues: { maximum: 500 } }
+                ]
+            }),
+            createSkillWebPath("Focus", ["Improves his ability to catch objects.", "Improves the speed of moving objects.", "Improves object trajectory and aiming."], {
+                unlocks: [
+                    { name: "Quick Catch", description: "Improve Fabian's ability to catch incoming objects using telekinesis. Gain +2 to d20 rolls when catching objects." },
+                    { name: "Accelerated Projection", description: "Improve the speed at which Fabian can launch and propel objects." },
+                    { name: "Trajectory Control", description: "Gain the ability to adjust an object's trajectory while it is already moving." },
+                    { name: "Precision Targeting", description: "Gain +3 to d20 rolls when aiming and directing telekinetically controlled objects." },
+                    { name: "Masterful Focus", description: "Gain +5 to d20 rolls involving telekinetic object manipulation, catching, and trajectory control." }
+                ]
+            }),
+            createSkillWebPath("Telepathy", ["Improves control over other minds.", "Increases communication distance."], {
+                unlocks: [
+                    { name: "Telepathic Range I", description: "Increase the distance over which Fabian can communicate telepathically." },
+                    { name: "Mental Clarity", description: "Improve the clarity and reliability of telepathic communication." },
+                    { name: "Telepathic Influence", description: "Improve Fabian's ability to influence and control other minds." },
+                    { name: "Telepathic Range II", description: "Further increase the distance over which Fabian can communicate telepathically." },
+                    { name: "Mental Mastery", description: "Greatly improve Fabian's ability to communicate with and exert telepathic control over others." }
+                ]
+            }),
+            createSkillWebPath("Support", ["Save Scum lets Fabian assist another player after a failed CN check."], {
+                progress: [{ key: "bonus", prefix: "Current Save Scum bonus: +", suffix: "." }],
+                unlocks: [
+                    { name: "Save Scum I", description: "Gain +2 to the assisted player's failed d20 roll when using Save Scum.", progressValues: { bonus: 2 } },
+                    { name: "Save Scum II", description: "Increase the assistance bonus to +3.", progressValues: { bonus: 3 } },
+                    { name: "Save Scum III", description: "Increase the assistance bonus to +4.", progressValues: { bonus: 4 } },
+                    { name: "Save Scum IV", description: "Increase the assistance bonus to +5.", progressValues: { bonus: 5 } },
+                    { name: "Save Scum V", description: "Increase the assistance bonus to +6.", progressValues: { bonus: 6 } }
+                ]
+            }),
+            createSkillWebPath("Psych Boost", ["Grants +1d6 on attack rolls and +3 on non-attack d20 rolls when using psychic abilities."], {
+                unlocks: [
+                    { name: "Psych Boost I", description: "Gain +1d6 to attack rolls and +3 to non-attack d20 rolls when using psychic abilities." },
+                    { name: "Psych Boost II", description: "Improve psychic attack rolls by an additional +1d6." },
+                    { name: "Psych Boost III", description: "Gain an additional +2 to non-attack d20 rolls when using psychic abilities." },
+                    { name: "Psych Boost IV", description: "Improve psychic attack rolls by another +1d6." },
+                    { name: "Psych Boost V", description: "Gain an additional +3 to non-attack d20 rolls when using psychic abilities." }
+                ]
+            })
         ],
 
         personality: [
@@ -403,24 +557,66 @@ window.characterDetails = {
         ],
 
         skillTreePaths: [
-            createSkillWebPath("Wrath", ["Becoming angrier increases Dakon's strength.", "Also decreases enemy Defense."]),
-            createSkillWebPath("Bulwark", ["Increases Health and Defense."]),
+            createSkillWebPath("Wrath", ["Anger increases Dakon's strength and reduces enemy Defense."], {
+                unlocks: [
+                    { name: "Wrath Boost I", description: "Gain +2 Attack while affected by Wrath." },
+                    { name: "Intimidating Presence", description: "Enemies facing Dakon while he is enraged suffer -2 Defense." },
+                    { name: "Wrath Boost II", description: "Gain an additional +2 Attack while affected by Wrath." },
+                    { name: "Overwhelming Rage", description: "Enemies facing Dakon while he is enraged suffer an additional -2 Defense." },
+                    { name: "Unrestrained Wrath", description: "Gain +1d6 damage while enraged." }
+                ]
+            }),
+            createSkillWebPath("Bulwark", ["Increases Health and Defense."], {
+                unlocks: [
+                    { name: "Health Boost I", description: "+20 Max Health.", statBoosts: { maxHP: 20 } },
+                    { name: "Defense Boost I", description: "+2 Defense stat.", statBoosts: { defense: 2 } },
+                    { name: "Health Boost II", description: "+20 Max Health.", statBoosts: { maxHP: 20 } },
+                    { name: "Defense Boost II", description: "+3 Defense stat.", statBoosts: { defense: 3 } },
+                    { name: "Unbreakable", description: "+30 Max Health and +2 Defense stat.", statBoosts: { maxHP: 30, defense: 2 } }
+                ]
+            }),
             createSkillWebPath(
                 "Ki Control",
                 ["Develops proficiency in ki.", "Includes ki weapons, armor, attacks, and techniques."],
-                "Additional Ki Control mechanics currently identified:",
-                [
-                    "Ki charge boost and reduced charge time.",
-                    "Ki Battleaxe.",
-                    "Ki Bind.",
-                    "Ki Armor.",
-                    "Negates one-fourth of incoming physical damage.",
-                    "Negates one-half of incoming energy damage."
-                ]
+                {
+                    developmentNotesTitle: "Additional Ki Control mechanics",
+                    developmentNotes: ["Ki Bind."],
+                    unlocks: [
+                        { name: "Ki Charging", description: "Improve the amount of ki Dakon can charge and reduce the time needed to charge it." },
+                        { name: "Ki Battleaxe", description: "Unlock the ability to form a battleaxe out of ki." },
+                        { name: "Ki Proficiency", description: "Improve Dakon's ability to manipulate and control ki, allowing him to shape and direct it more freely." },
+                        { name: "Ki Armor", description: "Form protective ki armor that negates one-fourth of incoming physical damage." },
+                        { name: "Ki Mastery", description: "Improve ki control and unlock the ability to negate one-half of incoming energy damage." }
+                    ]
+                }
             ),
-            createSkillWebPath("Zenkai", ["When an enemy's power is greater than or equal to Dakon's, he gains twice the XP and recovers faster.", "After experiencing a near-death situation, Dakon receives a small permanent increase in power."]),
-            createSkillWebPath("Forms", ["Increases transformation duration and durability.", "Boosts Concentration and Control while transformed."]),
-            createSkillWebPath("Divinity", ["Dakon's Zamasu DNA provides a healing factor.", "Progression is milestone-based."])
+            createSkillWebPath("Zenkai", ["Dakon gains double XP and recovers faster against equal or stronger enemies.", "Near-death experiences can permanently increase his power."], {
+                unlocks: [
+                    { name: "Zenkai Potential", description: "When fighting an opponent equal to or stronger than Dakon, gain double EXP." },
+                    { name: "Rapid Recovery", description: "Recover from battles more quickly after fighting stronger opponents." },
+                    { name: "Near-Death Growth", description: "After recovering from a near-death experience, permanently gain +1d6 Base DMG." },
+                    { name: "Saiyan Adaptation", description: "When Zenkai happens, permanently gain +3 on all d20 rolls." },
+                    { name: "Limitless Potential", description: "After a Zenkai boost, gain +10 Max Health and +2 on d20 rolls." }
+                ]
+            }),
+            createSkillWebPath("Forms", ["Increases transformation duration and durability.", "Boosts Concentration and Control while transformed."], {
+                unlocks: [
+                    { name: "Form Stability I", description: "Increase the amount of time Dakon can remain transformed." },
+                    { name: "Form Durability I", description: "Improve the durability of Dakon's transformations." },
+                    { name: "Concentration Boost", description: "+2 Concentration while transformed." },
+                    { name: "Control Boost", description: "+2 Control while transformed." },
+                    { name: "Form Mastery", description: "Further increase transformation duration and durability." }
+                ]
+            }),
+            createSkillWebPath("Divinity", ["Dakon's Zamasu DNA provides a healing factor.", "Progression is milestone-based."], {
+                unlocks: [
+                    { name: "Divine Recovery I", description: "Unlock a healing factor that restores 1d6 Health when activated. CN: 15." },
+                    { name: "Divine Recovery II", description: "+2 on d20 rolls when activating the healing factor." },
+                    { name: "Divine Recovery III", description: "Increase healing to 2d6 Health when activated." },
+                    { name: "Divine Recovery IV", description: "+3 on d20 rolls when activating the healing factor." },
+                    { name: "Divine Regeneration", description: "Reach the full potential of Dakon's Zamasu DNA, restoring 3d6 Health when activated." }
+                ]
+            })
         ],
 
         forms: [
@@ -479,12 +675,60 @@ window.characterDetails = {
         ],
 
         skillTreePaths: [
-            createSkillWebPath("Condense", ["Focuses mana into hardened energy for different techniques."]),
-            createSkillWebPath("Remaster", ["Adapts current energy to previous mana capabilities and spells."]),
-            createSkillWebPath("Spellcarve", ["Uses Power Hungry to adapt techniques into usable mana spells."]),
-            createSkillWebPath("Concentration", ["Provides a Concentration stat boost."]),
-            createSkillWebPath("Agility", ["Provides an Agility stat boost."]),
-            createSkillWebPath("Defense", ["Provides a Defense stat boost."])
+            createSkillWebPath("Condense", ["Focuses mana into hardened energy for different techniques."], {
+                unlocks: [
+                    { name: "Mana Condensation I", description: "Unlock the ability to condense mana into hardened energy for offensive and defensive techniques." },
+                    { name: "Reinforced Mana", description: "Improve the durability and strength of condensed mana, making it more effective for blocking and defending against attacks. Gain +2 to defensive d20 rolls using condensed mana and +1d6 damage to condensed mana attacks." },
+                    { name: "Mana Shaping", description: "Improve the ability to shape condensed mana into different forms, including weapons, shields, and other constructs. Gain +2 to d20 rolls when shaping and manipulating condensed mana." },
+                    { name: "Advanced Condensation", description: "Improve the density and effectiveness of condensed mana. Gain +1d6 damage to condensed mana attacks and +3 to d20 rolls when creating or maintaining condensed mana constructs." },
+                    { name: "Masterful Condensation", description: "Reach the full potential of mana condensation, allowing Specter to create more complex and powerful hardened-energy techniques. Gain an additional +1d6 damage to condensed mana attacks and +3 to d20 rolls when creating or manipulating complex constructs." }
+                ]
+            }),
+            createSkillWebPath("Remaster", ["Adapts current energy to previous mana capabilities and spells."], {
+                unlocks: [
+                    { name: "Energy Adaptation I", description: "Improve the compatibility between Specter's natural mana and the energy system, allowing him to utilize his mana more effectively. Gain +2 to d20 rolls involving energy adaptation and mana control." },
+                    { name: "Expanded Reserves", description: "Increase the amount of energy and mana Specter can access. Gain +3 on d20 mana rolls." },
+                    { name: "Mana Recovery", description: "Improve how quickly Specter replenishes his available energy. Gain +2 to d20 rolls involving mana recovery, recharging, and energy restoration." },
+                    { name: "Energy Efficiency", description: "Reduce the amount of energy required to maintain and perform mana-based techniques. Gain +2 to d20 rolls involving the control and maintenance of mana-based techniques." },
+                    { name: "Complete Remastering", description: "Fully adapt his mana to the energy system, greatly increasing his energy capabilities and reducing his reliance on a limited energy pool. Gain an additional +1d6 damage to mana-based offensive attacks and +3 to d20 rolls involving energy adaptation and mana control." }
+                ]
+            }),
+            createSkillWebPath("Spellcarve", ["Uses Power Hungry to adapt techniques into usable mana spells."], {
+                unlocks: [
+                    { name: "Spell Translation", description: "Unlock the ability to copy a technique and adapt it into a usable mana-based spell." },
+                    { name: "Arcane Adaptation", description: "Improve the ability to translate techniques that don't naturally use magic or energy into mana-based spells. Gain an additional +2 to relevant d20 rolls." },
+                    { name: "Spell Expansion", description: "Expand the variety of effects Specter can reproduce through magic, including offensive, defensive, movement, and utility techniques. Gain +1d6 damage when using offensive spells adapted from copied techniques." },
+                    { name: "Spell Innovation", description: "Modify and customize previously adapted spells, allowing Specter to create new variations and magical effects. Gain +3 to d20 rolls involving spell modification and creation." },
+                    { name: "Grimoire Mastery", description: "Master the conversion of copied techniques into magic, allowing Specter to develop entirely new spells from the abilities and techniques he has learned. Gain an additional +1d6 damage when using offensive spells adapted from copied techniques and +3 to d20 rolls involving spell creation and modification." }
+                ]
+            }),
+            createSkillWebPath("Concentration", ["Provides a Concentration stat boost."], {
+                unlocks: [
+                    { name: "Concentration Boost I", description: "+2 Concentration stat.", statBoosts: { concentration: 2 } },
+                    { name: "Concentration Boost II", description: "+2 Concentration stat.", statBoosts: { concentration: 2 } },
+                    { name: "Concentration Boost III", description: "+2 Concentration stat.", statBoosts: { concentration: 2 } },
+                    { name: "Concentration Boost IV", description: "+3 Concentration stat.", statBoosts: { concentration: 3 } },
+                    { name: "Concentration Boost V", description: "+3 Concentration stat.", statBoosts: { concentration: 3 } }
+                ]
+            }),
+            createSkillWebPath("Agility", ["Provides an Agility stat boost."], {
+                unlocks: [
+                    { name: "Agility Boost I", description: "+2 Agility stat.", statBoosts: { agility: 2 } },
+                    { name: "Agility Boost II", description: "+2 Agility stat. CN lowered by 2.", statBoosts: { agility: 2 }, cnReductions: { agility: 2 } },
+                    { name: "Agility Boost III", description: "+2 Agility stat. +3 on d20 Agility rolls.", statBoosts: { agility: 2 } },
+                    { name: "Agility Boost IV", description: "+3 Agility stat. +3 on mobility-based rolls.", statBoosts: { agility: 3 } },
+                    { name: "Agility Boost V", description: "+3 Agility stat. Gain a bonus movement action.", statBoosts: { agility: 3 } }
+                ]
+            }),
+            createSkillWebPath("Defense", ["Provides a Defense stat boost."], {
+                unlocks: [
+                    { name: "Defense Boost I", description: "+2 Defense stat.", statBoosts: { defense: 2 } },
+                    { name: "Defense Boost II", description: "+2 Defense stat. Defense CN lowered by 2.", statBoosts: { defense: 2 }, cnReductions: { defense: 2 } },
+                    { name: "Defense Boost III", description: "+2 Defense stat. +3 on d20 Defense rolls.", statBoosts: { defense: 2 } },
+                    { name: "Defense Boost IV", description: "+3 Defense stat. +3 on defensive-based rolls, such as blocking, deflecting, and bracing.", statBoosts: { defense: 3 } },
+                    { name: "Defense Boost V", description: "+3 Defense stat. Take 3d6 less damage from attacks.", statBoosts: { defense: 3 } }
+                ]
+            })
         ]
     },
 
@@ -531,12 +775,68 @@ window.characterDetails = {
         ],
 
         skillTreePaths: [
-            createSkillWebPath("Copy Storage (Energy)", ["Focuses on storing copied Energy abilities."]),
-            createSkillWebPath("Copy Storage (Physical)", ["Focuses on storing copied Physical abilities."]),
-            createSkillWebPath("Ki Control", ["Focuses on energy adaptation and ki knowledge."]),
-            createSkillWebPath("Spirit Control", ["Includes spirit fission, stealing ki, healing, and related abilities."]),
-            createSkillWebPath("Instinct", ["Improves Zepakui's reflexes."]),
-            createSkillWebPath("Creativity", ["Focuses on combining abilities and creating combos."])
+            createSkillWebPath("Copy Storage (Energy)", ["Focuses on storing copied Energy abilities."], {
+                progress: [
+                    { key: "permanent", base: 5, prefix: "Permanent Energy copy slots: ", suffix: "." },
+                    { key: "temporary", base: 0, prefix: "Temporary Energy copy slots: ", suffix: ".", additive: true }
+                ],
+                unlocks: [
+                    { name: "Energy Storage I", description: "Increase permanent Energy copy slots from 5 to 7. Gain 1 temporary Energy copy slot.", progressValues: { permanent: 7, temporary: 1 } },
+                    { name: "Energy Storage II", description: "Increase permanent Energy copy slots from 7 to 9. Gain 1 additional temporary Energy copy slot.", progressValues: { permanent: 9, temporary: 1 } },
+                    { name: "Energy Storage III", description: "Increase permanent Energy copy slots from 9 to 11. Gain 1 additional temporary Energy copy slot.", progressValues: { permanent: 11, temporary: 1 } },
+                    { name: "Energy Storage IV", description: "Increase permanent Energy copy slots from 11 to 13. Gain 1 additional temporary Energy copy slot.", progressValues: { permanent: 13, temporary: 1 } },
+                    { name: "Energy Storage V", description: "Increase permanent Energy copy slots from 13 to 15. Gain 1 additional temporary Energy copy slot.", progressValues: { permanent: 15, temporary: 1 } }
+                ]
+            }),
+            createSkillWebPath("Copy Storage (Physical)", ["Focuses on storing copied Physical abilities."], {
+                progress: [
+                    { key: "permanent", base: 5, prefix: "Permanent Physical copy slots: ", suffix: "." },
+                    { key: "temporary", base: 0, prefix: "Temporary Physical copy slots: ", suffix: ".", additive: true }
+                ],
+                unlocks: [
+                    { name: "Physical Storage I", description: "Increase permanent Physical copy slots from 5 to 7. Gain 1 temporary Physical copy slot.", progressValues: { permanent: 7, temporary: 1 } },
+                    { name: "Physical Storage II", description: "Increase permanent Physical copy slots from 7 to 9. Gain 1 additional temporary Physical copy slot.", progressValues: { permanent: 9, temporary: 1 } },
+                    { name: "Physical Storage III", description: "Increase permanent Physical copy slots from 9 to 11. Gain 1 additional temporary Physical copy slot.", progressValues: { permanent: 11, temporary: 1 } },
+                    { name: "Physical Storage IV", description: "Increase permanent Physical copy slots from 11 to 13. Gain 1 additional temporary Physical copy slot.", progressValues: { permanent: 13, temporary: 1 } },
+                    { name: "Physical Storage V", description: "Increase permanent Physical copy slots from 13 to 15. Gain 1 additional temporary Physical copy slot.", progressValues: { permanent: 15, temporary: 1 } }
+                ]
+            }),
+            createSkillWebPath("Ki Control", ["Focuses on energy adaptation and ki knowledge."], {
+                unlocks: [
+                    { name: "Ki Awareness", description: "Improve Zepakui's ability to recognize and interpret different energy signatures. Gain +2 to d20 rolls involving copying or manipulating energy-based abilities." },
+                    { name: "Ki Adaptation", description: "Improve Zepakui's ability to adapt his own energy to match different energy types and techniques. Gain an additional +2 to relevant d20 rolls." },
+                    { name: "Ki Manipulation", description: "Improve Zepakui's ability to shape, direct, and control energy. Gain an additional +2 to relevant d20 rolls." },
+                    { name: "Ki Efficiency", description: "Improve the efficiency of Zepakui's energy usage, reducing the energy needed to perform energy-based techniques. Gain an additional +3 to relevant d20 rolls." },
+                    { name: "Ki Mastery", description: "Bring together his understanding, adaptation, and manipulation of energy, allowing him to copy and utilize energy-based techniques more effectively. Gain an additional +3 to relevant d20 rolls." }
+                ]
+            }),
+            createSkillWebPath("Spirit Control", ["Includes spirit fission, stealing ki, healing, and related abilities."], {
+                unlocks: [
+                    { name: "Spirit Awareness", description: "Improve Zepakui's ability to sense and understand spiritual energy." },
+                    { name: "Spirit Fission", description: "Unlock the ability to separate and divide spiritual energy." },
+                    { name: "Ki Stealing", description: "Unlock the ability to take ki from another individual and absorb it into himself." },
+                    { name: "Spirit Restoration", description: "Use spiritual energy to heal himself and restore his condition." },
+                    { name: "Spirit Mastery", description: "Improve his control over spiritual energy, strengthening his ability to divide, absorb, and restore it." }
+                ]
+            }),
+            createSkillWebPath("Instinct", ["Improves Zepakui's reflexes."], {
+                unlocks: [
+                    { name: "Instinct Boost I", description: "+2 Instinct.", statBoosts: { instinct: 2 } },
+                    { name: "Quick Reactions", description: "Gain +2 to d20 rolls when reacting to unexpected attacks or sudden dangers." },
+                    { name: "Instinct Boost II", description: "+2 Instinct.", statBoosts: { instinct: 2 } },
+                    { name: "Predatory Awareness", description: "Gain +3 to d20 rolls when detecting incoming threats or anticipating an opponent's movements." },
+                    { name: "Instinct Boost III", description: "+3 Instinct. Gain an additional +3 to d20 rolls involving instinctive reactions.", statBoosts: { instinct: 3 } }
+                ]
+            }),
+            createSkillWebPath("Creativity", ["Focuses on combining abilities and creating combos."], {
+                unlocks: [
+                    { name: "Creative Thinking", description: "Gain +2 to d20 rolls when attempting unconventional approaches or creatively using abilities." },
+                    { name: "Ability Combination", description: "Unlock the ability to combine two compatible copied abilities into a single attack or technique." },
+                    { name: "Combo Extension", description: "Improve the ability to chain multiple attacks or abilities together with up to 5 different copies at once." },
+                    { name: "Creative Adaptation", description: "Gain +3 to d20 rolls when adapting an ability or technique to an unfamiliar situation." },
+                    { name: "Imaginative Mastery", description: "Gain +1d6 damage when successfully combining multiple abilities into a coordinated attack." }
+                ]
+            })
         ]
     },
 
@@ -586,12 +886,60 @@ window.characterDetails = {
         ],
 
         skillTreePaths: [
-            createSkillWebPath("Hamon", ["Provides an Energy stat increase."]),
-            createSkillWebPath("Control", ["Provides a Concentration stat increase."]),
-            createSkillWebPath("Stand", ["Unlocks Orion's Stand and its capabilities."]),
-            createSkillWebPath("Genetics", ["Increases the amount of DNA Orion can copy."]),
-            createSkillWebPath("Sunlight", ["Allows Orion to absorb energy from the sun and use it to fuel Hamon."]),
-            createSkillWebPath("Vampirism", ["Gradually unlocks additional vampire techniques."])
+            createSkillWebPath("Hamon", ["Provides an Energy stat increase."], {
+                unlocks: [
+                    { name: "Hamon Boost I", description: "+2 Energy stat.", statBoosts: { energy: 2 } },
+                    { name: "Hamon Boost II", description: "+2 Energy stat. Energy CN lowered by 2.", statBoosts: { energy: 2 }, cnReductions: { energy: 2 } },
+                    { name: "Hamon Boost III", description: "+2 Energy stat. Gain +3 to d20 rolls when attacking with Hamon.", statBoosts: { energy: 2 } },
+                    { name: "Hamon Boost IV", description: "+3 Energy stat. Gain +3 to d20 rolls when manipulating positive and negative Hamon polarity through Current.", statBoosts: { energy: 3 } },
+                    { name: "Hamon Mastery", description: "+3 Energy stat. Gain +1d6 damage when attacking with Hamon.", statBoosts: { energy: 3 } }
+                ]
+            }),
+            createSkillWebPath("Control", ["Provides a Concentration stat increase."], {
+                unlocks: [
+                    { name: "Control Boost I", description: "+2 Concentration stat.", statBoosts: { concentration: 2 } },
+                    { name: "Control Boost II", description: "+2 Concentration stat. Concentration CN lowered by 2.", statBoosts: { concentration: 2 }, cnReductions: { concentration: 2 } },
+                    { name: "Control Boost III", description: "+2 Concentration stat. Gain +3 to d20 Concentration rolls.", statBoosts: { concentration: 2 } },
+                    { name: "Control Boost IV", description: "+3 Concentration stat. Gain +3 to d20 rolls when precisely controlling Hamon, Stand, and vampiric abilities.", statBoosts: { concentration: 3 } },
+                    { name: "Control Mastery", description: "+3 Concentration stat. Gain +3 to d20 rolls when controlling multiple techniques or abilities simultaneously.", statBoosts: { concentration: 3 } }
+                ]
+            }),
+            createSkillWebPath("Stand", ["Unlocks Orion's Stand and its capabilities."], {
+                unlocks: [
+                    { name: "Stand Manifestation", description: "Unlock Orion's red barbed-wire Stand." },
+                    { name: "Barbed Wire Manipulation", description: "Improve the ability to attack, restrain, grab, and manipulate objects with the Stand. Gain +2 to relevant d20 rolls." },
+                    { name: "Hamon Conduction", description: "Unlock the ability to channel Hamon through the Stand. Stand-based attacks gain +1d6 damage." },
+                    { name: "Crimson Technique", description: "Unlock the ability to use the Stand for information gathering through objects and electronic devices. Gain +3 to d20 rolls involving investigation and information gathering through the Stand." },
+                    { name: "Stand Mastery", description: "Greatly improve the Stand's precision, reach, and manipulation. Gain an additional +1d6 damage to Stand-based attacks and +3 to d20 rolls involving advanced Stand control." }
+                ]
+            }),
+            createSkillWebPath("Genetics", ["Increases the amount of DNA Orion can copy."], {
+                unlocks: [
+                    { name: "Genetic Scan", description: "Improve Orion's ability to scan and identify the biological makeup of other races. Gain +2 to d20 rolls involving DNA scanning and identification. Successfully scanned races are permanently added to his genetic arsenal." },
+                    { name: "Biological Adaptation I", description: "Improve Orion's ability to access and reproduce the biological characteristics of scanned races. Gain +2 to d20 rolls involving racial adaptation." },
+                    { name: "Genetic Understanding", description: "Improve Orion's understanding of unfamiliar biological structures, allowing him to utilize more complex racial characteristics. Gain +3 to d20 rolls involving genetic adaptation and control." },
+                    { name: "Genetic Combination I", description: "Unlock the ability to combine two compatible racial traits from different scanned races. Gain +2 to d20 rolls involving genetic combination and integration." },
+                    { name: "Genetic Combination II", description: "Improve genetic combination, allowing Orion to combine up to three compatible racial traits from his genetic arsenal. Gain +3 to d20 rolls involving genetic combination and integration." }
+                ]
+            }),
+            createSkillWebPath("Sunlight", ["Allows Orion to absorb energy from the sun and use it to fuel Hamon."], {
+                unlocks: [
+                    { name: "Solar Absorption", description: "Unlock the ability to absorb sunlight and convert it into usable energy for Hamon. Gain +2 to d20 rolls when absorbing sunlight." },
+                    { name: "Solar Storage", description: "Improve the ability to retain absorbed sunlight for later use. Gain +2 to d20 rolls involving solar energy storage and channeling." },
+                    { name: "Solar-Fueled Hamon", description: "Gain +1d6 damage when using Hamon attacks fueled by absorbed sunlight." },
+                    { name: "Solar Efficiency", description: "Improve the conversion of sunlight into usable energy. Gain +3 to d20 rolls involving solar absorption, conversion, and storage." },
+                    { name: "Solar Mastery", description: "Reach the full potential of the Yellow Sunstone's residual power. Gain an additional +1d6 damage when using sunlight-fueled Hamon and +3 to d20 rolls when channeling solar energy through Hamon." }
+                ]
+            }),
+            createSkillWebPath("Vampirism", ["Gradually unlocks additional vampire techniques."], {
+                unlocks: [
+                    { name: "Vampiric Physiology I", description: "+2 Attack stat. Gain +2 to d20 rolls involving vampiric physical abilities.", statBoosts: { attack: 2 } },
+                    { name: "Freezing Technique", description: "Unlock the ability to freeze targets using vampiric techniques. Gain +2 to d20 rolls when applying or controlling the freezing effect." },
+                    { name: "Laser Eyes", description: "Unlock the ability to fire concentrated beams from his eyes. Gain +1d6 damage when using Laser Eyes and +2 to d20 rolls when aiming them." },
+                    { name: "Vampiric Physiology II", description: "+2 Attack stat. Gain +3 to d20 rolls involving vampiric techniques and physical abilities.", statBoosts: { attack: 2 } },
+                    { name: "Vampiric Mastery", description: "Improve the effectiveness of Orion's vampiric techniques. Gain an additional +1d6 damage when using vampiric attacks and +3 to d20 rolls involving vampiric abilities." }
+                ]
+            })
         ],
 
         skillTreeDevelopmentNotes: [

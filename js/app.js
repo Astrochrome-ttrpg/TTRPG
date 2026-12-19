@@ -46,6 +46,7 @@ function getCharacterTreeData(character) {
     if (character.id === "apollo" && !entry.apolloTreeResetV3) {
         entry.points = 10;
         entry.unlocked = [];
+        entry.unlockCosts = {};
         entry.apolloTreeResetV3 = true;
         data[character.id] = entry;
         writeSkillTreeData(data);
@@ -55,6 +56,7 @@ function getCharacterTreeData(character) {
         entry: {
             points: Number.isFinite(entry.points) ? Math.max(0, entry.points) : (character.skillPoints || 0),
             unlocked: Array.isArray(entry.unlocked) ? entry.unlocked : [],
+            unlockCosts: entry.unlockCosts || {},
             currentHP: Number.isFinite(entry.currentHP) ? entry.currentHP : null,
             apolloTreeResetV3: Boolean(entry.apolloTreeResetV3)
         }
@@ -720,6 +722,64 @@ function mixAccentWithWhite(hexColor, accentPercent) {
 }
 
 
+function getCharacterCombatStats(character, entry) {
+    const details = characterDetails[character.id] || {};
+    const stats = { ...details.stats, baseDamage: details.stats?.baseDamage ?? character.baseDamage };
+    const paths = details.skillTreePaths || [];
+    const bonuses = {};
+    const statCNs = {};
+    const cnReductions = {};
+    const hate = details.souls?.hate;
+    let hateCN = hate?.cn;
+    let hateThreshold = hate?.threshold;
+
+    for (const key of new Set(entry.unlocked)) {
+        if (typeof key !== "string") continue;
+        const [path, tier] = key.split("-").map(Number);
+        const unlock = paths[path - 1]?.unlocks?.[tier - 1];
+        for (const [stat, bonus] of Object.entries(unlock?.statBoosts || {})) {
+            bonuses[stat] = (bonuses[stat] ?? 0) + bonus;
+        }
+        for (const [stat, cn] of Object.entries(unlock?.statCNs || {})) {
+            statCNs[stat] = Math.min(statCNs[stat] ?? Infinity, cn);
+        }
+        for (const [stat, reduction] of Object.entries(unlock?.cnReductions || {})) {
+            cnReductions[stat] = (cnReductions[stat] ?? 0) + reduction;
+        }
+        if (unlock?.hateCN != null) hateCN = Math.min(hateCN ?? Infinity, unlock.hateCN);
+        if (unlock?.hateThreshold != null) hateThreshold = Math.min(hateThreshold ?? Infinity, unlock.hateThreshold);
+    }
+
+    const { currentHP: hpBonus = 0, maxHP: maxHPBonus = 0, baseDamageD6 = 0, ...coreBonuses } = bonuses;
+    for (const [key, stat] of Object.entries(stats)) {
+        const name = stat?.name?.toLowerCase() ?? key;
+        const bonus = coreBonuses[name];
+        const cn = statCNs[name];
+        const reduction = cnReductions[name];
+        if (bonus === undefined && cn === undefined && reduction === undefined) continue;
+        const reducedCN = Number.isFinite(stat.cn) ? stat.cn - (reduction ?? 0) : stat.cn;
+        stats[key] = {
+            ...stat,
+            value: Number.isFinite(stat.value) ? stat.value + (bonus ?? 0) : stat.value,
+            cn: cn === undefined ? reducedCN : Math.min(reducedCN ?? Infinity, cn)
+        };
+    }
+    if (baseDamageD6 && typeof stats.baseDamage === "string") {
+        stats.baseDamage = stats.baseDamage.replace(/^(\d+)d6\b/i, (_, dice) => `${Number(dice) + baseDamageD6}d6`);
+    }
+
+    // Save HP before current-HP bonuses so those bonuses can be reapplied after reload.
+    const currentHP = entry.currentHP ?? stats.currentHP;
+    if (Number.isFinite(stats.maxHP)) stats.maxHP += maxHPBonus;
+    if (Number.isFinite(currentHP)) {
+        stats.currentHP = Math.max(0, Math.min(currentHP + hpBonus, stats.maxHP ?? Infinity));
+    }
+
+    const souls = hate ? { ...details.souls, hate: { ...hate, cn: hateCN, threshold: hateThreshold } } : details.souls;
+    return { stats, hpBonus, souls };
+}
+
+
 function renderCharacterOverview(character, details, isApollo) {
     const fields = {
         ...details.profile,
@@ -727,8 +787,7 @@ function renderCharacterOverview(character, details, isApollo) {
         profileName: details.profile?.fullName ?? character.name,
         player: character.player,
         level: details.profile?.level ?? character.level,
-        lifeForce: details.stats?.lifeForce,
-        baseDamage: details.stats?.baseDamage ?? character.baseDamage
+        lifeForce: details.stats?.lifeForce
     };
 
     document.querySelectorAll("[data-character-field]").forEach(field => {
@@ -771,9 +830,7 @@ function renderHP(stats, character) {
     const maxHPElement = document.querySelector(".hp-max");
     const hpBarFill = document.querySelector(".hp-bar-fill");
 
-    const treeEntry = character ? getCharacterTreeData(character).entry : {};
-    const currentHP = treeEntry.currentHP ?? stats.currentHP;
-    const { maxHP } = stats;
+    const { currentHP, maxHP } = stats;
     const canEditHP = Boolean(character && skillTreeAccess.has(character.id));
     currentHPElement.contentEditable = String(canEditHP);
     if (canEditHP) {
@@ -825,6 +882,14 @@ function renderCoreStats(stats, isApollo) {
         card.querySelector("strong").textContent = stat?.value ?? pending;
         card.querySelector("[data-stat-cn]").textContent = `CN: ${stat?.cn ?? pending}`;
     });
+}
+
+function renderCharacterStats(character, entry = getCharacterTreeData(character).entry) {
+    const { stats, souls } = getCharacterCombatStats(character, entry);
+    document.querySelector("[data-base-damage]").textContent = stats.baseDamage ?? "—";
+    renderHP(stats, character);
+    renderCoreStats(stats, character.id === "apollo");
+    renderSouls(souls);
 }
 
 
@@ -887,11 +952,11 @@ function renderSkillTree(character) {
         const details = pathDetails(path);
         return typeof details === "string" ? details : details?.name;
     };
+    const unlockDetails = (path, tier) => pathDetails(path)?.unlocks?.[Number(tier) - 1];
     const nodeName = (path, tier) => {
         const name = pathName(path);
-        return name ? `${name} ${tier}` : `Path ${path}, tier ${tier}`;
+        return unlockDetails(path, tier)?.name ?? (name ? `${name} ${tier}` : `Path ${path}, tier ${tier}`);
     };
-    const pathDescriptions = path => pathDetails(path)?.descriptions || [];
 
     tree.querySelector(".character-tree").setAttribute("aria-label", `${character.name}'s six-path skill tree`);
     tree.querySelectorAll(".tree-label").forEach(label => {
@@ -981,7 +1046,17 @@ function renderSkillTree(character) {
     passwordForm.hidden = isAuthenticated;
 
     const activePathDetails = selectedPath ? pathDetails(selectedPath) : null;
-    const activePathDescriptions = selectedPath ? pathDescriptions(selectedPath) : [];
+    const activePathDescriptions = [...(activePathDetails?.descriptions || [])];
+    for (const progress of activePathDetails?.progress || []) {
+        const values = activePathDetails.unlocks
+            .filter((_, index) => entry.unlocked.includes(`${selectedPath}-${index + 1}`))
+            .map(unlock => unlock.progressValues?.[progress.key])
+            .filter(Number.isFinite);
+        if (progress.base != null) values.push(progress.base);
+        if (!values.length) continue;
+        const current = progress.additive ? values.reduce((total, value) => total + value, 0) : Math.max(...values);
+        activePathDescriptions.push(`${progress.prefix}${current}${progress.suffix}`);
+    }
     pathDescriptionList.replaceChildren(...activePathDescriptions.map(text => {
         const item = document.createElement("li");
         item.textContent = text;
@@ -1027,7 +1102,9 @@ function renderSkillTree(character) {
         if (activePathDetails) {
             title.textContent = activePathDetails.name;
             cost.textContent = "5 unlock slots. Total path cost: 28 SP.";
-            description.textContent = "Select one of this path's unlock slots to see its cost. Unlock descriptions remain unassigned.";
+            description.textContent = activePathDetails.unlocks?.length
+                ? "Select an unlock to see its effect and SP cost."
+                : "Select one of this path's unlock slots to see its cost. Unlock descriptions remain unassigned.";
         } else {
             title.textContent = "Select a path or unlock";
             cost.textContent = "Each path has five unlock slots.";
@@ -1041,11 +1118,10 @@ function renderSkillTree(character) {
     const path = selected.dataset.path;
     const tier = Number(selected.dataset.tier);
     const nodeCost = getSkillTreeCost(tier);
-    const selectedPathDetails = pathDetails(path);
     title.textContent = nodeName(path, tier);
     const key = `${path}-${tier}`;
     const isUnlocked = entry.unlocked.includes(key);
-    const unlockDescription = selectedPathDetails?.unlockDescriptions?.[tier - 1] || null;
+    const unlockDescription = unlockDetails(path, tier)?.description;
     cost.textContent = `SP cost: ${nodeCost}`;
     description.textContent = `${isUnlocked ? "Already unlocked. " : ""}${unlockDescription || "Unlock description has not been assigned yet."}`;
     unlockButton.hidden = isUnlocked || !isAuthenticated;
@@ -1111,7 +1187,7 @@ function setupSkillTree() {
         skillTreeAccess.add(character.id);
         input.value = "";
         renderSkillTree(character);
-        renderHP(characterDetails[character.id]?.stats || {}, character);
+        renderCharacterStats(character);
     });
 
     const currentHPElement = document.querySelector(".hp-current");
@@ -1124,7 +1200,8 @@ function setupSkillTree() {
     currentHPElement.addEventListener("blur", () => {
         const character = getSelectedCharacter();
         if (!skillTreeAccess.has(character.id)) return;
-        const stats = characterDetails[character.id]?.stats || {};
+        const { all, entry } = getCharacterTreeData(character);
+        const { stats, hpBonus } = getCharacterCombatStats(character, entry);
         const valueText = currentHPElement.textContent.trim();
         const value = /^\d+$/.test(valueText) ? Number(valueText) : NaN;
         if (!Number.isInteger(value) || (Number.isFinite(stats.maxHP) && value > stats.maxHP)) {
@@ -1132,10 +1209,9 @@ function setupSkillTree() {
             return;
         }
 
-        const { all, entry } = getCharacterTreeData(character);
-        entry.currentHP = value;
+        entry.currentHP = value - hpBonus;
         all[character.id] = entry;
-        writeSkillTreeData(all);
+        if (writeSkillTreeData(all)) stats.currentHP = value;
         renderHP(stats, character);
     });
 
@@ -1153,10 +1229,12 @@ function setupSkillTree() {
         if (entry.unlocked.includes(key) || entry.points < nodeCost) return;
         entry.points -= nodeCost;
         entry.unlocked.push(key);
-        entry.unlockCosts = entry.unlockCosts || {};
         entry.unlockCosts[key] = nodeCost;
         all[character.id] = entry;
-        if (writeSkillTreeData(all)) renderSkillTree(character);
+        if (writeSkillTreeData(all)) {
+            renderSkillTree(character);
+            renderCharacterStats(character, entry);
+        }
     });
 
     tree.querySelector(".tree-refund-button").addEventListener("click", () => {
@@ -1173,11 +1251,18 @@ function setupSkillTree() {
         if (!isUnlocked) return;
 
         entry.unlocked = entry.unlocked.filter(unlockedKey => unlockedKey !== key);
-        const refundCost = entry.unlockCosts?.[key] ?? 1;
+        const { stats, hpBonus } = getCharacterCombatStats(character, entry);
+        if (entry.currentHP !== null && entry.currentHP + hpBonus > stats.maxHP) {
+            entry.currentHP = stats.maxHP - hpBonus;
+        }
+        const refundCost = entry.unlockCosts[key] ?? 1;
         entry.points += refundCost;
-        if (entry.unlockCosts) delete entry.unlockCosts[key];
+        delete entry.unlockCosts[key];
         all[character.id] = entry;
-        if (writeSkillTreeData(all)) renderSkillTree(character);
+        if (writeSkillTreeData(all)) {
+            renderSkillTree(character);
+            renderCharacterStats(character, entry);
+        }
     });
 }
 
@@ -1193,6 +1278,10 @@ function updateSoulCard(soulName, soul) {
     const levelElement = card.querySelector(".soul-level");
     const progressFill = card.querySelector(".progress-fill");
     const progressText = card.querySelector(".progress-text");
+
+    if (soulName === "hate") {
+        card.querySelector(".soul-name").textContent = `Hate (CN: ${soul.cn})`;
+    }
 
     const progressPercent =
         (soul.progress / soul.threshold) * 100;
@@ -1237,7 +1326,6 @@ function updateMainNavigation() {
 function renderCharacter(character) {
     const details = characterDetails[character.id] || {};
     const isApollo = character.id === "apollo";
-    const stats = details.stats || {};
 
     setCharacterAccent(character);
     renderHeaderForCharacter(character, details.profile || {});
@@ -1250,14 +1338,9 @@ function renderCharacter(character) {
         section.hidden = !isApollo;
     });
     renderCharacterOverview(character, details, isApollo);
-    renderHP(stats, character);
-    renderCoreStats(stats, isApollo);
+    renderCharacterStats(character);
     renderCharacterContent(details);
     renderSkillTree(character);
-
-    if (isApollo) {
-        renderSouls(details.souls);
-    }
 }
 
 
