@@ -8,12 +8,14 @@ const skillTreePathSelections = new Map();
 const characterPortraitIndexes = new Map();
 const skillTreeAccess = new Set();
 const skillTreeStorageKey = "astrochrome.skillTrees.v1";
-const skillTreeAttemptsKey = "astrochrome.skillTreeAttempts.v2";
+const skillTreeAttemptsPrefix = "astrochrome.skillTreeAttempts.v3:";
+const skillTreeAttemptLimit = 3;
 const skillTreeLockouts = [5, 45, 300].map(minutes => minutes * 60 * 1000);
 const startingSkillPoints = 10;
 const skillTreeCosts = [3, 5, 6, 6, 8];
-let skillTreeAttempts = { failed: 0, lockedUntil: 0 };
+const skillTreeAttempts = new Map();
 let skillTreeAttemptsStorageAvailable = true;
+let skillTreeLockoutTimer;
 
 function getSkillTreeCost(tier) {
     return skillTreeCosts[tier - 1] || 0;
@@ -81,48 +83,54 @@ async function hashSkillTreePassword(password) {
     return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
-function getSkillTreeAttempts() {
+function getSkillTreeAttempts(characterId) {
+    let attempts = skillTreeAttempts.get(characterId);
     if (skillTreeAttemptsStorageAvailable) {
         try {
-            const saved = localStorage.getItem(skillTreeAttemptsKey);
-            const attempts = saved ? JSON.parse(saved) : null;
-            skillTreeAttempts = {
-                failed: Number.isInteger(attempts?.failed) ? attempts.failed : 0,
-                lockedUntil: Number.isFinite(attempts?.lockedUntil) ? attempts.lockedUntil : 0
-            };
+            const saved = localStorage.getItem(skillTreeAttemptsPrefix + characterId);
+            attempts = saved ? JSON.parse(saved) : null;
+            skillTreeAttempts.set(characterId, attempts);
         } catch {
             skillTreeAttemptsStorageAvailable = false;
         }
     }
-    if (skillTreeAttempts.lockedUntil && skillTreeAttempts.lockedUntil <= Date.now()) {
-        return { ...skillTreeAttempts, lockedUntil: 0 };
-    }
-    return skillTreeAttempts;
+    return {
+        failed: Number.isInteger(attempts?.failed) ? Math.max(0, Math.min(attempts.failed, skillTreeAttemptLimit - 1)) : 0,
+        lockouts: Number.isInteger(attempts?.lockouts) ? Math.max(0, Math.min(attempts.lockouts, skillTreeLockouts.length)) : 0,
+        lockedUntil: Number.isFinite(attempts?.lockedUntil) && attempts.lockedUntil > Date.now() ? attempts.lockedUntil : 0
+    };
 }
 
-function saveSkillTreeAttempts(attempts) {
-    skillTreeAttempts = attempts;
+function saveSkillTreeAttempts(characterId, attempts) {
+    skillTreeAttempts.set(characterId, attempts);
     try {
-        localStorage.setItem(skillTreeAttemptsKey, JSON.stringify(attempts));
+        localStorage.setItem(skillTreeAttemptsPrefix + characterId, JSON.stringify(attempts));
     } catch {
         skillTreeAttemptsStorageAvailable = false;
     }
 }
 
 function canEditSkillTree(character) {
-    if (getSkillTreeAttempts().lockedUntil) {
-        skillTreeAccess.clear();
+    if (getSkillTreeAttempts(character.id).lockedUntil) {
+        skillTreeAccess.delete(character.id);
         return false;
     }
     return skillTreeAccess.has(character.id);
 }
 
-function recordSkillTreeAttempt(matches) {
-    const { failed, lockedUntil } = getSkillTreeAttempts();
+function recordSkillTreeAttempt(characterId, matches) {
+    const { failed, lockouts, lockedUntil } = getSkillTreeAttempts(characterId);
     if (lockedUntil) return false;
-    const nextFailed = matches ? 0 : Math.min(failed + 1, skillTreeLockouts.length);
-    const nextLock = matches ? 0 : Date.now() + skillTreeLockouts[nextFailed - 1];
-    saveSkillTreeAttempts({ failed: nextFailed, lockedUntil: nextLock });
+    if (matches) {
+        saveSkillTreeAttempts(characterId, { failed: 0, lockouts: 0, lockedUntil: 0 });
+    } else if (failed + 1 === skillTreeAttemptLimit) {
+        const nextLockout = Math.min(lockouts + 1, skillTreeLockouts.length);
+        const until = Date.now() + skillTreeLockouts[nextLockout - 1];
+        saveSkillTreeAttempts(characterId, { failed: 0, lockouts: nextLockout, lockedUntil: until });
+        skillTreeAccess.delete(characterId);
+    } else {
+        saveSkillTreeAttempts(characterId, { failed: failed + 1, lockouts, lockedUntil: 0 });
+    }
     return matches;
 }
 
@@ -135,6 +143,15 @@ function showSkillTreeLockout(status, lockedUntil) {
     const message = `Locked out for the next ${amount} ${unit}${amount === 1 ? "" : "s"}.`;
     if (status.textContent !== message) status.textContent = message;
     return remaining - (amount - 1) * unitMs;
+}
+
+function updateSkillTreeLockoutCountdown(character, status, lockedUntil) {
+    const delay = showSkillTreeLockout(status, lockedUntil);
+    skillTreeLockoutTimer = setTimeout(() => {
+        const { lockedUntil: remainingLock } = getSkillTreeAttempts(character.id);
+        if (remainingLock) updateSkillTreeLockoutCountdown(character, status, remainingLock);
+        else renderSkillTree(character);
+    }, delay);
 }
 
 const appState = {
@@ -703,7 +720,10 @@ function setCharacterAreaVisible(isVisible) {
     }
 
     document.querySelector(".character-sheet").hidden = !isVisible;
-    if (!isVisible) window.characterOST.close();
+    if (!isVisible) {
+        clearTimeout(skillTreeLockoutTimer);
+        window.characterOST.close();
+    }
 }
 
 
@@ -1148,14 +1168,21 @@ function renderSkillTree(character) {
     const passwordStatus = tree.querySelector(".tree-password-status");
     const { entry } = getCharacterTreeData(character);
     const isAuthenticated = canEditSkillTree(character);
-    const { lockedUntil } = getSkillTreeAttempts();
+    const { failed, lockedUntil } = getSkillTreeAttempts(character.id);
     pointsDisplay.textContent = `Skill points: ${entry.points}`;
     passwordLabel.textContent = `Enter ${character.name}'s skill tree password`;
+    if (passwordInput.dataset.characterId !== character.id || lockedUntil) {
+        passwordInput.value = "";
+        passwordInput.dataset.characterId = character.id;
+    }
     passwordInput.autocomplete = "current-password";
     passwordButton.textContent = "Unlock Tree";
     passwordInput.disabled = passwordButton.disabled = Boolean(lockedUntil);
+    clearTimeout(skillTreeLockoutTimer);
     if (lockedUntil) {
-        showSkillTreeLockout(passwordStatus, lockedUntil);
+        updateSkillTreeLockoutCountdown(character, passwordStatus, lockedUntil);
+    } else if (failed && !isAuthenticated) {
+        passwordStatus.textContent = `That password did not match. Attempts remaining: ${skillTreeAttemptLimit - failed}.`;
     } else {
         passwordStatus.textContent = isAuthenticated ? "Skill tree unlocked for this session." : "";
     }
@@ -1290,57 +1317,45 @@ function setupSkillTree() {
     const passwordForm = tree.querySelector(".tree-password-form");
     const input = tree.querySelector(".tree-password-input");
     const status = tree.querySelector(".tree-password-status");
-    let checkingPassword = false;
-    let lockoutTimer;
-    function updateLockoutCountdown() {
-        const { lockedUntil } = getSkillTreeAttempts();
-        if (!lockedUntil) {
-            refreshEditingAccess();
-            return;
-        }
-        lockoutTimer = setTimeout(updateLockoutCountdown, showSkillTreeLockout(status, lockedUntil));
-    }
-
-    function refreshEditingAccess() {
-        clearTimeout(lockoutTimer);
-        lockoutTimer = undefined;
-        const { lockedUntil } = getSkillTreeAttempts();
-        if (lockedUntil) {
-            skillTreeAccess.clear();
-            input.value = "";
-        }
-        if (appState.activeCampaignView === "characters") {
-            const character = getSelectedCharacter();
+    const checkingPasswords = new Set();
+    const isSelectedSheet = character => appState.activeCampaignView === "characters" && character === getSelectedCharacter();
+    function refreshEditingAccess(character) {
+        if (isSelectedSheet(character)) {
             renderSkillTree(character);
             renderCharacterStats(character);
         }
-        if (lockedUntil) updateLockoutCountdown();
     }
     window.addEventListener("storage", event => {
-        if (event.key === skillTreeAttemptsKey && (getSkillTreeAttempts().lockedUntil || lockoutTimer !== undefined)) {
-            refreshEditingAccess();
-        }
+        if (!event.key?.startsWith(skillTreeAttemptsPrefix)) return;
+        const id = event.key.slice(skillTreeAttemptsPrefix.length);
+        const { lockedUntil } = getSkillTreeAttempts(id);
+        if (lockedUntil) skillTreeAccess.delete(id);
+        const character = getSelectedCharacter();
+        if (character.id !== id || !isSelectedSheet(character)) return;
+        if (lockedUntil) refreshEditingAccess(character);
+        else renderSkillTree(character);
     });
-    refreshEditingAccess();
 
     passwordForm.addEventListener("submit", async event => {
         event.preventDefault();
-        if (checkingPassword || getSkillTreeAttempts().lockedUntil) return;
         const character = getSelectedCharacter();
-        checkingPassword = true;
+        const { id } = character;
+        if (checkingPasswords.has(id) || getSkillTreeAttempts(id).lockedUntil) return;
+        checkingPasswords.add(id);
         try {
             const passwordHash = await hashSkillTreePassword(input.value);
-            const record = () => recordSkillTreeAttempt(passwordHash === character.treePasswordHash);
-            const accepted = navigator.locks ? await navigator.locks.request(skillTreeAttemptsKey, record) : record();
-            if (accepted && !getSkillTreeAttempts().lockedUntil) {
-                skillTreeAccess.add(character.id);
-                if (character === getSelectedCharacter()) input.value = "";
+            const record = () => recordSkillTreeAttempt(id, passwordHash === character.treePasswordHash);
+            const accepted = navigator.locks ? await navigator.locks.request(skillTreeAttemptsPrefix + id, record) : record();
+            if (accepted && !getSkillTreeAttempts(id).lockedUntil) {
+                skillTreeAccess.add(id);
+                if (isSelectedSheet(character)) input.value = "";
             }
-            refreshEditingAccess();
+            refreshEditingAccess(character);
+            if (!accepted && isSelectedSheet(character) && !input.disabled) input.select();
         } catch {
-            status.textContent = "Could not check the password. Try again.";
+            if (isSelectedSheet(character)) status.textContent = "Could not check the password. Try again.";
         } finally {
-            checkingPassword = false;
+            checkingPasswords.delete(id);
         }
     });
 
