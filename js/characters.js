@@ -710,6 +710,7 @@ window.characterDetails = {
 
     specter: {
         portrait: "images/Player Characters/Specter Portrait.png",
+        logo: "images/Player Characters/Specter Logo.svg",
         profile: {
             fullName: "Dan Specter",
             race: "Human",
