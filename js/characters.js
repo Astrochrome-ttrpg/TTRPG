@@ -967,6 +967,7 @@ window.characterDetails = {
 
     "orion-orvesta": {
         portrait: "images/Player Characters/Orion With Jacket.png",
+        logo: "images/Player Characters/Orion Orvesta Logo.svg",
         portraits: [
             { src: "images/Player Characters/Orion With Jacket.png" },
             { src: "images/Player Characters/Orion no Jacket.png", label: "Jacket Off" }
