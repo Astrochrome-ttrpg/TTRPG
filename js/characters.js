@@ -223,6 +223,14 @@ window.characterDetails = {
             { name: "Determined", description: "Apollo's established Determination-based form." }
         ],
 
+        inventory: {
+            weaponArt: {
+                title: "Soul Energy Weapons",
+                src: "images/Player Characters/Apollo Soul Energy Weapons.png",
+                alt: "Seven color-coded Soul Energy weapon forms, shown in order from Determination through Perseverance"
+            }
+        },
+
         characterOST: [
             {
                 group: "Battle theme",
@@ -803,6 +811,7 @@ window.characterDetails = {
     zepakui: {
         portrait: "images/Player Characters/Zekapui Portrait.png",
         logo: "images/Player Characters/Zepakui Logo.png",
+        inventory: { omnix: null, credits: 1 },
         profile: {
             race: "Ancient Saiyan",
             characterClass: "Brawler / Platformer",

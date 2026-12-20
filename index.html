@@ -1707,8 +1707,23 @@
                 <h2>Inventory</h2>
             </div>
 
-            <div class="card">
-                <ul class="inventory-list" data-character-list="inventory"></ul>
+            <div class="inventory-groups">
+                <section class="card" aria-labelledby="inventory-weapons-heading">
+                    <h3 id="inventory-weapons-heading">Weapons</h3>
+                    <figure class="inventory-art" data-inventory-art hidden>
+                        <figcaption></figcaption>
+                        <img alt="" loading="lazy">
+                    </figure>
+                    <ul class="inventory-list" data-inventory-list="weapons"></ul>
+                </section>
+                <section class="card" aria-labelledby="inventory-currency-heading">
+                    <h3 id="inventory-currency-heading">Currency</h3>
+                    <p data-inventory-currency></p>
+                </section>
+                <section class="card" aria-labelledby="inventory-others-heading">
+                    <h3 id="inventory-others-heading">Others</h3>
+                    <ul class="inventory-list" data-inventory-list="others"></ul>
+                </section>
             </div>
 
         </section>

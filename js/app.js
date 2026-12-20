@@ -971,6 +971,35 @@ function renderCharacterStats(character, entry = getCharacterTreeData(character)
 }
 
 
+function renderInventory({ weapons = [], others = [], omnix = 250, credits = 0, weaponArt } = {}) {
+    for (const [kind, entries, emptyText] of [
+        ["weapons", weapons, "No weapons recorded."],
+        ["others", others, "No other items recorded."]
+    ]) {
+        const list = document.querySelector(`[data-inventory-list="${kind}"]`);
+        list.hidden = kind === "weapons" && Boolean(weaponArt) && !entries.length;
+        const displayedEntries = list.hidden ? [] : entries.length ? entries : [emptyText];
+        list.replaceChildren(...displayedEntries.map(text => {
+            const item = document.createElement("li");
+            item.textContent = text;
+            return item;
+        }));
+    }
+    const balances = [];
+    if (omnix !== null) balances.push(`${omnix} Omnix`);
+    if (credits > 0) balances.push(`${credits} ${credits === 1 ? "Credit" : "Credits"}`);
+    document.querySelector("[data-inventory-currency]").textContent = balances.join(", ") || "No currency recorded.";
+
+    const figure = document.querySelector("[data-inventory-art]");
+    const image = figure.querySelector("img");
+    figure.hidden = !weaponArt;
+    figure.querySelector("figcaption").textContent = weaponArt?.title ?? "";
+    image.alt = weaponArt?.alt ?? "";
+    if (weaponArt) image.src = weaponArt.src;
+    else image.removeAttribute("src");
+}
+
+
 function renderCharacterContent(details) {
     document.querySelectorAll("[data-character-cards]").forEach(container => {
         const kind = container.dataset.characterCards;
@@ -1017,6 +1046,7 @@ function renderCharacterContent(details) {
         }));
     });
 
+    renderInventory(details.inventory);
     window.characterOST.render(details.characterOST);
 }
 

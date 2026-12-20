@@ -1485,9 +1485,39 @@ body:has(.music-dock:not([hidden])) {
     grid-column: 1 / -1;
 }
 
+.inventory-groups {
+    display: grid;
+    gap: 14px;
+}
+
+.inventory-groups h3 {
+    margin: 0 0 12px;
+}
+
+.inventory-groups [data-inventory-currency] {
+    margin: 0;
+}
+
 .inventory-list {
     margin: 0;
     padding-left: 22px;
+}
+
+.inventory-art {
+    display: grid;
+    gap: 12px;
+    margin: 0 0 16px;
+}
+
+.inventory-art figcaption {
+    color: var(--sheet-accent-text);
+    font-weight: 700;
+}
+
+.inventory-art img {
+    display: block;
+    width: min(75%, 360px);
+    height: auto;
 }
 
 .character-ost-list {
