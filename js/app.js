@@ -8,8 +8,12 @@ const skillTreePathSelections = new Map();
 const characterPortraitIndexes = new Map();
 const skillTreeAccess = new Set();
 const skillTreeStorageKey = "astrochrome.skillTrees.v1";
+const skillTreeAttemptsKey = "astrochrome.skillTreeAttempts.v2";
+const skillTreeLockouts = [5, 45, 300].map(minutes => minutes * 60 * 1000);
 const startingSkillPoints = 10;
 const skillTreeCosts = [3, 5, 6, 6, 8];
+let skillTreeAttempts = { failed: 0, lockedUntil: 0 };
+let skillTreeAttemptsStorageAvailable = true;
 
 function getSkillTreeCost(tier) {
     return skillTreeCosts[tier - 1] || 0;
@@ -75,6 +79,62 @@ async function hashSkillTreePassword(password) {
     const bytes = new TextEncoder().encode(password);
     const digest = await crypto.subtle.digest("SHA-256", bytes);
     return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function getSkillTreeAttempts() {
+    if (skillTreeAttemptsStorageAvailable) {
+        try {
+            const saved = localStorage.getItem(skillTreeAttemptsKey);
+            const attempts = saved ? JSON.parse(saved) : null;
+            skillTreeAttempts = {
+                failed: Number.isInteger(attempts?.failed) ? attempts.failed : 0,
+                lockedUntil: Number.isFinite(attempts?.lockedUntil) ? attempts.lockedUntil : 0
+            };
+        } catch {
+            skillTreeAttemptsStorageAvailable = false;
+        }
+    }
+    if (skillTreeAttempts.lockedUntil && skillTreeAttempts.lockedUntil <= Date.now()) {
+        return { ...skillTreeAttempts, lockedUntil: 0 };
+    }
+    return skillTreeAttempts;
+}
+
+function saveSkillTreeAttempts(attempts) {
+    skillTreeAttempts = attempts;
+    try {
+        localStorage.setItem(skillTreeAttemptsKey, JSON.stringify(attempts));
+    } catch {
+        skillTreeAttemptsStorageAvailable = false;
+    }
+}
+
+function canEditSkillTree(character) {
+    if (getSkillTreeAttempts().lockedUntil) {
+        skillTreeAccess.clear();
+        return false;
+    }
+    return skillTreeAccess.has(character.id);
+}
+
+function recordSkillTreeAttempt(matches) {
+    const { failed, lockedUntil } = getSkillTreeAttempts();
+    if (lockedUntil) return false;
+    const nextFailed = matches ? 0 : Math.min(failed + 1, skillTreeLockouts.length);
+    const nextLock = matches ? 0 : Date.now() + skillTreeLockouts[nextFailed - 1];
+    saveSkillTreeAttempts({ failed: nextFailed, lockedUntil: nextLock });
+    return matches;
+}
+
+function showSkillTreeLockout(status, lockedUntil) {
+    const remaining = Math.max(1, lockedUntil - Date.now());
+    const [unit, unitMs] = remaining > 3600000
+        ? ["hour", 3600000]
+        : remaining > 60000 ? ["minute", 60000] : ["second", 1000];
+    const amount = Math.ceil(remaining / unitMs);
+    const message = `Locked out for the next ${amount} ${unit}${amount === 1 ? "" : "s"}.`;
+    if (status.textContent !== message) status.textContent = message;
+    return remaining - (amount - 1) * unitMs;
 }
 
 const appState = {
@@ -643,6 +703,7 @@ function setCharacterAreaVisible(isVisible) {
     }
 
     document.querySelector(".character-sheet").hidden = !isVisible;
+    if (!isVisible) window.characterOST.close();
 }
 
 
@@ -650,7 +711,7 @@ function getCharacterPortraits(details) {
     if (Array.isArray(details.portraits) && details.portraits.length) {
         return details.portraits;
     }
-    return details.portrait ? [details.portrait] : [];
+    return details.portrait ? [{ src: details.portrait }] : [];
 }
 
 
@@ -661,16 +722,21 @@ function renderCharacterPortrait(character, details) {
     const image = document.querySelector('[data-character-image="portrait"]');
     const hasPortrait = portraits.length > 0;
     const portraitPlaceholder = document.querySelector(".portrait-placeholder");
+    const caption = document.querySelector("[data-portrait-caption]");
 
     image.hidden = !hasPortrait;
+    caption.hidden = !hasPortrait;
     if (hasPortrait) {
-        image.src = portraits[index];
+        const portrait = portraits[index];
+        image.src = portrait.src;
+        caption.textContent = portrait.label ?? "General Appearance";
         image.alt = portraits.length > 1
             ? `${character.name} portrait ${index + 1} of ${portraits.length}`
             : `${character.name} portrait`;
     } else {
         image.removeAttribute("src");
         image.alt = "";
+        caption.textContent = "";
     }
 
     portraitPlaceholder.classList.toggle("has-carousel", portraits.length > 1);
@@ -698,19 +764,21 @@ function setupPortraitCarousel() {
 }
 
 
-function setupLogoLightbox() {
+function setupCharacterImageLightbox() {
     const dialog = document.querySelector(".logo-lightbox");
     const content = dialog.querySelector(".logo-lightbox-content");
 
-    document.querySelector(".combat-stats").addEventListener("click", event => {
-        const logo = event.target.closest(".character-logo");
-        if (!logo || logo.hidden) return;
+    document.querySelector(".character-layout").addEventListener("click", event => {
+        const portrait = event.target.closest("[data-portrait-zoom]")?.querySelector("img");
+        const image = portrait || event.target.closest(".character-logo");
+        if (!image || image.hidden || dialog.open) return;
 
-        const enlargedLogo = logo.cloneNode(true);
-        enlargedLogo.removeAttribute("hidden");
-        enlargedLogo.classList.remove("character-logo");
-        enlargedLogo.classList.add("logo-lightbox-art");
-        content.replaceChildren(enlargedLogo);
+        const enlargedImage = image.cloneNode(true);
+        enlargedImage.removeAttribute("data-character-image");
+        enlargedImage.classList.remove("character-logo");
+        enlargedImage.classList.add("logo-lightbox-art");
+        dialog.setAttribute("aria-label", portrait ? "Expanded character portrait" : "Expanded character logo");
+        content.replaceChildren(enlargedImage);
         dialog.showModal();
     });
 
@@ -718,7 +786,9 @@ function setupLogoLightbox() {
     dialog.addEventListener("click", event => {
         if (event.target === dialog) dialog.close();
     });
-    dialog.addEventListener("close", () => content.replaceChildren());
+    dialog.addEventListener("close", () => {
+        if (!dialog.open) content.replaceChildren();
+    });
 }
 
 
@@ -839,7 +909,7 @@ function renderHP(stats, character) {
     const hpBarFill = document.querySelector(".hp-bar-fill");
 
     const { currentHP, maxHP } = stats;
-    const canEditHP = Boolean(character && skillTreeAccess.has(character.id));
+    const canEditHP = Boolean(character && canEditSkillTree(character));
     currentHPElement.contentEditable = String(canEditHP);
     if (canEditHP) {
         currentHPElement.setAttribute("role", "textbox");
@@ -946,6 +1016,8 @@ function renderCharacterContent(details) {
             return entry;
         }));
     });
+
+    window.characterOST.render(details.characterOST);
 }
 
 
@@ -1045,12 +1117,18 @@ function renderSkillTree(character) {
     const passwordButton = tree.querySelector(".tree-password-button");
     const passwordStatus = tree.querySelector(".tree-password-status");
     const { entry } = getCharacterTreeData(character);
-    const isAuthenticated = skillTreeAccess.has(character.id);
+    const isAuthenticated = canEditSkillTree(character);
+    const { lockedUntil } = getSkillTreeAttempts();
     pointsDisplay.textContent = `Skill points: ${entry.points}`;
     passwordLabel.textContent = `Enter ${character.name}'s skill tree password`;
     passwordInput.autocomplete = "current-password";
     passwordButton.textContent = "Unlock Tree";
-    passwordStatus.textContent = isAuthenticated ? "Skill tree unlocked for this session." : "";
+    passwordInput.disabled = passwordButton.disabled = Boolean(lockedUntil);
+    if (lockedUntil) {
+        showSkillTreeLockout(passwordStatus, lockedUntil);
+    } else {
+        passwordStatus.textContent = isAuthenticated ? "Skill tree unlocked for this session." : "";
+    }
     passwordForm.hidden = isAuthenticated;
 
     const activePathDetails = selectedPath ? pathDetails(selectedPath) : null;
@@ -1180,22 +1258,60 @@ function setupSkillTree() {
     });
 
     const passwordForm = tree.querySelector(".tree-password-form");
-    passwordForm.addEventListener("submit", async event => {
-        event.preventDefault();
-        const character = getSelectedCharacter();
-        const input = tree.querySelector(".tree-password-input");
-        const status = tree.querySelector(".tree-password-status");
-        const password = input.value;
-        const passwordHash = await hashSkillTreePassword(password);
-        if (passwordHash !== character.treePasswordHash) {
-            status.textContent = "That password did not match.";
-            input.select();
+    const input = tree.querySelector(".tree-password-input");
+    const status = tree.querySelector(".tree-password-status");
+    let checkingPassword = false;
+    let lockoutTimer;
+    function updateLockoutCountdown() {
+        const { lockedUntil } = getSkillTreeAttempts();
+        if (!lockedUntil) {
+            refreshEditingAccess();
             return;
         }
-        skillTreeAccess.add(character.id);
-        input.value = "";
-        renderSkillTree(character);
-        renderCharacterStats(character);
+        lockoutTimer = setTimeout(updateLockoutCountdown, showSkillTreeLockout(status, lockedUntil));
+    }
+
+    function refreshEditingAccess() {
+        clearTimeout(lockoutTimer);
+        lockoutTimer = undefined;
+        const { lockedUntil } = getSkillTreeAttempts();
+        if (lockedUntil) {
+            skillTreeAccess.clear();
+            input.value = "";
+        }
+        if (appState.activeCampaignView === "characters") {
+            const character = getSelectedCharacter();
+            renderSkillTree(character);
+            renderCharacterStats(character);
+        }
+        if (lockedUntil) updateLockoutCountdown();
+    }
+    window.addEventListener("storage", event => {
+        if (event.key === skillTreeAttemptsKey && (getSkillTreeAttempts().lockedUntil || lockoutTimer !== undefined)) {
+            refreshEditingAccess();
+        }
+    });
+    refreshEditingAccess();
+
+    passwordForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (checkingPassword || getSkillTreeAttempts().lockedUntil) return;
+        const character = getSelectedCharacter();
+        checkingPassword = true;
+        try {
+            const passwordHash = await hashSkillTreePassword(input.value);
+            const record = () => recordSkillTreeAttempt(passwordHash === character.treePasswordHash);
+            const accepted = navigator.locks ? await navigator.locks.request(skillTreeAttemptsKey, record) : record();
+            if (accepted && !getSkillTreeAttempts().lockedUntil) {
+                skillTreeAccess.add(character.id);
+                if (character === getSelectedCharacter()) input.value = "";
+            }
+            refreshEditingAccess();
+        } catch {
+            status.textContent = "Could not check the password. Try again.";
+        } finally {
+            checkingPassword = false;
+        }
     });
 
     const currentHPElement = document.querySelector(".hp-current");
@@ -1207,7 +1323,7 @@ function setupSkillTree() {
     });
     currentHPElement.addEventListener("blur", () => {
         const character = getSelectedCharacter();
-        if (!skillTreeAccess.has(character.id)) return;
+        if (!canEditSkillTree(character)) return;
         const { all, entry } = getCharacterTreeData(character);
         const { stats, hpBonus } = getCharacterCombatStats(character, entry);
         const valueText = currentHPElement.textContent.trim();
@@ -1225,7 +1341,7 @@ function setupSkillTree() {
 
     tree.querySelector(".tree-unlock-button").addEventListener("click", () => {
         const character = getSelectedCharacter();
-        if (!skillTreeAccess.has(character.id)) return;
+        if (!canEditSkillTree(character)) return;
         const selected = skillTreeSelections.get(character.id);
         if (!selected) return;
 
@@ -1247,7 +1363,7 @@ function setupSkillTree() {
 
     tree.querySelector(".tree-refund-button").addEventListener("click", () => {
         const character = getSelectedCharacter();
-        if (!skillTreeAccess.has(character.id)) return;
+        if (!canEditSkillTree(character)) return;
         const selected = skillTreeSelections.get(character.id);
         if (!selected?.classList.contains("tree-node")) return;
 
@@ -1402,7 +1518,7 @@ setupDiceRoller();
 setupCurrencyConverter();
 setupCoreStats();
 setupPortraitCarousel();
-setupLogoLightbox();
+setupCharacterImageLightbox();
 setupSkillTree();
 renderCampaignView();
 

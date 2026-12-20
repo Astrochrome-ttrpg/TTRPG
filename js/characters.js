@@ -24,7 +24,7 @@ window.characterRoster = [
         baseDamage: "3d6",
         player: "Alex",
         accent: "#FF0000",
-        treePasswordHash: "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        treePasswordHash: "1063854bbf5155bcf9fe8cf9b578d0e33f20823f6703aee5463bc88a41f8f9a4",
         temporaryLink: {
             label: "Original Apollo Sheet",
             url: "https://docs.google.com/presentation/d/1dvqEAUdZUQQkslpxCu9iCjRraVhQgzu-2BGl2dI8tSA/edit?usp=sharing"
@@ -39,7 +39,7 @@ window.characterRoster = [
         baseDamage: "2d6",
         player: "Brayden",
         accent: "#AFA6D8",
-        treePasswordHash: "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+        treePasswordHash: "596c88f08c8a82a3c216f7958cda729b91661ed6e3bbd80941f5f2ef949fe5ec",
         temporaryLink: {
             label: "Original Cadaver Sheet",
             url: "https://docs.google.com/presentation/d/1gzRlNgxuLXuXU1WZ7_W0T8TWGVna0auMpX-4gNTBTLM/edit?usp=sharing"
@@ -54,7 +54,7 @@ window.characterRoster = [
         baseDamage: "4d6",
         player: "Dominic",
         accent: "#FFA7FE",
-        treePasswordHash: "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+        treePasswordHash: "110049cc8ca88c81b5adcca35a00c8389e01e2805ba40e930fb5a2fb2be6e037",
         temporaryLink: {
             label: "Original Dakon Sheet",
             url: "https://docs.google.com/presentation/d/1L0jyBm1Rj9YBD7gtcDvV0sbDdU7jgUYj-m3-c4PzqwY/edit?usp=sharing"
@@ -69,7 +69,7 @@ window.characterRoster = [
         baseDamage: "1d6",
         player: "Ethan",
         accent: "#00FFA6",
-        treePasswordHash: "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
+        treePasswordHash: "c6e30b7653262e66f343457b787c072518bf89d21c07e6f91b47f5685315303d",
         hasTransformations: false,
         temporaryLink: {
             label: "Original Fabian Sheet",
@@ -85,7 +85,7 @@ window.characterRoster = [
         baseDamage: "2d6",
         player: "Liam",
         accent: "#4A7FDA",
-        treePasswordHash: "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+        treePasswordHash: "09aa1c0cb75598bbc02c59342be83220ab70dab927299b6101394e44e1e4a006",
         hasTransformations: false,
         temporaryLink: {
             label: "Original Orion Orvesta Sheet",
@@ -100,7 +100,7 @@ window.characterRoster = [
         baseDamage: "2d6",
         player: "Jordan",
         accent: "#8E1CFF",
-        treePasswordHash: "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
+        treePasswordHash: "2b417e2eb29e0a267e00cea29c7b44d140b7d99006757b55ee9186772e8dac30",
         temporaryLink: {
             label: "Original Specter Sheet",
             url: "https://docs.google.com/presentation/d/1-tRoWOtFv1Z1JwUzGrT3Il4m05mLmSNkFvIpelHiZW4/edit?usp=sharing"
@@ -114,7 +114,7 @@ window.characterRoster = [
         baseDamage: "3d6",
         player: "Hatim",
         accent: "#FFBF00",
-        treePasswordHash: "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451",
+        treePasswordHash: "a796f2cd25eeaf21446f9341f4a477ef0d7d2cdb99ef744d53454301e0dba516",
         temporaryLink: {
             label: "Original Zepakui Sheet",
             url: "https://docs.google.com/presentation/d/16qleP3dUnuKHBJT8zq36qw30Hq5jxNJGNTdGuGW0xQ4/edit?usp=sharing"
@@ -127,6 +127,10 @@ window.characterRoster = [
 window.characterDetails = {
     apollo: {
         portrait: "images/Player Characters/Apollo Portrait.png",
+        portraits: [
+            { src: "images/Player Characters/Apollo Portrait.png" },
+            { src: "images/Player Characters/Apollo Portrait 2.png", label: "Determination Form" }
+        ],
         profile: {
             race: "Human",
             characterClass: "Sorcerer",
@@ -217,6 +221,21 @@ window.characterDetails = {
 
         forms: [
             { name: "Determined", description: "Apollo's established Determination-based form." }
+        ],
+
+        characterOST: [
+            {
+                group: "Battle theme",
+                tracks: [
+                    { title: "Glitchtale OST - Vantablack [Gaster's Theme]", url: "https://www.youtube.com/watch?v=dHG3OcwzRGo", viewableOnSite: true }
+                ]
+            },
+            {
+                group: "Heavy use of Hate or Fear",
+                tracks: [
+                    { title: "Glitchtale (S2) - Ascended | amella Original", url: "https://www.youtube.com/watch?v=syYeU1JNUT0", viewableOnSite: true }
+                ]
+            }
         ],
 
         personality: [
@@ -333,14 +352,37 @@ window.characterDetails = {
         },
 
         skills: [
-            { name: "Parkour" },
-            { name: "Comedic Relief" }
+            { name: "Parkour", description: "Improves mobility and agility through environments." },
+            { name: "Comedic Relief", description: "Leads to more charm and funnier situations." }
         ],
 
         abilities: [
-            { name: "Superpower (Wings)" },
-            { name: "Elemental Power (Inferno)" },
-            { name: "Energy Control" }
+            { name: "Superpower (Wings)", description: "Wings that allow the user to fly and separate feathers that return back to the wings." },
+            { name: "Elemental Power (Inferno)", description: "Fire energy that can be manipulated in many ways." },
+            { name: "Energy Control", description: "Higher concentration and power output of energy." }
+        ],
+
+        characterOST: [
+            {
+                group: "Normal theme",
+                tracks: [
+                    {
+                        title: "Captain Jack Sparrow's theme, but even drunkier",
+                        url: "https://youtube.com/watch?v=8WKTOXKI8qk&is=6obFTQek_IwbRhLr",
+                        viewableOnSite: false
+                    }
+                ]
+            },
+            {
+                group: "Battle theme",
+                tracks: [
+                    {
+                        title: "Oricadia - THE KING IN YELLOW (Official Music Video) [Searching For A World That Doesn’t Exist]",
+                        url: "https://youtube.com/watch?v=4KxeRMQA1UY&is=SZc2S4wFM1pV5KkY",
+                        viewableOnSite: true
+                    }
+                ]
+            }
         ],
 
         skillTreePaths: [
@@ -434,14 +476,14 @@ window.characterDetails = {
         },
 
         skills: [
-            { name: "Comedic Relief" },
-            { name: "Sense" }
+            { name: "Comedic Relief", description: "Influence, Charisma, and Charm." },
+            { name: "Sense", description: "Better perception of surroundings." }
         ],
 
         abilities: [
-            { name: "Telekinesis" },
-            { name: "Telepathy" },
-            { name: "Superpower (Flow the time of objects)" }
+            { name: "Telekinesis", description: "Move objects with mind." },
+            { name: "Telepathy", description: "Speak to others with your mind." },
+            { name: "Superpower (Flow the time of objects)", description: "Control the speed of which objects move using your mind." }
         ],
 
         skillTreePaths: [
@@ -545,14 +587,14 @@ window.characterDetails = {
         },
 
         skills: [
-            { name: "Slice and Dice" },
-            { name: "Energy Boost" },
-            { name: "Powerlift" }
+            { name: "Slice and Dice", description: "The skill of using bladed weaponry." },
+            { name: "Energy Boost", description: "Higher energy output." },
+            { name: "Powerlift", description: "Strength and power." }
         ],
 
         abilities: [
-            { name: "Superpower (Flight)" },
-            { name: "Energy Control" }
+            { name: "Superpower (Flight)", description: "The ability to fly using ki." },
+            { name: "Energy Control", description: "Higher concentration and power output of energy." }
         ],
 
         skillTreePaths: [
@@ -622,6 +664,33 @@ window.characterDetails = {
             { name: "Ikari/Wrath" }
         ],
 
+        characterOST: [
+            {
+                group: "Living for himself, forsaking divinity, and being freed from bondage",
+                tracks: [
+                    { title: "Headed for Disaster", url: "https://youtu.be/UNJPqUDgypY?si=CEwdj_5oc23VV7UW", viewableOnSite: false },
+                    { title: "Currents - Making Circles (Lyrics)", url: "https://youtu.be/kfHNsCvYdoo?si=XuEDtL5KVYgqM7BF", viewableOnSite: false },
+                    { title: "Breaking Benjamin - Close to Heaven (Lyrics)", url: "https://youtu.be/nYSM56rOOJE?si=xiXWpWGW65_6ssp_", viewableOnSite: false },
+                    { title: "Linkin Park - Somewhere I Belong / Lyrics", url: "https://www.youtube.com/watch?v=7G4XbaFuYXk", viewableOnSite: false }
+                ]
+            },
+            {
+                group: "Unyielding strength, impending wrath, and fighting spirit",
+                tracks: [
+                    { title: 'Dragon Ball Super: Beerus - Full Opening "Onogami" by MEGATERA・ZERO (Lyrics)', url: "https://www.youtube.com/watch?v=5ern774wJrQ", viewableOnSite: false },
+                    { title: "Super Street Fighter IV - Volcanic Rim Stage (Oceania)", url: "https://www.youtube.com/watch?v=pHlhcqctS9Y", viewableOnSite: true },
+                    { title: "Find Your Flame", url: "https://www.youtube.com/watch?v=4gzIL8_G4Xs", viewableOnSite: true }
+                ]
+            },
+            {
+                group: "Absolute wrath and titan-like strength",
+                tracks: [
+                    { title: "Hiroyuki Sawano Attack on Titan suite ''ətˈæk 0N tάɪtn'' (Epic Cut)", url: "https://www.youtube.com/watch?v=TQ4M8KCyCS4", viewableOnSite: false },
+                    { title: "Attack On Titan - Vogel im Käfig OST HD (Epic Battle Version)", url: "https://www.youtube.com/watch?v=8wgRoEE2e30", viewableOnSite: false }
+                ]
+            }
+        ],
+
         personality: [
             "Quite the gentle giant. He doesn't mean to destroy yet he gets out of control when angered. Just don't get him mad and all hell WON'T break loose..."
         ],
@@ -663,14 +732,14 @@ window.characterDetails = {
         },
 
         skills: [
-            { name: "Sense" },
-            { name: "Energy Boost" }
+            { name: "Sense", description: "Better perception of surroundings." },
+            { name: "Energy Boost", description: "Higher energy output." }
         ],
 
         abilities: [
-            { name: "Energy Control" },
-            { name: "Telekinesis" },
-            { name: "Power Hungry (copy)" }
+            { name: "Energy Control", description: "Higher concentration and power output of energy." },
+            { name: "Telekinesis", description: "Move objects using mana." },
+            { name: "Power Hungry (Copy)", description: "Observe and copy techniques, then convert them to spells." }
         ],
 
         skillTreePaths: [
@@ -763,14 +832,61 @@ window.characterDetails = {
         },
 
         skills: [
-            { name: "Sense" },
-            { name: "Energy Boost" },
-            { name: "Creativity" }
+            { name: "Sense", description: "Better perception of surroundings." },
+            { name: "Energy Boost", description: "Higher energy output." },
+            { name: "Creativity", description: "Allow for more range of ideas for attacks/techniques." }
         ],
 
         abilities: [
-            { name: "Superpower (Monkey See, Monkey Do)" },
-            { name: "Power Hungry (Copy)" }
+            { name: "Superpower (Monkey See, Monkey Do)", description: "Scan and store attacks/moves." },
+            { name: "Power Hungry (Copy)", description: "Observe and copy techniques from others." }
+        ],
+
+        characterOST: [
+            {
+                group: "Creativity and innovation — Fun",
+                tracks: [
+                    { title: "STREET FIGHTER V : Zeku Theme (full version)", url: "https://www.youtube.com/watch?v=twoOZHLFpiY", viewableOnSite: true },
+                    { title: "Fake!", url: "https://www.youtube.com/watch?v=b6r2szg2kL8&list=RDb6r2szg2kL8&start_radio=1", viewableOnSite: false }
+                ]
+            },
+            {
+                group: "Creativity and innovation — Serious",
+                tracks: [
+                    { title: "Kitsch", url: "https://www.youtube.com/watch?v=lDggtBn0YAY", viewableOnSite: true }
+                ]
+            },
+            {
+                group: "Locked in / Stakes are high / Hunting shit / Jungle maxing",
+                tracks: [
+                    { title: 'Akuma\'s stage "Killing Moon" - Arranged', url: "https://www.youtube.com/watch?v=LdMCVDGOdUc&list=RDLdMCVDGOdUc&start_radio=1", viewableOnSite: true }
+                ]
+            },
+            {
+                group: "About to go Super Saiyan — General",
+                tracks: [
+                    { title: "Drums Of Liberation Theme - Epic Version", url: "https://www.youtube.com/watch?v=R-HG7__GW_g&list=RDR-HG7__GW_g&start_radio=1", viewableOnSite: true }
+                ]
+            },
+            {
+                group: "About to go Super Saiyan — Tribal",
+                tracks: [
+                    { title: "A Tribe Called Red - Electric Pow Wow Drum (Official Audio)", url: "https://www.youtube.com/watch?v=cj3U0z64_m4&list=RDcj3U0z64_m4&start_radio=1", viewableOnSite: false }
+                ]
+            },
+            {
+                group: "Serious primal bloodlust theme",
+                tracks: [
+                    { title: "Radiohead - Myxomatosis (Instrumental)", url: "https://www.youtube.com/watch?v=spNdDIh6uDU&list=RDspNdDIh6uDU&start_radio=1", viewableOnSite: false },
+                    { title: "black and blue", url: "https://www.youtube.com/watch?v=Slxldq_lRrY&list=RDSlxldq_lRrY&start_radio=1", viewableOnSite: false }
+                ]
+            },
+            {
+                group: "General aura farm music",
+                tracks: [
+                    { title: "Six Days (Remix)", url: "https://www.youtube.com/watch?v=W3_c4-4OMbM&list=RDW3_c4-4OMbM&start_radio=1", viewableOnSite: false }
+                ]
+            }
         ],
 
         skillTreePaths: [
@@ -842,8 +958,8 @@ window.characterDetails = {
     "orion-orvesta": {
         portrait: "images/Player Characters/Orion With Jacket.png",
         portraits: [
-            "images/Player Characters/Orion With Jacket.png",
-            "images/Player Characters/Orion no Jacket.png"
+            { src: "images/Player Characters/Orion With Jacket.png" },
+            { src: "images/Player Characters/Orion no Jacket.png", label: "Jacket Off" }
         ],
         profile: {
             race: "Half Vampire",
@@ -874,14 +990,14 @@ window.characterDetails = {
         },
 
         skills: [
-            { name: "Comedic Relief" },
-            { name: "Parkour" },
-            { name: "Sense" }
+            { name: "Comedic Relief", description: "Charisma and Charm." },
+            { name: "Parkour", description: "Improves mobility and agility through environments." },
+            { name: "Sense", description: "Better perception of surroundings." }
         ],
 
         abilities: [
-            { name: "Energy Control" },
-            { name: "Power Hungry (steal)" }
+            { name: "Energy Control", description: "Higher concentration and power output of energy." },
+            { name: "Superpower: Evolution.", description: "Copy and use DNA of other races." }
         ],
 
         skillTreePaths: [

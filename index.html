@@ -47,7 +47,7 @@
         #skill-tree .tree-password-input { width:100%; padding:10px; border:2px solid var(--sheet-accent-border); border-radius:8px; background:var(--panel); color:var(--text); }
         #skill-tree .tree-password-button, #skill-tree .tree-unlock-button, #skill-tree .tree-refund-button { width:fit-content; padding:10px 16px; border:0; border-radius:8px; background:var(--character-accent); color:#111; font-weight:800; cursor:pointer; }
         #skill-tree .tree-unlock-button[hidden], #skill-tree .tree-refund-button[hidden] { display:none; }
-        #skill-tree .tree-unlock-button:disabled, #skill-tree .tree-refund-button:disabled { opacity:.55; cursor:not-allowed; }
+        #skill-tree .tree-password-button:disabled, #skill-tree .tree-unlock-button:disabled, #skill-tree .tree-refund-button:disabled { opacity:.55; cursor:not-allowed; }
         #skill-tree .tree-password-status { color:var(--sheet-accent-text); }
         .hp-current[contenteditable="true"] { cursor:text; }
         .character-logo { cursor:zoom-in; }
@@ -56,7 +56,7 @@
         .logo-lightbox-content { display:grid; place-items:center; }
         .logo-lightbox-art { display:block; width:min(80vw,700px); max-height:78vh; height:auto; margin:0; object-fit:contain; }
         .logo-lightbox-close { position:absolute; top:10px; right:10px; width:36px; height:36px; border:2px solid rgba(255,255,255,.35); border-radius:50%; background:#22222b; color:white; font-size:1.4rem; cursor:pointer; }
-        @media (min-width: 900px) {
+        @media (min-width: 900px), (min-width: 700px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
             #skill-tree .tree-card {
                 display: grid;
                 grid-template-columns: minmax(0, 720px) clamp(240px, 25vw, 320px);
@@ -102,6 +102,7 @@
                 <a href="#forms">Forms</a>
                 <a href="#inventory">Inventory</a>
                 <a href="#lore">Lore</a>
+                <a href="#character-ost">Character OST</a>
             </nav>
 
         </div>
@@ -993,12 +994,15 @@
                 <article class="character-portrait card">
                     <div class="portrait-placeholder">
                         <div class="portrait-frame">
-                            <img data-character-image="portrait" alt="" hidden>
+                            <button class="portrait-zoom" type="button" data-portrait-zoom aria-label="Enlarge character portrait">
+                                <img data-character-image="portrait" alt="" hidden>
+                            </button>
                         </div>
                         <button class="portrait-nav-button portrait-prev" type="button" data-portrait-prev aria-label="Previous portrait" hidden>‹</button>
                         <button class="portrait-nav-button portrait-next" type="button" data-portrait-next aria-label="Next portrait" hidden>›</button>
                         <span data-portrait-placeholder>No portrait yet</span>
                     </div>
+                    <p class="portrait-caption" data-portrait-caption aria-live="polite" hidden></p>
                 </article>
 
 
@@ -1757,12 +1761,32 @@
         </section>
 
 
+        <section id="character-ost" class="page-section" aria-labelledby="character-ost-heading">
+            <div class="section-heading">
+                <h2 id="character-ost-heading">Character OST</h2>
+            </div>
+            <div class="card">
+                <p class="sheet-empty" data-character-ost-empty>No YouTube links added yet.</p>
+                <ul class="character-ost-list" data-character-ost hidden></ul>
+                <div class="character-ost-player" data-ost-player hidden>
+                    <p><strong data-ost-track></strong></p>
+                    <div data-ost-video></div>
+                    <div class="character-ost-controls" aria-label="Playback controls" role="group">
+                        <button class="campaign-nav-button" type="button" data-ost-rewind disabled>Back 10 seconds</button>
+                        <button class="campaign-nav-button" type="button" data-ost-toggle disabled>Play</button>
+                        <button class="campaign-nav-button" type="button" data-ost-forward disabled>Skip 10 seconds</button>
+                    </div>
+                    <p class="sheet-empty" data-ost-status role="status" hidden></p>
+                </div>
+            </div>
+        </section>
+
         </div>
 
     </main>
 
     <dialog class="logo-lightbox" aria-label="Expanded character logo">
-        <button class="logo-lightbox-close" type="button" aria-label="Close enlarged logo">×</button>
+        <button class="logo-lightbox-close" type="button" aria-label="Close enlarged image">×</button>
         <div class="logo-lightbox-content"></div>
     </dialog>
 
@@ -1791,6 +1815,8 @@
 
     <script src="js/campaign.js"></script>
     <script src="js/characters.js"></script>
+    <script src="js/youtube.js"></script>
+    <script src="js/character-ost.js"></script>
     <script src="js/app.js"></script>
     <script src="js/music-player.js"></script>
     <script src="js/music.js"></script>

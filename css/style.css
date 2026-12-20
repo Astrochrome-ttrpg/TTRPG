@@ -1079,6 +1079,7 @@ body:has(.music-dock:not([hidden])) {
     min-height: 500px;
 
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
 
@@ -1144,6 +1145,26 @@ body:has(.music-dock:not([hidden])) {
     max-width: 100%;
     max-height: 452px;
     border: 2px solid var(--frame-trim);
+}
+
+.portrait-zoom {
+    display: block;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+}
+
+.portrait-zoom img {
+    display: block;
+}
+
+.portrait-caption {
+    margin: 10px 0 0;
+    color: var(--sheet-accent-text);
+    font-weight: 700;
+    text-align: center;
 }
 
 .portrait-placeholder.has-carousel .portrait-frame {
@@ -1467,6 +1488,69 @@ body:has(.music-dock:not([hidden])) {
 .inventory-list {
     margin: 0;
     padding-left: 22px;
+}
+
+.character-ost-list {
+    margin: 0;
+    padding-inline-start: 24px;
+}
+
+.character-ost-list li + li,
+[data-character-ost-empty]:not([hidden]) + .character-ost-list {
+    margin-top: 8px;
+}
+
+.character-ost-group {
+    list-style: none;
+}
+
+.character-ost-list .character-ost-group + .character-ost-group {
+    margin-top: 18px;
+}
+
+.character-ost-group ul {
+    margin: 8px 0 0;
+    padding-inline-start: 20px;
+}
+
+.character-ost-list a {
+    color: var(--sheet-accent-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+}
+
+.character-ost-track {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+}
+
+.character-ost-viewability {
+    color: var(--text-soft);
+    font-size: 0.85rem;
+}
+
+.character-ost-player {
+    display: grid;
+    gap: 12px;
+    margin-block: 12px 18px;
+}
+
+.character-ost-player iframe {
+    display: block;
+    width: min(100%, 560px);
+    height: auto;
+    min-height: 200px;
+    aspect-ratio: 16 / 9;
+    border: 0;
+}
+
+.character-ost-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 .sheet-empty {
@@ -2475,5 +2559,48 @@ body:has(.music-dock:not([hidden])) {
 
     .atlas-hint {
         display: none;
+    }
+}
+
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 600px) {
+    .site-header {
+        position: static;
+    }
+
+    .header-inner {
+        flex-direction: row;
+        align-items: center;
+        gap: 12px;
+        padding-block: 10px;
+    }
+
+    .main-nav {
+        justify-content: flex-end;
+        gap: 4px;
+    }
+
+    .toc-grid,
+    .reference-grid,
+    .tool-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .atlas-viewport {
+        height: clamp(180px, 64svh, 360px);
+    }
+
+    @media (min-width: 700px) {
+        .character-layout {
+            grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        }
+
+        .character-portrait {
+            grid-row: span 2;
+            min-height: 0;
+        }
+
+        .atlas-layout {
+            grid-template-columns: minmax(0, 1fr) minmax(200px, 29%);
+        }
     }
 }

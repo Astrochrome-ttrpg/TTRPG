@@ -265,20 +265,10 @@ window.createCampaignMusicPlayer = function createCampaignMusicPlayer(sendHostCo
                 }
             });
         };
-        if (window.YT?.Player) {
-            create();
-            return;
-        }
-        window.onYouTubeIframeAPIReady = create;
-        const script = document.createElement("script");
-        script.src = "https://www.youtube.com/iframe_api";
-        script.async = true;
-        script.addEventListener("error", () => {
+        window.loadYouTubePlayerAPI().then(create).catch(() => {
             loading = false;
-            script.remove();
             message("YouTube couldn’t load. Select Start audio to try again.", true);
         });
-        document.head.append(script);
     }
 
     function startAudio() {
