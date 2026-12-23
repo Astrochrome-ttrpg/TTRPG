@@ -52,7 +52,7 @@ window.characterRoster = [
         title: "Saiyan Experiment",
         level: 10,
         baseDamage: "4d6",
-        player: "Dominic",
+        player: "Dom",
         accent: "#FFA7FE",
         treePasswordHash: "110049cc8ca88c81b5adcca35a00c8389e01e2805ba40e930fb5a2fb2be6e037",
         temporaryLink: {
