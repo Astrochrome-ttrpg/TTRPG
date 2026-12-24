@@ -24,7 +24,7 @@ window.characterRoster = [
         baseDamage: "3d6",
         player: "Alex",
         accent: "#FF0000",
-        treePasswordHash: "1063854bbf5155bcf9fe8cf9b578d0e33f20823f6703aee5463bc88a41f8f9a4",
+        treePasswordHash: "61af0edf77a9185f4d2ed3497e53cefea4fed2efa26fa25617f2f60e100b6787",
         temporaryLink: {
             label: "Original Apollo Sheet",
             url: "https://docs.google.com/presentation/d/1dvqEAUdZUQQkslpxCu9iCjRraVhQgzu-2BGl2dI8tSA/edit?usp=sharing"
@@ -85,7 +85,7 @@ window.characterRoster = [
         baseDamage: "2d6",
         player: "Liam",
         accent: "#4A7FDA",
-        treePasswordHash: "09aa1c0cb75598bbc02c59342be83220ab70dab927299b6101394e44e1e4a006",
+        treePasswordHash: "28b3ec1f73318692b1008a3cbea16a2bdac7c0030d4f1953f5a3f11c5de9b054",
         hasTransformations: false,
         temporaryLink: {
             label: "Original Orion Orvesta Sheet",

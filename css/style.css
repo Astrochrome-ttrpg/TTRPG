@@ -1780,6 +1780,11 @@ body:has(.music-dock:not([hidden])) {
     border-top: 1px solid var(--border);
 }
 
+.site-credits {
+    margin: 8px 0 0;
+    font-size: 0.875rem;
+}
+
 
 /* =========================================
    RESPONSIVE
