@@ -16,7 +16,7 @@ window.campaignMaps = {
         image: "images/Maps/gaia.png",
         imageWidth: 6165,
         imageHeight: 2341,
-        intro: "Gaia has twelve territories. The Omnix is universally accepted here.",
+        intro: "Gaia has twelve territories. Omnix is universally accepted here.",
         hitAliases: { 6: 4 },
         territories: [
             { id: 1, name: "Vantrel", description: "[A territory dominated by major corporations, towering business complexes, banks, and financial institutions.]" },
