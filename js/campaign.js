@@ -12,7 +12,7 @@ window.campaignSections = [
         label: "Info",
         title: "Info",
         eyebrow: "Campaign Reference",
-        subtitle: "Browse campaign lore, maps, and NPCs."
+        subtitle: "Browse campaign lore, planets, and NPCs."
     },
 
     {
@@ -21,6 +21,14 @@ window.campaignSections = [
         title: "System",
         eyebrow: "Campaign Rules",
         subtitle: "Rules and mechanics for the Astrochrome campaign."
+    },
+
+    {
+        id: "maps",
+        label: "Maps",
+        title: "Maps",
+        eyebrow: "World Atlas",
+        subtitle: "Explore Gaia and Halkyon, territory by territory."
     },
 
     {
@@ -65,11 +73,11 @@ window.campaignSections = [
     },
 
     {
-        id: "maps",
+        id: "planets",
         parentId: "info",
-        title: "Maps",
-        eyebrow: "World Atlas",
-        subtitle: "Explore Gaia and Halkyon, territory by territory."
+        title: "Planets",
+        eyebrow: "Campaign Archive",
+        subtitle: "Discover the known worlds created with the Triple M."
     },
 
     {

@@ -1277,6 +1277,14 @@ function renderSkillTree(character) {
 
 
 function setupSkillTree() {
+    const tree = document.getElementById("skill-tree");
+    const header = document.querySelector(".site-header");
+    const updateAnchorOffset = () => {
+        tree.style.setProperty("--skill-tree-header-height", `${header.offsetHeight}px`);
+    };
+    header.querySelector('a[href="#skill-tree"]').addEventListener("click", updateAnchorOffset);
+    new ResizeObserver(updateAnchorOffset).observe(header);
+
     document.querySelectorAll("#skill-tree .tree-node, #skill-tree .tree-center").forEach(node => {
         const selectNode = () => {
             const character = getSelectedCharacter();
@@ -1297,7 +1305,6 @@ function setupSkillTree() {
         });
     });
 
-    const tree = document.getElementById("skill-tree");
     const selectPath = element => {
         const character = getSelectedCharacter();
         skillTreeSelections.delete(character.id);

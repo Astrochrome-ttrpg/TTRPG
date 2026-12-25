@@ -10,6 +10,7 @@
     <style>
         #skill-tree .character-tree { display:block; width:100%; max-width:720px; margin:auto; overflow:visible; }
         #skill-tree { --tree-node-fill: white; }
+        .skill-tree-section { scroll-margin-top: var(--skill-tree-header-height, 0px); }
         #skill-tree { --tree-path-selected-color: var(--character-accent); }
         #skill-tree[data-character-id="cadaver"] { --tree-path-selected-color:#BD88FF; }
         #skill-tree .tree-lines { fill:none; stroke:rgba(255,255,255,.72); stroke-width:1.5; }
@@ -79,6 +80,9 @@
             #skill-tree[data-character-id="zepakui"] .tree-label[data-path="2"] { font-size:14px; transform:translateX(74px); }
             #skill-tree .tree-node text { font-size:19px; }
         }
+        @media (orientation: landscape) and (pointer: coarse) and (max-height: 600px) {
+            .skill-tree-section { scroll-margin-top: 0; }
+        }
     </style>
 </head>
 
@@ -99,6 +103,7 @@
                 <a href="#character">Character</a>
                 <a href="#souls">Stats</a>
                 <a href="#abilities">Abilities</a>
+                <a href="#skill-tree">Skill Tree</a>
                 <a href="#forms">Forms</a>
                 <a href="#inventory">Inventory</a>
                 <a href="#lore">Lore</a>
@@ -202,8 +207,8 @@
                 <button class="toc-card card" type="button" data-view-target="campaign-lore">
                     <span>Lore</span>
                 </button>
-                <button class="toc-card card" type="button" data-view-target="maps">
-                    <span>Maps</span>
+                <button class="toc-card card" type="button" data-view-target="planets">
+                    <span>Planets</span>
                 </button>
                 <button class="toc-card card" type="button" data-view-target="npcs">
                     <span>NPCs</span>
@@ -579,7 +584,7 @@
 
             <nav class="lore-section-index" aria-label="Lore sections">
                 <a href="#lore-gaia-halkyon">The History of Gaia and Halkyon</a>
-                <a href="#lore-planets">Planets Created by the Triple M</a>
+                <button type="button" data-view-target="planets">Planets Created by the Triple M</button>
                 <a href="#lore-okaran">The History of Okaran</a>
             </nav>
 
@@ -604,6 +609,34 @@
                 <h4>The Triple M Today</h4>
                 <p>The Triple M remains an incredibly powerful technology, but its use is subject to few laws and regulations. Each use carries an enormous price, making it something only the wealthiest individuals and organizations can realistically afford. Though it can create and rearrange matter on an extraordinary scale, access is determined largely by wealth. The Primordials and other wealthy individuals can continue experimenting with new life, while ordinary citizens are generally unable to afford such work.</p>
             </article>
+
+            <article id="lore-okaran" class="card lore-history">
+                <h3>The History of Okaran</h3>
+
+                <h4>The Saiyans of Planet Vegeta</h4>
+                <p>At some point in history, an individual used a Matter Manipulation Machine to create an entirely new planet known as <strong>Planet Vegeta</strong>. This planet would eventually become home to a population of Saiyans, though their way of life was far different from what many would expect.</p>
+                <p>Unlike the Saiyans associated with the Frieza Force, these Saiyans were never under its control. They were left to survive using whatever resources their planet had to offer. With no advanced technology or established military infrastructure, they relied heavily on their natural strength and surroundings. Their armor and equipment were crafted from leaves, sticks, vines, stones, and other materials found throughout the planet.</p>
+
+                <h4>The Saiyans and Tuffles of Planet Plant</h4>
+                <p>However, the individual responsible for creating Planet Vegeta was not satisfied with how slowly its inhabitants were progressing. Wanting to introduce something that would challenge the Saiyans and encourage their development, they created another planet known as <strong>Planet Plant</strong>.</p>
+                <p>Planet Plant was home to the Tuffles, an intelligent race that possessed technology far beyond anything the Saiyans had developed. Seeing an opportunity to conquer another world, the Saiyans invaded Planet Plant. The Tuffles fought back against their attackers, but rather than allowing the conflict to continue indefinitely, the two races eventually reached a peace treaty.</p>
+                <p>The agreement established a relationship that benefited both civilizations. The Saiyans would protect Planet Plant from outside threats and help gather and farm its natural resources. In return, the Tuffles would provide the Saiyans with a place to call home, alongside their advanced technology and equipment. The Tuffles began developing armor and other technological advancements for the Saiyans, allowing them to become much more capable than they had been on Planet Vegeta.</p>
+
+                <h4>The Fall of Planet Plant</h4>
+                <p>For approximately 75 years, the two races maintained this arrangement. However, their relationship eventually deteriorated, leading to a major dispute between the Saiyans and Tuffles. The Tuffles had developed technology specifically capable of counteracting the Saiyans, including methods of preventing them from transforming into their <strong>Oozaru</strong>, or Great Ape, forms.</p>
+                <p>Unable to overcome the Tuffles and their technological advancements, the Saiyans were forced to flee Planet Plant. The resulting conflict left only a few thousand Saiyans alive, with the surviving population having to find somewhere new to settle.</p>
+
+                <h4>A New Home in Halkyon</h4>
+                <p>Fortunately, Halkyon had an area of land that was still largely uninhabited and available for a new civilization. The surviving Saiyans eventually made their way to this region and established a new home for themselves.</p>
+                <p>This region would become known as <strong>Okaran</strong>, a country within Halkyon that would eventually become the homeland of the Saiyans.</p>
+            </article>
+        </section>
+
+
+        <section class="page-section campaign-view" data-campaign-view="planets" hidden>
+            <div class="section-heading">
+                <h2>Planets</h2>
+            </div>
 
             <article id="lore-planets" class="card lore-history lore-planets">
                 <h3>Planets Created by the Triple M</h3>
@@ -642,29 +675,7 @@
 
                 <p class="lore-planets-outro">Many more worlds are waiting to be discovered. For now, these are the only planets currently known to the players.</p>
             </article>
-
-            <article id="lore-okaran" class="card lore-history">
-                <h3>The History of Okaran</h3>
-
-                <h4>The Saiyans of Planet Vegeta</h4>
-                <p>At some point in history, an individual used a Matter Manipulation Machine to create an entirely new planet known as <strong>Planet Vegeta</strong>. This planet would eventually become home to a population of Saiyans, though their way of life was far different from what many would expect.</p>
-                <p>Unlike the Saiyans associated with the Frieza Force, these Saiyans were never under its control. They were left to survive using whatever resources their planet had to offer. With no advanced technology or established military infrastructure, they relied heavily on their natural strength and surroundings. Their armor and equipment were crafted from leaves, sticks, vines, stones, and other materials found throughout the planet.</p>
-
-                <h4>The Saiyans and Tuffles of Planet Plant</h4>
-                <p>However, the individual responsible for creating Planet Vegeta was not satisfied with how slowly its inhabitants were progressing. Wanting to introduce something that would challenge the Saiyans and encourage their development, they created another planet known as <strong>Planet Plant</strong>.</p>
-                <p>Planet Plant was home to the Tuffles, an intelligent race that possessed technology far beyond anything the Saiyans had developed. Seeing an opportunity to conquer another world, the Saiyans invaded Planet Plant. The Tuffles fought back against their attackers, but rather than allowing the conflict to continue indefinitely, the two races eventually reached a peace treaty.</p>
-                <p>The agreement established a relationship that benefited both civilizations. The Saiyans would protect Planet Plant from outside threats and help gather and farm its natural resources. In return, the Tuffles would provide the Saiyans with a place to call home, alongside their advanced technology and equipment. The Tuffles began developing armor and other technological advancements for the Saiyans, allowing them to become much more capable than they had been on Planet Vegeta.</p>
-
-                <h4>The Fall of Planet Plant</h4>
-                <p>For approximately 75 years, the two races maintained this arrangement. However, their relationship eventually deteriorated, leading to a major dispute between the Saiyans and Tuffles. The Tuffles had developed technology specifically capable of counteracting the Saiyans, including methods of preventing them from transforming into their <strong>Oozaru</strong>, or Great Ape, forms.</p>
-                <p>Unable to overcome the Tuffles and their technological advancements, the Saiyans were forced to flee Planet Plant. The resulting conflict left only a few thousand Saiyans alive, with the surviving population having to find somewhere new to settle.</p>
-
-                <h4>A New Home in Halkyon</h4>
-                <p>Fortunately, Halkyon had an area of land that was still largely uninhabited and available for a new civilization. The surviving Saiyans eventually made their way to this region and established a new home for themselves.</p>
-                <p>This region would become known as <strong>Okaran</strong>, a country within Halkyon that would eventually become the homeland of the Saiyans.</p>
-            </article>
         </section>
-
 
         <section
             class="page-section campaign-view"
@@ -1827,10 +1838,9 @@
         <p>Astrochrome TTRPG</p>
         <p class="site-credits">
             Astrochrome created by: Kaliburr<br>
-            Website made by: Mii_Squadron
+            Website made by: Mii Squadron
         </p>
     </footer>
-
 
     <script src="js/campaign.js"></script>
     <script src="js/characters.js"></script>

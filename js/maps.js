@@ -19,21 +19,20 @@ window.campaignMaps = {
         intro: "Gaia has twelve territories. The Omnix is universally accepted here.",
         hitAliases: { 6: 4 },
         territories: [
-            { id: 1, name: "Vantrel" },
-            { id: 2, name: "Dustar" },
-            { id: 3, name: "Axion" },
-            { id: 4, name: "Novara" },
-            { id: 5, name: "Duskwell" },
-            { id: 7, name: "Ironmark" },
-            { id: 8, name: "Brasshaven" },
-            { id: 9, name: "Waytara" },
-            { id: 10, name: "Nullaris" },
-            { id: 11, name: "Terravale" },
-            { id: 12, name: "Alderidge" },
-            { id: 13, name: "[Redacted]" }
+            { id: 1, name: "Vantrel", description: "[A territory dominated by major corporations, towering business complexes, banks, and financial institutions.]" },
+            { id: 2, name: "Dustar", description: "[An abandoned territory once used as a major battleground during past wars. Its landscape is filled with ruined structures, forgotten military installations, and remnants of old conflicts.]" },
+            { id: 3, name: "Axion", description: "[A territory dedicated to technological research, scientific advancement, and medical development. Home to some of Gaia's most advanced laboratories and research facilities.]" },
+            { id: 4, name: "Novara", description: "[The central hub of Gaia and the primary destination for interplanetary travelers arriving through the portals. A massive urban territory filled with commercial districts, residential areas, and government facilities.]" },
+            { id: 5, name: "Duskwell", description: "[A poverty-stricken territory where much of Gaia's lower-class population is relocated. Filled with neglected communities and underdeveloped settlements.]" },
+            { id: 7, name: "Ironmark", description: "[An industrial territory dedicated to manufacturing, production, and heavy machinery. Its landscape is dominated by factories, processing plants, and large-scale industrial facilities.]" },
+            { id: 8, name: "Brasshaven", description: "[A territory where steam-powered machinery, clockwork engineering, and traditional craftsmanship thrive. Its cities are heavily influenced by steampunk technology and architecture.]" },
+            { id: 9, name: "Waytara", description: "[A major trading territory responsible for the transportation and exchange of goods across Gaia. Its waterways and cargo routes make it an important center for commercial shipping and trade.]" },
+            { id: 10, name: "Nullaris", description: "[A territory disconnected from Gaia's technological infrastructure, inhabited by those who reject the established technological order. It serves as a refuge for anti-technology rebels.]" },
+            { id: 11, name: "Terravale", description: "[A territory dedicated to agriculture, farming, and the production of organic resources. Its vast farmlands and automated agricultural facilities provide much of Gaia's food supply.]" },
+            { id: 12, name: "Alderidge", description: "[A rural territory consisting of smaller cities, countryside settlements, and scattered communities. A quieter region of Gaia, with less urban development and a greater emphasis on traditional living.]" },
+            { id: 13, name: "[Redacted]", description: "[Information Currently Unavailable.]" }
         ].map((territory) => ({
             ...territory,
-            description: "[PLACEHOLDER - Territory information will be provided later.]",
             details: []
         }))
     },
@@ -49,70 +48,70 @@ window.campaignMaps = {
                 id: 1,
                 name: "Okaran",
                 subtitle: "Saiyans",
-                description: "[PLACEHOLDER - Okaran information will be provided later.]",
+                description: "[The territory in which the Saiyan race resides. Currently populated primarily by low-class worker Saiyans, with very few warriors. Its communities are built around survival, labor, and the preservation of Saiyan traditions.]",
                 details: [["Currency", "Neura"]]
             },
             {
                 id: 2,
                 name: "Skaldrin",
                 subtitle: "Scalians",
-                description: "[PLACEHOLDER - Skaldrin information will be provided later.]",
+                description: "[The territory in which the Scalian race resides. Its landscape is dominated by swamps, marshes, lakes, and other humid biomes, providing a natural habitat for its reptilian inhabitants.]",
                 details: [["Currency", "Scale"]]
             },
             {
                 id: 3,
                 name: "Celestara",
                 subtitle: "Holy Land",
-                description: "[PLACEHOLDER - Celestara information will be provided later.]",
+                description: "[A sacred territory associated with angels, divine beings, and those aligned with Godly powers. Its communities and culture are heavily influenced by holiness, spirituality, and divine authority.]",
                 details: []
             },
             {
                 id: 4,
                 name: "Atherea",
                 subtitle: "Elemental Area",
-                description: "The cyan strip along Atherea's northern edge is ice, and part of Atherea. [PLACEHOLDER - Further Atherea information will be provided later.]",
+                description: "[A territory inhabited by elementals and individuals with elemental affinities. Its environments are shaped by the various elements, creating a diverse landscape of elemental regions and natural phenomena.]",
                 details: [["Currency", "Scrift"]]
             },
             {
                 id: 5,
                 name: "True Halkyon",
                 subtitle: "",
-                description: "[PLACEHOLDER - True Halkyon information will be provided later.]",
+                description: "[Information Currently Unavailable.]",
                 details: [["Currency", "Neura"]]
             },
             {
                 id: 6,
                 name: "Communal Portals",
                 subtitle: "",
-                description: "[PLACEHOLDER - Communal Portals information will be provided later.]",
+                description: "[A major interplanetary transportation and trading territory containing portals that connect to other planets. Access to these portals comes at a high cost, and a massive barrier surrounds the territory to protect and contain its facilities.]",
                 details: []
             },
             {
                 id: 7,
                 name: "The Graveyard",
                 subtitle: "",
-                description: "[PLACEHOLDER - The Graveyard information will be provided later.]",
+                description: "[A desolate territory filled with dense, lifeless forests, barren wastelands, and forgotten landscapes. Its environment is inhabited by the undead, making it a place largely avoided by the living.]",
                 details: []
             },
             {
                 id: 8,
                 name: "Silks Reach",
                 subtitle: "",
-                description: "[PLACEHOLDER - Silks Reach information will be provided later.]",
+                description: "[A territory inhabited by insect-like creatures that form societies and communities primarily alongside members of their own species. Its inhabitants maintain their own cultures and social structures. Current Ruler: Silkin Queen.]",
                 details: [["Currency", "Pince"]]
             },
             {
                 id: 9,
                 name: "Emberhelm",
                 subtitle: "The Underworld",
-                description: "[PLACEHOLDER - Emberhelm information will be provided later.]",
+                description: "[A hellish territory inhabited by demons, evil beings, and those aligned with Secular powers. Its environment and inhabitants reflect the darker and more dangerous aspects of Halkyon.]",
                 details: [["Currency", "Firite"]]
             },
             {
                 id: 10,
                 name: "The Overgrowth",
                 subtitle: "",
-                description: "[PLACEHOLDER - The Overgrowth information will be provided later.]",
+                description: "[A vast and untamed territory where dense, lush rainforests have reclaimed abandoned technology and outdated resources. Nature has overtaken much of the landscape, leaving remnants of an older civilization buried beneath the vegetation.]",
                 details: []
             }
         ]
@@ -1241,6 +1240,7 @@ const campaignMapHitData = {
         }
         const frame = context.createImageData(hit.width, hit.height);
         const pixels = frame.data;
+        const [red, green, blue] = getComputedStyle(atlas).getPropertyValue("--site-accent-rgb").split(",").map(Number);
         const { grid, width, height } = hit;
         for (let y = 0; y < height; y++) {
             for (let x = 0; x < width; x++) {
@@ -1260,9 +1260,9 @@ const campaignMapHitData = {
                     pixels[offset + 2] = 255;
                     pixels[offset + 3] = 235;
                 } else {
-                    pixels[offset] = 255;
-                    pixels[offset + 1] = 59;
-                    pixels[offset + 2] = 59;
+                    pixels[offset] = red;
+                    pixels[offset + 1] = green;
+                    pixels[offset + 2] = blue;
                     pixels[offset + 3] = 38;
                 }
             }

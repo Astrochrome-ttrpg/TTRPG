@@ -480,17 +480,18 @@ main {
     margin: -12px 0 24px;
 }
 
-.lore-section-index a {
+.lore-section-index :is(a, button) {
     padding: 8px 12px;
     color: var(--red-bright);
+    font: inherit;
     font-weight: 700;
+    cursor: pointer;
     border: 2px solid rgba(var(--site-accent-rgb), 0.35);
     border-radius: 8px;
     background: rgba(var(--site-accent-rgb), 0.08);
 }
 
-.lore-section-index a:hover,
-.lore-section-index a:focus-visible {
+.lore-section-index :is(a, button):is(:hover, :focus-visible) {
     background: rgba(var(--site-accent-rgb), 0.18);
 }
 
