@@ -149,7 +149,7 @@
                     type="button"
                     data-view-target="campaign-lore">
                     <span>Lore</span>
-                    <p>Discover the origins of Gaia and Halkyon, the Primordials, and the Triple M.</p>
+                    <p>Discover the origins of Gaia and Halkyon, the Astralborn, and the Triple M.</p>
                 </button>
 
                 <button
@@ -213,6 +213,9 @@
                 <button class="toc-card card" type="button" data-view-target="npcs">
                     <span>NPCs</span>
                 </button>
+                <button class="toc-card card" type="button" data-view-target="current-campaign">
+                    <span>Current Campaign</span>
+                </button>
             </div>
         </section>
 
@@ -244,6 +247,12 @@
                 <h2>Combat Mechanics</h2>
             </div>
 
+            <article class="card mechanics-copy mechanics-overview-copy">
+                <p>Astrochrome's combat system is designed to be simple, flexible, and easy to understand. Players should be able to focus on their characters, abilities, and creativity rather than dealing with unnecessary calculations or complicated movement systems.</p>
+
+                <p>Combat consists of five primary mechanics:</p>
+            </article>
+
             <div class="reference-grid campaign-topic-menu">
                 <button class="toc-card card" type="button" data-view-target="attacking">
                     <span>Attacking</span>
@@ -254,20 +263,13 @@
                 <button class="toc-card card" type="button" data-view-target="creativity">
                     <span>Creativity</span>
                 </button>
-                <button class="toc-card card" type="button" data-view-target="duo-attacks">
-                    <span>Duo Attacks</span>
-                </button>
-                <button class="toc-card card" type="button" data-view-target="team-attacks">
-                    <span>Team Attacks</span>
+                <button class="toc-card card" type="button" data-view-target="combined-attacks">
+                    <span>Duo Attacks &amp; Team Attacks</span>
                 </button>
                 <button class="toc-card card" type="button" data-view-target="fusion">
-                    <span>Fusion</span>
+                    <span>Character Fusion</span>
                 </button>
             </div>
-
-            <article class="card mechanics-copy mechanics-overview-copy">
-                <p>Combat in Astrochrome is designed to give players freedom in how they approach encounters. Rather than relying entirely on predetermined attacks and movement distances, players use their character's stats, abilities, and creativity to overcome their opponents.</p>
-            </article>
         </section>
 
 
@@ -303,8 +305,8 @@
 
                 <h4>Skill Point Costs</h4>
                 <p>Each path follows the same Skill Point cost structure.</p>
-                <div class="skill-tree-table-wrap">
-                    <table class="skill-tree-table">
+                <div class="rules-table-wrap">
+                    <table class="rules-table">
                         <thead>
                             <tr><th scope="col">Unlock</th><th scope="col">Skill Point Cost</th></tr>
                         </thead>
@@ -325,8 +327,8 @@
 
                 <h4>Skill Web Progression Across Campaigns</h4>
                 <p>The Skill Web expands as characters progress through multiple campaigns. Each campaign introduces another ring of 30 unlocks, allowing characters to keep developing while retaining their existing progression.</p>
-                <div class="skill-tree-table-wrap">
-                    <table class="skill-tree-table">
+                <div class="rules-table-wrap">
+                    <table class="rules-table">
                         <thead>
                             <tr><th scope="col">Campaign</th><th scope="col">Levels</th><th scope="col">Skill Web</th><th scope="col">Stat Cap</th></tr>
                         </thead>
@@ -353,60 +355,179 @@
         <section class="page-section campaign-view" data-campaign-view="attacking" hidden>
             <div class="section-heading"><h2>Attacking</h2></div>
             <article class="card mechanics-copy">
-                <p>Every character has a base damage value determined by their current level. Base damage is rolled using six sided dice, or d6, with the number of dice increasing as characters level up.</p>
-                <p>At Level 1, characters start with 1d6 base damage. By Level 50, this increases to 10d6 base damage.</p>
-                <p>When players make attacks using their character's stats, they must roll a twenty sided die, or d20, and beat the corresponding Contest Number, or CN, to succeed. Passing the stat check allows the player to add d6 to their damage.</p>
-                <p>Characters can also receive additional damage dice while in transformed states. These extra dice are added to their regular base damage and any bonuses earned through successful stat checks.</p>
+                <p><em>Using character abilities, techniques, and physical attacks to engage opponents.</em></p>
+
+                <p>Attacking uses the established stat roll and Contest Number (CN) system.</p>
+
+                <ul>
+                    <li>Players roll a d20 using the relevant stat.</li>
+                    <li>A successful roll must beat the stat's CN.</li>
+                    <li>Successful stat rolls provide applicable bonuses to damage.</li>
+                    <li>Base damage scales according to the character's level.</li>
+                    <li>Abilities, transformations, and other effects can provide additional damage dice.</li>
+                </ul>
             </article>
-            <button class="campaign-nav-button" type="button" data-view-target="combat-mechanics">Back to Combat Mechanics</button>
         </section>
 
 
         <section class="page-section campaign-view" data-campaign-view="movement" hidden>
             <div class="section-heading"><h2>Movement</h2></div>
             <article class="card mechanics-copy">
-                <p>Movement in Astrochrome is determined by character stats and a d20 success or failure roll. Characters with higher movement related stats, such as Speed when applicable, can generally accomplish more during their turns.</p>
-                <p>Movement is not calculated using squares, tiles, or predetermined distances. Instead, it depends on the character's speed stats and the circumstances of the encounter.</p>
+                <p><em>Moving around the battlefield and navigating different environments.</em></p>
+
+                <p>Movement is handled narratively rather than through fixed distances or grid-based measurements.</p>
+
+                <ul>
+                    <li>Characters can move freely during combat as long as the movement is reasonable for the situation.</li>
+                    <li>Ordinary movement does not require a d20 roll.</li>
+                    <li>A d20 roll is only necessary when movement involves difficulty, danger, opposition, or uncertainty.</li>
+                    <li>Situational advantages and disadvantages can provide positive or negative modifiers to movement rolls.</li>
+                </ul>
+
+                <h3>Examples of movement modifiers</h3>
+
+                <ul>
+                    <li>Moving through mud or difficult terrain: Negative modifier.</li>
+                    <li>Moving across slippery ice: Negative modifier.</li>
+                    <li>Climbing unstable surfaces: Negative modifier.</li>
+                    <li>Using parkour or specialized movement skills: Positive modifier.</li>
+                    <li>Having exceptional Speed or Agility: Positive modifier.</li>
+                    <li>Using abilities that improve movement: Positive modifier.</li>
+                    <li>Carrying unusually heavy objects: Potential negative modifier.</li>
+                </ul>
+
+                <h3>Important Rules</h3>
+
+                <ul>
+                    <li>There is no universal movement distance or movement limit.</li>
+                    <li>Movement does not require a dedicated action.</li>
+                    <li>Characters do not need a Speed stat to move normally.</li>
+                    <li>Classes, skills, stats, abilities, and environmental conditions can influence movement when relevant.</li>
+                </ul>
+
+                <p>The goal is to let characters move naturally without requiring players to calculate distances, movement speeds, or individual movement values.</p>
             </article>
-            <button class="campaign-nav-button" type="button" data-view-target="combat-mechanics">Back to Combat Mechanics</button>
         </section>
 
 
         <section class="page-section campaign-view" data-campaign-view="creativity" hidden>
             <div class="section-heading"><h2>Creativity</h2></div>
             <article class="card mechanics-copy">
-                <p>Creativity is an important part of combat in Astrochrome. Players are encouraged to think outside the box and find unusual ways to use their abilities, surroundings, and equipment.</p>
-                <p>Creative approaches during combat can lower the Contest Number of the relevant stat check, making it easier for players to succeed with their actions.</p>
-                <p>The system rewards experimentation and clever problem solving, rather than limiting players to the abilities and attacks listed on their character sheets.</p>
+                <p><em>Rewarding players for thinking outside the box and developing unique approaches to combat.</em></p>
+
+                <p>Players are encouraged to experiment with their abilities and come up with unconventional solutions.</p>
+
+                <h3>Creativity Bonuses</h3>
+
+                <ul>
+                    <li><strong>+3 to d20 rolls</strong> when attempting new, creative or unconventional approaches to situations.</li>
+                    <li><strong>+1d6 attack damage</strong> when creating a new attack or technique.</li>
+                </ul>
+
+                <p>Creativity rewards players for developing their own strategies, combining abilities in unexpected ways, and approaching situations differently rather than repeatedly relying on the same techniques.</p>
             </article>
-            <button class="campaign-nav-button" type="button" data-view-target="combat-mechanics">Back to Combat Mechanics</button>
         </section>
 
 
-        <section class="page-section campaign-view" data-campaign-view="duo-attacks" hidden>
-            <div class="section-heading"><h2>Duo Attacks</h2></div>
+        <section class="page-section campaign-view" data-campaign-view="combined-attacks" hidden>
+            <div class="section-heading"><h2>Duo Attacks &amp; Team Attacks</h2></div>
             <article class="card mechanics-copy">
-                <p>Duo Attacks allow two characters to work together to perform a special combined attack. These attacks can combine the abilities, strengths, and fighting styles of both characters.</p>
-            </article>
-            <button class="campaign-nav-button" type="button" data-view-target="combat-mechanics">Back to Combat Mechanics</button>
-        </section>
+                <p><em>Combining the abilities and energy types of multiple characters into coordinated attacks.</em></p>
 
+                <p>Players can work together to create attacks that combine their individual abilities.</p>
 
-        <section class="page-section campaign-view" data-campaign-view="team-attacks" hidden>
-            <div class="section-heading"><h2>Team Attacks</h2></div>
-            <article class="card mechanics-copy">
-                <p>Team Attacks expand on Duo Attacks by allowing multiple party members to coordinate a shared attack. These maneuvers let players combine their abilities and deal damage through coordinated teamwork.</p>
+                <h3>Energy Fusion</h3>
+
+                <p>Two or more characters can combine their respective energy types to create an entirely new type of energy.</p>
+
+                <p>The resulting energy can inherit properties from each participating character's original energy type.</p>
+
+                <div class="rules-table-wrap">
+                    <table class="rules-table">
+                        <caption>Energy Fusion Examples</caption>
+                        <thead>
+                            <tr><th scope="col">Characters</th><th scope="col">Combined Energy</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><th scope="row">Specter + Dakon</th><td>Mana + Ki</td></tr>
+                            <tr><th scope="row">Apollo + Orion</th><td>Soul Energy + Hamon</td></tr>
+                            <tr><th scope="row">Cadaver + Dakon</th><td>Fire Energy + Ki</td></tr>
+                            <tr><th scope="row">Specter + Apollo</th><td>Mana + Soul Energy</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Types of Combined Attacks</h3>
+
+                <ul>
+                    <li><strong>Duo Attacks:</strong> Two characters combine their attacks or abilities into one coordinated attack.</li>
+                    <li><strong>Team Attacks:</strong> Three or more characters combine their attacks or abilities.</li>
+                    <li><strong>Energy Fusion:</strong> Two or more characters combine their energy types to produce a new hybrid energy.</li>
+                </ul>
+
+                <p>These techniques allow players to create combinations that would not normally be possible for either character individually.</p>
             </article>
-            <button class="campaign-nav-button" type="button" data-view-target="combat-mechanics">Back to Combat Mechanics</button>
         </section>
 
 
         <section class="page-section campaign-view" data-campaign-view="fusion" hidden>
-            <div class="section-heading"><h2>Fusion</h2></div>
+            <div class="section-heading"><h2>Character Fusion</h2></div>
             <article class="card mechanics-copy">
-                <p>Fusion allows two or more compatible characters to combine into a single being. The resulting character can potentially use combined attributes, abilities, and fighting styles, creating an entirely different combat experience.</p>
+                <p><em>Two characters synchronize and combine into a single being.</em></p>
+
+                <p>Character Fusion allows two players to temporarily combine their characters, creating a new individual that possesses the combined attributes of both participants.</p>
+
+                <h3>Fusion Requirements</h3>
+
+                <ol>
+                    <li>Both players must agree to initiate the fusion.</li>
+                    <li>Both players must cooperate and agree on the fused character's actions.</li>
+                    <li>If the players disagree on an action three times, the fusion automatically ends.</li>
+                </ol>
+
+                <h3>Combined Attributes</h3>
+
+                <p>While fused, the following attributes are combined:</p>
+
+                <ul>
+                    <li>Health</li>
+                    <li>Energy</li>
+                    <li>Attack</li>
+                    <li>Defense</li>
+                    <li>Energy Stat</li>
+                    <li>Stamina</li>
+                </ul>
+
+                <p>The four base stats are combined by adding their respective values together.</p>
+
+                <h4>Contest Numbers (CN)</h4>
+
+                <p>The CN values of the four base stats are subtracted from one another when calculating the fused character's new CN.</p>
+
+                <div class="rules-table-wrap">
+                    <table class="rules-table">
+                        <caption>Character Fusion Example</caption>
+                        <thead>
+                            <tr><th scope="col">Attribute</th><th scope="col">Character A</th><th scope="col">Character B</th><th scope="col">Fused</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><th scope="row">Attack</th><td>20</td><td>15</td><td>35</td></tr>
+                            <tr><th scope="row">Defense</th><td>10</td><td>12</td><td>22</td></tr>
+                            <tr><th scope="row">Energy</th><td>18</td><td>14</td><td>32</td></tr>
+                            <tr><th scope="row">Stamina</th><td>15</td><td>17</td><td>32</td></tr>
+                            <tr><th scope="row">Attack CN</th><td>10</td><td>7</td><td>3</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p>In this example, the fused character receives a combined Attack stat of 35, while the Attack CN becomes 3.</p>
+
+                <h3>Ending Fusion</h3>
+
+                <p>Fusion ends when the participating players accumulate three disagreements over the fused character's actions.</p>
+
+                <p>Once fusion ends, the two original characters separate and return to their individual forms.</p>
             </article>
-            <button class="campaign-nav-button" type="button" data-view-target="combat-mechanics">Back to Combat Mechanics</button>
         </section>
 
 
@@ -590,24 +711,24 @@
 
             <article id="lore-gaia-halkyon" class="card lore-history">
                 <h3>The History of Gaia and Halkyon</h3>
-                <h4>The Primordials Emerge</h4>
-                <p>During the formation of Earth, a unique race of humanoid aliens evolved: the First Humans, more accurately known as the <strong>Primordials</strong>. They built a vastly advanced civilization and developed technology capable of rearranging matter to create new things. Always drawn to organic life like themselves, they used their <strong>Matter Manipulation Machine</strong>, known to some as the <strong>Triple M</strong>, to reshape the moon so it could sustain their people.</p>
+                <h4>The Astralborn Emerge</h4>
+                <p>During the formation of Earth, a unique race of humanoid aliens evolved: the First Humans, more accurately known as the <strong>Astralborn</strong>. They built a vastly advanced civilization and developed technology capable of rearranging matter to create new things. Always drawn to organic life like themselves, they used their <strong>Matter Manipulation Machine</strong>, known to some as the <strong>Triple M</strong>, to reshape the moon so it could sustain their people.</p>
 
                 <h4>The Moon Becomes New Earth</h4>
-                <p>At the time, Earth had no water and was little more than a wasteland. The Primordials terraformed the moon, colonized it, grew it to roughly the size of Earth, and moved it to a more suitable location for their people.</p>
+                <p>At the time, Earth had no water and was little more than a wasteland. The Astralborn terraformed the moon, colonized it, grew it to roughly the size of Earth, and moved it to a more suitable location for their people.</p>
 
                 <h4>Life Develops on Halkyon</h4>
-                <p>Over the following millennia, the Primordials continued using the Triple M to create and discover new forms of organic life. Their experiments gave rise to the many unique races that now live on New Earth. The original Primordials still reside within <strong>True Halkyon</strong>, a country on New Earth. The original inhabitants can be found there, while the rest of Halkyon is home to the many races and civilizations that developed through their experimentation.</p>
+                <p>Over the following millennia, the Astralborn continued using the Triple M to create and discover new forms of organic life. Their experiments gave rise to the many unique races that now live on New Earth. The original Astralborn still reside within <strong>True Halkyon</strong>, a country on New Earth. The original inhabitants can be found there, while the rest of Halkyon is home to the many races and civilizations that developed through their experimentation.</p>
 
                 <h4>Gaia and Halkyon Make Contact</h4>
                 <p>New Earth eventually contacted Old Earth and established a trading system. Old Earth, now known as <strong>Gaia</strong>, provides organic substances such as crops, water, and plants. New Earth, known as <strong>Halkyon</strong>, provides resources that allow Gaia to develop technology as impressive as New Earth’s, if not better.</p>
-                <p>The two planets have developed very different identities. Gaia is primarily inhabited by humans and centers on technology, machinery, cybernetics, and modern civilization. Halkyon is home to a wide variety of experimented races and unusual forms of life, many created through the Primordials’ use of the Triple M.</p>
+                <p>The two planets have developed very different identities. Gaia is primarily inhabited by humans and centers on technology, machinery, cybernetics, and modern civilization. Halkyon is home to a wide variety of experimented races and unusual forms of life, many created through the Astralborn’s use of the Triple M.</p>
 
                 <h4>Travel Between Worlds</h4>
                 <p>Facilities within the trading system hold <strong>Communal Portals</strong> to other planets. Most people use them to travel between Old and New Earth. Other planets have also been made with the Triple M, and many unique races and creatures roam these strange places.</p>
 
                 <h4>The Triple M Today</h4>
-                <p>The Triple M remains an incredibly powerful technology, but its use is subject to few laws and regulations. Each use carries an enormous price, making it something only the wealthiest individuals and organizations can realistically afford. Though it can create and rearrange matter on an extraordinary scale, access is determined largely by wealth. The Primordials and other wealthy individuals can continue experimenting with new life, while ordinary citizens are generally unable to afford such work.</p>
+                <p>The Triple M remains an incredibly powerful technology, but its use is subject to few laws and regulations. Each use carries an enormous price, making it something only the wealthiest individuals and organizations can realistically afford. Though it can create and rearrange matter on an extraordinary scale, access is determined largely by wealth. The Astralborn and other wealthy individuals can continue experimenting with new life, while ordinary citizens are generally unable to afford such work.</p>
             </article>
 
             <article id="lore-okaran" class="card lore-history">
@@ -640,7 +761,7 @@
 
             <article id="lore-planets" class="card lore-history lore-planets">
                 <h3>Planets Created by the Triple M</h3>
-                <p>Throughout history, the Primordials and other individuals with access to the Triple M have used its extraordinary capabilities to create entirely new planets. Many planets have been created through this technology, but only a select few are currently known to the players. The existence of additional worlds will be revealed as the story progresses.</p>
+                <p>Throughout history, the Astralborn and other individuals with access to the Triple M have used its extraordinary capabilities to create entirely new planets. Many planets have been created through this technology, but only a select few are currently known to the players. The existence of additional worlds will be revealed as the story progresses.</p>
                 <p>Some of these planets are home to familiar races and civilizations, while others contain entirely unique forms of life. Each world has its own resources, environments, and inhabitants.</p>
 
                 <h5>Planet Vegeta</h5>
@@ -747,6 +868,86 @@
 
             <article class="card content-placeholder">
                 <p>[PLACEHOLDER - Named NPC information will be added later.]</p>
+            </article>
+        </section>
+
+
+        <section class="page-section campaign-view" data-campaign-view="current-campaign" hidden>
+            <div class="section-heading">
+                <h2>Current Campaign</h2>
+            </div>
+
+            <article class="card lore-history">
+                <h3>Campaign Overview</h3>
+                <p>The party's journey began on Gaia, where several unfamiliar individuals crossed paths in the territory of Novara. What initially seemed like a coincidence eventually brought together individuals from vastly different backgrounds, species, and worlds.</p>
+                <p>After an unexpected encounter with a Saiyan wearing a mysterious Time Breaker mask, the group traveled to Halkyon, where they became involved in an expedition to recover an ancient artifact known as the Golden Stone of Hamon.</p>
+                <p>The expedition led them to an abandoned castle within the Graveyard, where they encountered hordes of undead, solved ancient puzzles, and eventually discovered the artifact. However, the events surrounding its recovery resulted in a betrayal that would permanently change the relationship between two of the expedition's participants.</p>
+                <p>Following a one-month timeskip, the party now finds itself heading toward the Overgrowth, where another dangerous encounter awaits.</p>
+            </article>
+
+            <article class="card lore-history">
+                <h3>Story Progression</h3>
+
+                <h4>1. An Unfamiliar Beginning — Gaia</h4>
+                <p>Specter awakens in an unfamiliar world after being transported from his original fantasy world.</p>
+                <p>While exploring Novara, he enters a local bar and encounters Cadaver and Apollo.</p>
+                <p>Since all three are unfamiliar with Novara, they agree to travel together.</p>
+                <p>While exploring the outskirts of the city, they discover a mysterious glowing crater.</p>
+                <p>A Saiyan emerges from the crater inside a landing pod. This individual is Dakon, who is wearing a Time Breaker mask.</p>
+                <p>Dakon attacks the group under the control of Zamasu, who is using the mask to influence him.</p>
+                <p>After a confrontation, the mask is broken, freeing Dakon from its control.</p>
+                <p>Specter suffers particularly badly during the encounter.</p>
+
+                <h4>2. A New Companion — Halkyon</h4>
+                <p>The group eventually travels to Halkyon, where they encounter Fabian at a local bar.</p>
+                <p>Fabian is a wealthy and widely recognized individual, famous throughout the galaxy.</p>
+                <p>Cadaver explains his situation involving the demonic sword that periodically allows a demon to possess and control him.</p>
+                <p>Fabian agrees to provide alcohol, which helps suppress the demon's influence, in exchange for being entertained by Cadaver's drunken antics.</p>
+                <p>Fabian also offers to guide the group around Gaia and Halkyon, as he is familiar with both planets.</p>
+                <blockquote><p>"I follow where the funny drunk man goes." — Fabian</p></blockquote>
+
+                <h4>3. The Golden Stone Expedition — The Graveyard</h4>
+                <p>The party encounters Orion Orvesta, who is currently carrying out a mission alongside his ally, Lincoln Parck.</p>
+                <p>Orion offers the group money in exchange for helping him complete his objective.</p>
+                <p>Orion and Lincoln lead the party to an abandoned castle deep within Halkyon's Graveyard.</p>
+                <p>Their objective is to retrieve a mysterious golden artifact known as the Golden Stone of Hamon, an object similar to the Red Stone of Aja.</p>
+                <p>The stone possesses the ability to grant its wearer immunity to sunlight and extraordinary biological adaptation when combined with the appropriate mask.</p>
+                <p>The party enters the castle, fighting numerous undead inhabitants and solving puzzles to progress through its interior.</p>
+                <p>Eventually, they reach what appears to be the final chamber.</p>
+
+                <h4>4. The Endless Chamber</h4>
+                <p>The final chamber turns out to be a trap, continuously spawning hordes of undead through multiple openings.</p>
+                <p>The party discovers that there are two possible ways to stop the undead:</p>
+                <ul>
+                    <li>Destroy the entire chamber.</li>
+                    <li>Locate a very small hidden switch concealed within a crack in the wall, near one of the chamber's corners.</li>
+                </ul>
+                <p>Rather than immediately pursuing either solution, the group blocks the openings through which the undead are emerging and takes a break to recover their stamina and energy.</p>
+                <p>Dakon, having taken the wrong puzzle route and ended up back at the beginning of the castle, eventually becomes overwhelmed by rage.</p>
+
+                <h4>5. The Castle's Destruction — The Golden Stone of Hamon</h4>
+                <p>A one-month timeskip takes place.</p>
+                <p>Dakon enters his Ikari transformation and unleashes his anger against the castle.</p>
+                <p>His rampage destroys the entire structure, including the chamber containing the endless undead.</p>
+                <p>As the dust settles, a faint golden glow can be seen beneath the rubble.</p>
+                <p>Lincoln Parck, who had remained outside to keep watch, discovers the artifact and quickly retrieves it.</p>
+                <p>Lincoln places the Golden Stone of Hamon into the mask and wears it, gaining its full power.</p>
+                <p>The transformation grants him immunity to sunlight and an extraordinary biological adaptation ability, allowing him to reproduce the DNA and biological characteristics of the native races of Halkyon.</p>
+                <p>Orion, unwilling to let the power fall entirely into Lincoln's hands, retrieves the mask with the stone still attached.</p>
+                <p>Although the majority of the artifact's power has already been claimed, Orion manages to obtain the remaining residual energy.</p>
+                <p>This grants Orion immunity to sunlight, a weakened version of the genetic adaptation ability, and a small improvement to his Hamon capabilities.</p>
+
+                <h4>6. A Betrayal — Lincoln Parck</h4>
+                <p>Lincoln and Orion's relationship deteriorates following the recovery of the Golden Stone.</p>
+                <p>The two had originally intended to divide the power of the artifact between themselves.</p>
+                <p>However, Lincoln's decision to claim the majority of its power leaves Orion with only the residual energy.</p>
+                <p>Lincoln is now considered an enemy of Orion, creating a new rivalry between the two.</p>
+
+                <h4>7. The Next Destination — The Overgrowth</h4>
+                <p>Following the events surrounding the Golden Stone, Fabian guides the party toward their next destination: Halkyon's Overgrowth.</p>
+                <p>Fabian explains that a dangerous being has established itself deep within the region's jungle.</p>
+                <p>He informs the party that dealing with this threat will earn them a substantial reward.</p>
+                <p>With another dangerous expedition ahead of them, the party prepares to venture into the Overgrowth.</p>
             </article>
         </section>
 
@@ -987,7 +1188,7 @@
             <p id="music-feedback" role="status"></p>
         </section>
 
-        <div class="character-sheet" hidden>
+        <div class="character-sheet" data-campaign-view="characters" hidden>
 
         <!-- =====================================
              CHARACTER

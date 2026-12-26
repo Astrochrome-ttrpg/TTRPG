@@ -114,7 +114,7 @@ window.characterRoster = [
         baseDamage: "3d6",
         player: "Hatim",
         accent: "#FFBF00",
-        treePasswordHash: "a796f2cd25eeaf21446f9341f4a477ef0d7d2cdb99ef744d53454301e0dba516",
+        treePasswordHash: "c683790e4f76ad8f61961fe302c1e4c8da5c2115f75aff75e2aae3a9801d33ad",
         temporaryLink: {
             label: "Original Zepakui Sheet",
             url: "https://docs.google.com/presentation/d/16qleP3dUnuKHBJT8zq36qw30Hq5jxNJGNTdGuGW0xQ4/edit?usp=sharing"

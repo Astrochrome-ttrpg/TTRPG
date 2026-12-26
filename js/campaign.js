@@ -12,7 +12,7 @@ window.campaignSections = [
         label: "Info",
         title: "Info",
         eyebrow: "Campaign Reference",
-        subtitle: "Browse campaign lore, planets, and NPCs."
+        subtitle: "Browse lore, planets, NPCs, and current campaign updates."
     },
 
     {
@@ -69,7 +69,7 @@ window.campaignSections = [
         parentId: "info",
         title: "Lore",
         eyebrow: "Campaign Archive",
-        subtitle: "Discover the origins of Gaia and Halkyon, the Primordials, and the Triple M."
+        subtitle: "Discover the origins of Gaia and Halkyon, the Astralborn, and the Triple M."
     },
 
     {
@@ -86,6 +86,14 @@ window.campaignSections = [
         title: "NPCs",
         eyebrow: "Campaign Cast",
         subtitle: "[PLACEHOLDER - Named NPC information will be added later.]"
+    },
+
+    {
+        id: "current-campaign",
+        parentId: "info",
+        title: "Current Campaign",
+        eyebrow: "Campaign Journal",
+        subtitle: "Catch up on the party’s journey from Novara to the Overgrowth."
     },
 
     {
@@ -125,7 +133,7 @@ window.campaignSections = [
         parentId: "combat-mechanics",
         title: "Movement",
         eyebrow: "Combat Mechanics",
-        subtitle: "Movement is guided by character stats and the encounter."
+        subtitle: "Move freely and roll when a move is difficult, dangerous, opposed, or uncertain."
     },
 
     {
@@ -137,27 +145,19 @@ window.campaignSections = [
     },
 
     {
-        id: "duo-attacks",
+        id: "combined-attacks",
         parentId: "combat-mechanics",
-        title: "Duo Attacks",
+        title: "Duo Attacks & Team Attacks",
         eyebrow: "Combat Mechanics",
-        subtitle: "Two characters coordinate a combined attack."
-    },
-
-    {
-        id: "team-attacks",
-        parentId: "combat-mechanics",
-        title: "Team Attacks",
-        eyebrow: "Combat Mechanics",
-        subtitle: "Multiple party members coordinate a shared attack."
+        subtitle: "Coordinate attacks and combine energy types with other characters."
     },
 
     {
         id: "fusion",
         parentId: "combat-mechanics",
-        title: "Fusion",
+        title: "Character Fusion",
         eyebrow: "Combat Mechanics",
-        subtitle: "Compatible characters combine into a single being."
+        subtitle: "Two players temporarily combine their characters into a single being."
     }
 ];
 

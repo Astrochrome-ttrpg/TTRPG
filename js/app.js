@@ -175,8 +175,10 @@ function saveNavigation() {
 function restoreNavigation() {
     try {
         const saved = JSON.parse(sessionStorage.getItem(navigationStorageKey) || "{}");
-        if (campaignSections.some(section => section.id === saved.activeCampaignView)) {
-            appState.activeCampaignView = saved.activeCampaignView;
+        const savedView = saved.activeCampaignView;
+        const viewId = ["duo-attacks", "team-attacks"].includes(savedView) ? "combined-attacks" : savedView;
+        if (campaignSections.some(section => section.id === viewId)) {
+            appState.activeCampaignView = viewId;
         }
         const selectedCharacterId = saved.selectedCharacterId === "fenix"
             ? "zepakui"
@@ -297,6 +299,37 @@ function renderCampaignNavigation() {
         });
 
         nav.appendChild(button);
+    });
+}
+
+
+function renderCampaignBackButtons() {
+    document.querySelectorAll(".campaign-view, .character-sheet").forEach((view) => {
+        const viewId = view.dataset.campaignView;
+        if (viewId === "home") return;
+
+        const section = getCampaignSection(viewId);
+        const parent = getCampaignSection(section.parentId ?? "home");
+        const parentView = document.querySelector(`.campaign-view[data-campaign-view="${parent.id}"]`);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "campaign-nav-button campaign-back-button";
+        button.textContent = `Back to ${parent.label ?? parent.title}`;
+
+        button.addEventListener("click", () => {
+            selectCampaignView(parent.id);
+
+            const opener = parentView.querySelector(`[data-view-target="${viewId}"]`);
+            const heading = parentView.querySelector(".section-heading h2");
+            if (opener) {
+                opener.focus();
+            } else if (heading) {
+                heading.tabIndex = -1;
+                heading.focus();
+            }
+        });
+
+        view.appendChild(button);
     });
 }
 
@@ -1564,6 +1597,7 @@ document.querySelectorAll("[data-view-target]").forEach((button) => {
 migrateLegacyZepakuiSkillTreeData();
 restoreNavigation();
 renderCampaignNavigation();
+renderCampaignBackButtons();
 renderCharacterSelector();
 renderCampaignTools();
 setupDiceRoller();
