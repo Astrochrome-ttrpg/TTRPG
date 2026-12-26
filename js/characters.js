@@ -811,6 +811,10 @@ window.characterDetails = {
 
     zepakui: {
         portrait: "images/Player Characters/Zekapui Portrait.png",
+        portraits: [
+            { src: "images/Player Characters/Zekapui Portrait.png" },
+            { src: "images/Player Characters/Zepakui Portrait 2.png", label: "Alternate Appearance" }
+        ],
         logo: "images/Player Characters/Zepakui Logo.png",
         inventory: { omnix: null, credits: 1 },
         profile: {
