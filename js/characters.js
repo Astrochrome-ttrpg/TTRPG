@@ -24,7 +24,6 @@ window.characterRoster = [
         baseDamage: "3d6",
         player: "Alex",
         accent: "#FF0000",
-        treePasswordHash: "61af0edf77a9185f4d2ed3497e53cefea4fed2efa26fa25617f2f60e100b6787",
         temporaryLink: {
             label: "Original Apollo Sheet",
             url: "https://docs.google.com/presentation/d/1dvqEAUdZUQQkslpxCu9iCjRraVhQgzu-2BGl2dI8tSA/edit?usp=sharing"
@@ -39,7 +38,6 @@ window.characterRoster = [
         baseDamage: "2d6",
         player: "Brayden",
         accent: "#AFA6D8",
-        treePasswordHash: "596c88f08c8a82a3c216f7958cda729b91661ed6e3bbd80941f5f2ef949fe5ec",
         temporaryLink: {
             label: "Original Cadaver Sheet",
             url: "https://docs.google.com/presentation/d/1gzRlNgxuLXuXU1WZ7_W0T8TWGVna0auMpX-4gNTBTLM/edit?usp=sharing"
@@ -54,7 +52,6 @@ window.characterRoster = [
         baseDamage: "4d6",
         player: "Dom",
         accent: "#FFA7FE",
-        treePasswordHash: "110049cc8ca88c81b5adcca35a00c8389e01e2805ba40e930fb5a2fb2be6e037",
         temporaryLink: {
             label: "Original Dakon Sheet",
             url: "https://docs.google.com/presentation/d/1L0jyBm1Rj9YBD7gtcDvV0sbDdU7jgUYj-m3-c4PzqwY/edit?usp=sharing"
@@ -69,7 +66,6 @@ window.characterRoster = [
         baseDamage: "1d6",
         player: "Ethan",
         accent: "#00FFA6",
-        treePasswordHash: "c6e30b7653262e66f343457b787c072518bf89d21c07e6f91b47f5685315303d",
         hasTransformations: false,
         temporaryLink: {
             label: "Original Fabian Sheet",
@@ -85,7 +81,6 @@ window.characterRoster = [
         baseDamage: "2d6",
         player: "Liam",
         accent: "#4A7FDA",
-        treePasswordHash: "28b3ec1f73318692b1008a3cbea16a2bdac7c0030d4f1953f5a3f11c5de9b054",
         hasTransformations: false,
         temporaryLink: {
             label: "Original Orion Orvesta Sheet",
@@ -100,7 +95,6 @@ window.characterRoster = [
         baseDamage: "2d6",
         player: "Jordan",
         accent: "#8E1CFF",
-        treePasswordHash: "2b417e2eb29e0a267e00cea29c7b44d140b7d99006757b55ee9186772e8dac30",
         temporaryLink: {
             label: "Original Specter Sheet",
             url: "https://docs.google.com/presentation/d/1-tRoWOtFv1Z1JwUzGrT3Il4m05mLmSNkFvIpelHiZW4/edit?usp=sharing"
@@ -114,7 +108,6 @@ window.characterRoster = [
         baseDamage: "3d6",
         player: "Hatim",
         accent: "#FFBF00",
-        treePasswordHash: "c683790e4f76ad8f61961fe302c1e4c8da5c2115f75aff75e2aae3a9801d33ad",
         temporaryLink: {
             label: "Original Zepakui Sheet",
             url: "https://docs.google.com/presentation/d/16qleP3dUnuKHBJT8zq36qw30Hq5jxNJGNTdGuGW0xQ4/edit?usp=sharing"

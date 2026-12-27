@@ -1,0 +1,4 @@
+project_id = "astrochrome-character-hub"
+
+[functions.character-unlock]
+verify_jwt = false

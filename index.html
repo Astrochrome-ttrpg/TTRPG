@@ -108,6 +108,11 @@
                 <a href="#inventory">Inventory</a>
                 <a href="#lore">Lore</a>
                 <a href="#character-ost">Character OST</a>
+                <div class="sheet-save-controls" data-sheet-save-controls hidden>
+                    <button type="button" data-character-save>SAVE CHANGES</button>
+                    <button type="button" data-character-rebase hidden>Review with latest data</button>
+                    <span data-character-save-status role="status"></span>
+                </div>
             </nav>
 
         </div>
@@ -1883,8 +1888,8 @@
                         <label class="tree-password-label" for="tree-password">Enter this character’s skill tree password</label>
                         <input class="tree-password-input" id="tree-password" type="password" autocomplete="current-password" required>
                         <button class="tree-password-button" type="submit">Unlock Tree</button>
+                        <button class="tree-password-button" type="submit" value="gm" data-gm-unlock>GM unlock</button>
                         <p class="tree-password-status" aria-live="polite"></p>
-                        <p class="tree-password-note">Password checking runs in this browser and does not provide server-enforced security.</p>
                     </form>
                 </div>
             </article>
@@ -1931,6 +1936,15 @@
                 <section class="card" aria-labelledby="inventory-currency-heading">
                     <h3 id="inventory-currency-heading">Currency</h3>
                     <p data-inventory-currency></p>
+                    <div class="inventory-currency-inputs" data-currency-inputs hidden>
+                        <label>Omnix <input name="omnix" type="number" min="0" max="999999999.999" step="0.001"></label>
+                        <label>Credits <input name="credits" type="number" min="0" max="999999999" step="1" required></label>
+                        <button type="button" data-add-currency aria-expanded="false" aria-controls="inventory-currency-picker">Add Currency</button>
+                        <div id="inventory-currency-picker" data-currency-picker hidden>
+                            <label>Currency to add <select data-currency-choice></select></label>
+                        </div>
+                        <div class="inventory-currency-added" data-added-currencies></div>
+                    </div>
                 </section>
                 <section class="card" aria-labelledby="inventory-others-heading">
                     <h3 id="inventory-others-heading">Others</h3>
@@ -2047,6 +2061,8 @@
     <script src="js/characters.js"></script>
     <script src="js/youtube.js"></script>
     <script src="js/character-ost.js"></script>
+    <script src="js/character-data-config.js"></script>
+    <script src="js/character-data.js"></script>
     <script src="js/app.js"></script>
     <script src="js/music-player.js"></script>
     <script src="js/music.js"></script>

@@ -1,3 +1,6 @@
 .music-state.json
 .music-state.json.tmp
 .music-sessions.sqlite*
+/supabase/.branches/
+/supabase/.temp/
+/supabase/.env*

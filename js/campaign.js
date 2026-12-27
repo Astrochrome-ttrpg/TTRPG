@@ -183,11 +183,11 @@ window.campaignTools = [
 
 // One Omnix is 1,000 thousandths of an Omnix.
 window.campaignCurrencies = [
-    { name: "Neura", origin: "Halkyon and Okaran", omnixThousandths: 100000 },
-    { name: "Omnix", origin: "Gaia · Universally accepted", omnixThousandths: 1000 },
-    { name: "Credit", origin: "Omnix coin", omnixThousandths: 250 },
-    { name: "Firite", origin: "Emberhelm", omnixThousandths: 20 },
-    { name: "Scrift", origin: "Atherea", omnixThousandths: 10 },
-    { name: "Scale", origin: "Skaldrin", omnixThousandths: 1 },
-    { name: "Pince", origin: "Silks Reach", omnixThousandths: 1 }
+    { id: "neura", name: "Neura", origin: "Halkyon and Okaran", omnixThousandths: 100000 },
+    { id: "omnix", name: "Omnix", origin: "Gaia · Universally accepted", omnixThousandths: 1000 },
+    { id: "credits", name: "Credit", origin: "Omnix coin", omnixThousandths: 250 },
+    { id: "firite", name: "Firite", origin: "Emberhelm", omnixThousandths: 20 },
+    { id: "scrift", name: "Scrift", origin: "Atherea", omnixThousandths: 10 },
+    { id: "scale", name: "Scale", origin: "Skaldrin", omnixThousandths: 1 },
+    { id: "pince", name: "Pince", origin: "Silks Reach", omnixThousandths: 1 }
 ];

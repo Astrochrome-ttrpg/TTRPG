@@ -6,16 +6,16 @@ const characterDetails = window.characterDetails || {};
 const skillTreeSelections = new Map();
 const skillTreePathSelections = new Map();
 const characterPortraitIndexes = new Map();
-const skillTreeAccess = new Set();
+const characterData = window.characterData;
 const skillTreeStorageKey = "astrochrome.skillTrees.v1";
-const skillTreeAttemptsPrefix = "astrochrome.skillTreeAttempts.v3:";
 const skillTreeAttemptLimit = 3;
-const skillTreeLockouts = [5, 45, 300].map(minutes => minutes * 60 * 1000);
 const startingSkillPoints = 10;
 const skillTreeCosts = [3, 5, 6, 6, 8];
 const skillTreeAttempts = new Map();
-let skillTreeAttemptsStorageAvailable = true;
+const sheetEditingBases = new Map();
+const sheetSaveStates = new Map();
 let skillTreeLockoutTimer;
+let sheetSessionTimer;
 
 function getSkillTreeCost(tier) {
     return skillTreeCosts[tier - 1] || 0;
@@ -29,109 +29,41 @@ function readSkillTreeData() {
     }
 }
 
-function writeSkillTreeData(data) {
-    try {
-        localStorage.setItem(skillTreeStorageKey, JSON.stringify(data));
-        return true;
-    } catch {
-        return false;
-    }
-}
-
-function migrateLegacyZepakuiSkillTreeData() {
-    const data = readSkillTreeData();
-    if (!data.zepakui && data.fenix) {
-        data.zepakui = data.fenix;
-        delete data.fenix;
-        writeSkillTreeData(data);
-    }
-}
-
 function getCharacterTreeData(character) {
+    const row = getVisibleSheetRow(character.id);
+    if (row) {
+        return { entry: {
+            points: row.skill_points, unlocked: Object.keys(row.unlocked_skills),
+            unlockCosts: { ...row.unlocked_skills }, currentHP: row.base_current_hp, maxHP: row.base_max_hp
+        } };
+    }
+
     const data = readSkillTreeData();
-    const entry = data[character.id] || {};
-    if (character.id === "apollo" && !entry.apolloTreeResetV3) {
-        entry.points = startingSkillPoints;
-        entry.unlocked = [];
-        entry.unlockCosts = {};
-        entry.apolloTreeResetV3 = true;
-        data[character.id] = entry;
-        writeSkillTreeData(data);
-    }
-    if (character.id === "zepakui" && !entry.zepakuiFiveSPApplied) {
-        entry.points = 5;
-        entry.zepakuiFiveSPApplied = true;
-        data[character.id] = entry;
-        writeSkillTreeData(data);
-    }
-    return {
-        all: data,
-        entry: {
-            points: Number.isFinite(entry.points) ? Math.max(0, entry.points) : startingSkillPoints,
-            unlocked: Array.isArray(entry.unlocked) ? entry.unlocked : [],
-            unlockCosts: entry.unlockCosts || {},
-            currentHP: Number.isFinite(entry.currentHP) ? entry.currentHP : null,
-            apolloTreeResetV3: Boolean(entry.apolloTreeResetV3),
-            zepakuiFiveSPApplied: Boolean(entry.zepakuiFiveSPApplied)
-        }
-    };
+    const saved = data[character.id] || (character.id === "zepakui" && data.fenix) || {};
+    const resetApollo = character.id === "apollo" && !saved.apolloTreeResetV3;
+    const resetZepakui = character.id === "zepakui" && !saved.zepakuiFiveSPApplied;
+    return { entry: {
+        points: resetZepakui ? 5 : !resetApollo && Number.isFinite(saved.points) ? Math.max(0, saved.points) : startingSkillPoints,
+        unlocked: !resetApollo && Array.isArray(saved.unlocked) ? saved.unlocked : [],
+        unlockCosts: (!resetApollo && saved.unlockCosts) || {},
+        currentHP: Number.isFinite(saved.currentHP) ? saved.currentHP : null
+    } };
 }
 
-async function hashSkillTreePassword(password) {
-    const bytes = new TextEncoder().encode(password);
-    const digest = await crypto.subtle.digest("SHA-256", bytes);
-    return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+function getVisibleSheetRow(id) {
+    return characterData.drafts.get(id)?.row
+        ?? (characterData.sessionFor(id) && sheetEditingBases.get(id))
+        ?? characterData.records.get(id);
 }
 
-function getSkillTreeAttempts(characterId) {
-    let attempts = skillTreeAttempts.get(characterId);
-    if (skillTreeAttemptsStorageAvailable) {
-        try {
-            const saved = localStorage.getItem(skillTreeAttemptsPrefix + characterId);
-            attempts = saved ? JSON.parse(saved) : null;
-            skillTreeAttempts.set(characterId, attempts);
-        } catch {
-            skillTreeAttemptsStorageAvailable = false;
-        }
-    }
-    return {
-        failed: Number.isInteger(attempts?.failed) ? Math.max(0, Math.min(attempts.failed, skillTreeAttemptLimit - 1)) : 0,
-        lockouts: Number.isInteger(attempts?.lockouts) ? Math.max(0, Math.min(attempts.lockouts, skillTreeLockouts.length)) : 0,
-        lockedUntil: Number.isFinite(attempts?.lockedUntil) && attempts.lockedUntil > Date.now() ? attempts.lockedUntil : 0
-    };
-}
-
-function saveSkillTreeAttempts(characterId, attempts) {
-    skillTreeAttempts.set(characterId, attempts);
-    try {
-        localStorage.setItem(skillTreeAttemptsPrefix + characterId, JSON.stringify(attempts));
-    } catch {
-        skillTreeAttemptsStorageAvailable = false;
-    }
+function getSkillTreeAttempts(id) {
+    const attempt = skillTreeAttempts.get(id) || {};
+    return { failed: attempt.failed || 0, lockedUntil: attempt.lockedUntil > Date.now() ? attempt.lockedUntil : 0 };
 }
 
 function canEditSkillTree(character) {
-    if (getSkillTreeAttempts(character.id).lockedUntil) {
-        skillTreeAccess.delete(character.id);
-        return false;
-    }
-    return skillTreeAccess.has(character.id);
-}
-
-function recordSkillTreeAttempt(characterId, matches) {
-    const { failed, lockouts, lockedUntil } = getSkillTreeAttempts(characterId);
-    if (lockedUntil) return false;
-    if (matches) {
-        saveSkillTreeAttempts(characterId, { failed: 0, lockouts: 0, lockedUntil: 0 });
-    } else if (failed + 1 === skillTreeAttemptLimit) {
-        const nextLockout = Math.min(lockouts + 1, skillTreeLockouts.length);
-        const until = Date.now() + skillTreeLockouts[nextLockout - 1];
-        saveSkillTreeAttempts(characterId, { failed: 0, lockouts: nextLockout, lockedUntil: until });
-        skillTreeAccess.delete(characterId);
-    } else {
-        saveSkillTreeAttempts(characterId, { failed: failed + 1, lockouts, lockedUntil: 0 });
-    }
-    return matches;
+    return Boolean(characterData.records.has(character.id) && characterData.sessionFor(character.id)
+        && sheetSaveStates.get(character.id) !== "Saving...");
 }
 
 function showSkillTreeLockout(status, lockedUntil) {
@@ -856,6 +788,7 @@ function mixAccentWithWhite(hexColor, accentPercent) {
 function getCharacterCombatStats(character, entry) {
     const details = characterDetails[character.id] || {};
     const stats = { ...details.stats, baseDamage: details.stats?.baseDamage ?? character.baseDamage };
+    stats.maxHP = entry.maxHP ?? stats.maxHP;
     const paths = details.skillTreePaths || [];
     const bonuses = {};
     const statCNs = {};
@@ -1024,7 +957,7 @@ function renderCharacterStats(character, entry = getCharacterTreeData(character)
 }
 
 
-function renderInventory({ weapons = [], others = [], omnix = 250, credits = 0, weaponArt } = {}) {
+function renderInventory({ weapons = [], others = [], omnix = 250, credits = 0, weaponArt, ...extraBalances } = {}) {
     for (const [kind, entries, emptyText] of [
         ["weapons", weapons, "No weapons recorded."],
         ["others", others, "No other items recorded."]
@@ -1041,6 +974,9 @@ function renderInventory({ weapons = [], others = [], omnix = 250, credits = 0, 
     const balances = [];
     if (omnix !== null) balances.push(`${omnix} Omnix`);
     if (credits > 0) balances.push(`${credits} ${credits === 1 ? "Credit" : "Credits"}`);
+    for (const { id, name } of campaignCurrencies) {
+        if (Number.isFinite(extraBalances[id])) balances.push(`${extraBalances[id]} ${name}`);
+    }
     document.querySelector("[data-inventory-currency]").textContent = balances.join(", ") || "No currency recorded.";
 
     const figure = document.querySelector("[data-inventory-art]");
@@ -1099,7 +1035,6 @@ function renderCharacterContent(details) {
         }));
     });
 
-    renderInventory(details.inventory);
     window.characterOST.render(details.characterOST);
 }
 
@@ -1202,24 +1137,33 @@ function renderSkillTree(character) {
     const { entry } = getCharacterTreeData(character);
     const isAuthenticated = canEditSkillTree(character);
     const { failed, lockedUntil } = getSkillTreeAttempts(character.id);
-    pointsDisplay.textContent = `Skill points: ${entry.points}`;
+    const xp = getVisibleSheetRow(character.id)?.xp;
+    pointsDisplay.textContent = xp == null ? `Skill points: ${entry.points}` : `Skill points: ${entry.points} · XP: ${xp}`;
     passwordLabel.textContent = `Enter ${character.name}'s skill tree password`;
     if (passwordInput.dataset.characterId !== character.id || lockedUntil) {
         passwordInput.value = "";
         passwordInput.dataset.characterId = character.id;
     }
     passwordInput.autocomplete = "current-password";
-    passwordButton.textContent = "Unlock Tree";
-    passwordInput.disabled = passwordButton.disabled = Boolean(lockedUntil);
+    const gmButton = tree.querySelector("[data-gm-unlock]");
+    const ready = characterData.configured && characterData.records.has(character.id);
+    passwordInput.disabled = !ready;
+    passwordButton.disabled = !ready || Boolean(lockedUntil);
+    gmButton.disabled = !ready;
+    gmButton.hidden = !characterData.configured;
     clearTimeout(skillTreeLockoutTimer);
-    if (lockedUntil) {
+    if (!characterData.configured) {
+        passwordStatus.textContent = "Online character editing has not been configured.";
+    } else if (!ready) {
+        passwordStatus.textContent = "Waiting for saved character data.";
+    } else if (lockedUntil) {
         updateSkillTreeLockoutCountdown(character, passwordStatus, lockedUntil);
     } else if (failed && !isAuthenticated) {
         passwordStatus.textContent = `That password did not match. Attempts remaining: ${skillTreeAttemptLimit - failed}.`;
     } else {
         passwordStatus.textContent = isAuthenticated ? "Skill tree unlocked for this session." : "";
     }
-    passwordForm.hidden = isAuthenticated;
+    passwordForm.hidden = Boolean(characterData.sessionFor(character.id));
 
     const activePathDetails = selectedPath ? pathDetails(selectedPath) : null;
     const activePathDescriptions = [...(activePathDetails?.descriptions || [])];
@@ -1359,39 +1303,28 @@ function setupSkillTree() {
     const status = tree.querySelector(".tree-password-status");
     const checkingPasswords = new Set();
     const isSelectedSheet = character => appState.activeCampaignView === "characters" && character === getSelectedCharacter();
-    function refreshEditingAccess(character) {
-        if (isSelectedSheet(character)) {
-            renderSkillTree(character);
-            renderCharacterStats(character);
-        }
-    }
-    window.addEventListener("storage", event => {
-        if (!event.key?.startsWith(skillTreeAttemptsPrefix)) return;
-        const id = event.key.slice(skillTreeAttemptsPrefix.length);
-        const { lockedUntil } = getSkillTreeAttempts(id);
-        if (lockedUntil) skillTreeAccess.delete(id);
-        const character = getSelectedCharacter();
-        if (character.id !== id || !isSelectedSheet(character)) return;
-        if (lockedUntil) refreshEditingAccess(character);
-        else renderSkillTree(character);
-    });
-
     passwordForm.addEventListener("submit", async event => {
         event.preventDefault();
         const character = getSelectedCharacter();
         const { id } = character;
-        if (checkingPasswords.has(id) || getSkillTreeAttempts(id).lockedUntil) return;
+        const asGM = event.submitter?.value === "gm";
+        if (!characterData.records.has(id) || checkingPasswords.has(id) || (!asGM && getSkillTreeAttempts(id).lockedUntil)) return;
         checkingPasswords.add(id);
+        const password = input.value;
+        input.value = "";
         try {
-            const passwordHash = await hashSkillTreePassword(input.value);
-            const record = () => recordSkillTreeAttempt(id, passwordHash === character.treePasswordHash);
-            const accepted = navigator.locks ? await navigator.locks.request(skillTreeAttemptsPrefix + id, record) : record();
-            if (accepted && !getSkillTreeAttempts(id).lockedUntil) {
-                skillTreeAccess.add(id);
-                if (isSelectedSheet(character)) input.value = "";
+            const result = await characterData.unlock(id, password, asGM);
+            if (!asGM) skillTreeAttempts.set(id, { failed: result.failed, lockedUntil: Date.parse(result.lockedUntil) });
+            if (result.token) sheetEditingBases.set(id, characterData.records.get(id));
+            if (isSelectedSheet(character)) {
+                refreshSheetEditor(character);
+                if (!result.token && asGM) {
+                    if (result.lockedUntil) showSkillTreeLockout(status, Date.parse(result.lockedUntil));
+                    else status.textContent = "That GM password did not match.";
+                } else if (!result.token && !getSkillTreeAttempts(id).failed && !getSkillTreeAttempts(id).lockedUntil) {
+                    status.textContent = "Could not unlock this character.";
+                }
             }
-            refreshEditingAccess(character);
-            if (!accepted && isSelectedSheet(character) && !input.disabled) input.select();
         } catch {
             if (isSelectedSheet(character)) status.textContent = "Could not check the password. Try again.";
         } finally {
@@ -1409,19 +1342,19 @@ function setupSkillTree() {
     currentHPElement.addEventListener("blur", () => {
         const character = getSelectedCharacter();
         if (!canEditSkillTree(character)) return;
-        const { all, entry } = getCharacterTreeData(character);
+        const { entry } = getCharacterTreeData(character);
         const { stats, hpBonus } = getCharacterCombatStats(character, entry);
         const valueText = currentHPElement.textContent.trim();
         const value = /^\d+$/.test(valueText) ? Number(valueText) : NaN;
-        if (!Number.isInteger(value) || (Number.isFinite(stats.maxHP) && value > stats.maxHP)) {
+        if (!Number.isSafeInteger(value) || (Number.isFinite(stats.maxHP) && value > stats.maxHP)) {
             renderHP(stats, character);
             return;
         }
 
-        entry.currentHP = value - hpBonus;
-        all[character.id] = entry;
-        if (writeSkillTreeData(all)) stats.currentHP = value;
-        renderHP(stats, character);
+        const id = character.id;
+        changeSheet(id, { base_current_hp: value - hpBonus });
+        renderHP({ ...stats, currentHP: value }, character);
+        renderSheetSaveStatus(character);
     });
 
     tree.querySelector(".tree-unlock-button").addEventListener("click", () => {
@@ -1430,7 +1363,7 @@ function setupSkillTree() {
         const selected = skillTreeSelections.get(character.id);
         if (!selected) return;
 
-        const { all, entry } = getCharacterTreeData(character);
+        const { entry } = getCharacterTreeData(character);
         const path = selected.dataset.path;
         const tier = Number(selected.dataset.tier);
         const key = `${path}-${tier}`;
@@ -1439,11 +1372,10 @@ function setupSkillTree() {
         entry.points -= nodeCost;
         entry.unlocked.push(key);
         entry.unlockCosts[key] = nodeCost;
-        all[character.id] = entry;
-        if (writeSkillTreeData(all)) {
-            renderSkillTree(character);
-            renderCharacterStats(character, entry);
-        }
+        changeSheet(character.id, {
+            skill_points: entry.points, unlocked_skills: entry.unlockCosts, base_current_hp: entry.currentHP
+        });
+        refreshSheetEditor(character);
     });
 
     tree.querySelector(".tree-refund-button").addEventListener("click", () => {
@@ -1452,7 +1384,7 @@ function setupSkillTree() {
         const selected = skillTreeSelections.get(character.id);
         if (!selected?.classList.contains("tree-node")) return;
 
-        const { all, entry } = getCharacterTreeData(character);
+        const { entry } = getCharacterTreeData(character);
         const path = selected.dataset.path;
         const tier = Number(selected.dataset.tier);
         const key = `${path}-${tier}`;
@@ -1461,17 +1393,17 @@ function setupSkillTree() {
 
         entry.unlocked = entry.unlocked.filter(unlockedKey => unlockedKey !== key);
         const { stats, hpBonus } = getCharacterCombatStats(character, entry);
-        if (entry.currentHP !== null && entry.currentHP + hpBonus > stats.maxHP) {
-            entry.currentHP = stats.maxHP - hpBonus;
+        if (entry.currentHP !== null) {
+            entry.currentHP = Math.max(-hpBonus, Math.min(entry.currentHP, stats.maxHP - hpBonus));
         }
         const refundCost = entry.unlockCosts[key] ?? 1;
+        if (entry.points > 2147483647 - refundCost) return;
         entry.points += refundCost;
         delete entry.unlockCosts[key];
-        all[character.id] = entry;
-        if (writeSkillTreeData(all)) {
-            renderSkillTree(character);
-            renderCharacterStats(character, entry);
-        }
+        changeSheet(character.id, {
+            skill_points: entry.points, unlocked_skills: entry.unlockCosts, base_current_hp: entry.currentHP
+        });
+        refreshSheetEditor(character);
     });
 }
 
@@ -1549,7 +1481,171 @@ function renderCharacter(character) {
     renderCharacterOverview(character, details, isApollo);
     renderCharacterStats(character);
     renderCharacterContent(details);
+    refreshSheetEditor(character);
+}
+
+function changeSheet(id, values) {
+    characterData.change(id, values, sheetEditingBases.get(id));
+    sheetSaveStates.delete(id);
+}
+
+function renderCurrencyInputs(character, inventory) {
+    const editor = document.querySelector("[data-currency-inputs]");
+    editor.hidden = !characterData.sessionFor(character.id) || !inventory;
+    document.querySelector("[data-inventory-currency]").hidden = !editor.hidden;
+    const canEdit = canEditSkillTree(character);
+    const added = editor.querySelector("[data-added-currencies]");
+    const button = editor.querySelector("[data-add-currency]");
+    const optional = campaignCurrencies.filter(({ id }) => id !== "omnix" && id !== "credits");
+    const available = optional.filter(({ id }) => !Object.hasOwn(inventory ?? {}, id));
+    added.replaceChildren(...optional.filter(({ id }) => Object.hasOwn(inventory ?? {}, id)).map(({ id, name }) => {
+        const input = document.createElement("input");
+        Object.assign(input, {
+            type: "number", name: id, min: "0", max: "999999999.999", step: "0.001", required: true
+        });
+        const label = document.createElement("label");
+        label.append(name, input);
+        return label;
+    }));
+    for (const input of editor.querySelectorAll("input")) {
+        input.disabled = !canEdit;
+        input.value = inventory?.[input.name] ?? "";
+    }
+    button.disabled = !canEdit || !available.length;
+    button.setAttribute("aria-expanded", "false");
+    editor.querySelector("[data-currency-picker]").hidden = true;
+    editor.querySelector("[data-currency-choice]").replaceChildren(
+        new Option("Choose a currency", ""),
+        ...available.map(({ id, name }) => new Option(name, id))
+    );
+}
+
+function refreshSheetEditor(character) {
+    clearTimeout(sheetSessionTimer);
+    clearTimeout(skillTreeLockoutTimer);
+    const session = characterData.sessionFor(character.id);
+    if (session) {
+        if (!sheetEditingBases.get(character.id)) {
+            sheetEditingBases.set(character.id, characterData.records.get(character.id));
+        }
+        sheetSessionTimer = setTimeout(() => refreshSheetEditor(character), Math.max(0, session.expiresAt * 1000 - Date.now()));
+    } else {
+        sheetEditingBases.delete(character.id);
+    }
+
     renderSkillTree(character);
+    renderCharacterStats(character);
+    const saved = getVisibleSheetRow(character.id);
+    const details = characterDetails[character.id];
+    renderInventory({ ...details?.inventory, ...saved?.inventory });
+
+    renderCurrencyInputs(character, saved?.inventory);
+    renderSheetSaveStatus(character);
+}
+
+function renderSheetSaveStatus(character) {
+    const id = character.id;
+    const draft = characterData.drafts.get(id);
+    const latest = characterData.records.get(id);
+    const base = draft?.base ?? sheetEditingBases.get(id);
+    const stale = base && latest && latest.revision > base.revision;
+    const message = sheetSaveStates.get(id);
+    const status = document.querySelector("[data-character-save-status]");
+    const rebase = document.querySelector("[data-character-rebase]");
+    document.querySelector("[data-sheet-save-controls]").hidden = !characterData.sessionFor(id) && !draft;
+    document.querySelector("[data-character-save]").disabled = !draft || !canEditSkillTree(character) || Boolean(stale);
+    rebase.hidden = !stale || !canEditSkillTree(character);
+    rebase.textContent = draft ? "Review with latest data" : "Load latest data";
+    const detail = stale ? "A newer version of this sheet is available."
+        : draft && !characterData.sessionFor(id) ? "Unlock this sheet again to save your draft." : "";
+    status.textContent = [message || (draft ? "Unsaved Changes" : ""), detail].filter(Boolean).join(" ");
+}
+
+function setupSheetSave() {
+    const currencyInputs = document.querySelector("[data-currency-inputs]");
+    const addCurrency = currencyInputs.querySelector("[data-add-currency]");
+    const currencyPicker = currencyInputs.querySelector("[data-currency-picker]");
+    const currencyChoice = currencyInputs.querySelector("[data-currency-choice]");
+    addCurrency.addEventListener("click", () => {
+        currencyPicker.hidden = !currencyPicker.hidden;
+        addCurrency.setAttribute("aria-expanded", String(!currencyPicker.hidden));
+        if (!currencyPicker.hidden) currencyChoice.focus();
+    });
+    currencyChoice.addEventListener("change", () => {
+        const id = currencyChoice.value;
+        const character = getSelectedCharacter();
+        if (!id || !campaignCurrencies.some(currency => currency.id === id) || !canEditSkillTree(character)) return;
+        const { inventory } = getVisibleSheetRow(character.id);
+        if (Object.hasOwn(inventory, id)) return;
+        const nextInventory = { ...inventory, [id]: 0 };
+        changeSheet(character.id, { inventory: nextInventory });
+        renderCurrencyInputs(character, nextInventory);
+        currencyInputs.querySelector(`input[name="${id}"]`).focus();
+        renderSheetSaveStatus(character);
+    });
+    currencyInputs.addEventListener("input", event => {
+        const input = event.target;
+        if (input.tagName !== "INPUT") return;
+        const character = getSelectedCharacter();
+        const id = character.id;
+        if (!input.validity.valid || !canEditSkillTree(character)) return;
+        const row = getVisibleSheetRow(id);
+        const value = input.value === "" ? null : input.valueAsNumber;
+        changeSheet(id, { inventory: { ...row.inventory, [input.name]: value } });
+        renderSheetSaveStatus(character);
+    });
+
+    const controls = document.querySelector("[data-sheet-save-controls]");
+    controls.querySelector("[data-character-save]").addEventListener("click", async () => {
+        const character = getSelectedCharacter();
+        const id = character.id;
+        if (!canEditSkillTree(character) || !characterData.drafts.has(id)) return;
+        const invalidCurrencyInput = currencyInputs.querySelector("input:invalid");
+        if (invalidCurrencyInput) {
+            invalidCurrencyInput.reportValidity();
+            return;
+        }
+        sheetSaveStates.set(id, "Saving...");
+        refreshSheetEditor(character);
+        try {
+            await characterData.save(id);
+            sheetEditingBases.set(id, characterData.records.get(id));
+            sheetSaveStates.set(id, "Changes Saved!");
+        } catch {
+            sheetSaveStates.set(id, "Save Failed - Please Try Again");
+        }
+        if (appState.activeCampaignView === "characters" && getSelectedCharacter() === character) {
+            refreshSheetEditor(character);
+        }
+    });
+
+    controls.querySelector("[data-character-rebase]").addEventListener("click", () => {
+        const character = getSelectedCharacter();
+        const id = character.id;
+        const latest = characterData.records.get(id);
+        if (characterData.drafts.has(id)) {
+            if (!window.confirm("Apply your edited fields to the latest sheet for review? If you save afterward, your edits can replace newer changes to those same fields.")) return;
+            if (!characterData.rebase(id, latest)) {
+                sheetSaveStates.set(id, "Could not apply the skill changes to the available skill points.");
+                renderSheetSaveStatus(character);
+                return;
+            }
+            if (characterData.drafts.has(id)) {
+                const { entry } = getCharacterTreeData(character);
+                const { stats, hpBonus } = getCharacterCombatStats(character, entry);
+                characterData.change(id, { base_current_hp: stats.currentHP - hpBonus }, latest);
+            }
+        }
+        sheetEditingBases.set(id, latest);
+        sheetSaveStates.delete(id);
+        refreshSheetEditor(character);
+    });
+
+    window.addEventListener("beforeunload", event => {
+        if (!characterData.drafts.size) return;
+        event.preventDefault();
+        event.returnValue = "";
+    });
 }
 
 
@@ -1563,10 +1659,30 @@ function renderCampaignView() {
     setCharacterAreaVisible(isCharacterView);
 
     if (isCharacterView) {
-        renderCharacter(getSelectedCharacter());
+        const character = getSelectedCharacter();
+        if (characterData.sessionFor(character.id) && !characterData.drafts.has(character.id)) {
+            sheetEditingBases.set(character.id, characterData.records.get(character.id));
+        }
+        renderCharacter(character);
+        characterData.observe(character.id, () => {
+            const activeInput = document.activeElement?.matches(".hp-current, [data-currency-inputs] input");
+            if (characterData.drafts.has(character.id) || (activeInput && sheetEditingBases.get(character.id))) {
+                renderSheetSaveStatus(character);
+            } else {
+                if (characterData.sessionFor(character.id)) {
+                    sheetEditingBases.set(character.id, characterData.records.get(character.id));
+                }
+                refreshSheetEditor(character);
+            }
+        }, () => {
+            document.querySelector(".tree-password-status").textContent = "Could not load the saved sheet. Retrying...";
+        });
         return;
     }
 
+    clearTimeout(sheetSessionTimer);
+    clearTimeout(skillTreeLockoutTimer);
+    characterData.observe(null);
     setCharacterAccent({
         accent: "#504795"
     });
@@ -1594,7 +1710,6 @@ document.querySelectorAll("[data-view-target]").forEach((button) => {
     });
 });
 
-migrateLegacyZepakuiSkillTreeData();
 restoreNavigation();
 renderCampaignNavigation();
 renderCampaignBackButtons();
@@ -1606,6 +1721,7 @@ setupCoreStats();
 setupPortraitCarousel();
 setupCharacterImageLightbox();
 setupSkillTree();
+setupSheetSave();
 renderCampaignView();
 
 // Reapply the existing section link after its content becomes visible.
