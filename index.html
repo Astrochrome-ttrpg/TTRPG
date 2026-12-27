@@ -6,7 +6,7 @@
 
     <title>Astrochrome Campaign Hub</title>
 
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=sheet-save">
     <style>
         #skill-tree .character-tree { display:block; width:100%; max-width:720px; margin:auto; overflow:visible; }
         #skill-tree { --tree-node-fill: white; }
@@ -108,11 +108,6 @@
                 <a href="#inventory">Inventory</a>
                 <a href="#lore">Lore</a>
                 <a href="#character-ost">Character OST</a>
-                <div class="sheet-save-controls" data-sheet-save-controls hidden>
-                    <button type="button" data-character-save>SAVE CHANGES</button>
-                    <button type="button" data-character-rebase hidden>Review with latest data</button>
-                    <span data-character-save-status role="status"></span>
-                </div>
             </nav>
 
         </div>
@@ -1194,6 +1189,11 @@
         </section>
 
         <div class="character-sheet" data-campaign-view="characters" hidden>
+            <div class="sheet-save-controls" data-sheet-save-controls hidden>
+                <button type="button" data-character-save>SAVE CHANGES</button>
+                <button type="button" data-character-rebase hidden>Review with latest data</button>
+                <span data-character-save-status role="status"></span>
+            </div>
 
         <!-- =====================================
              CHARACTER

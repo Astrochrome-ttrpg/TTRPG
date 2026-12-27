@@ -2682,9 +2682,20 @@ body:has(.music-dock:not([hidden])) {
 }
 
 .sheet-save-controls {
-    width: 100%;
-    justify-content: flex-end;
+    position: fixed;
+    z-index: 950;
+    inset-inline-start: max(0.75rem, env(safe-area-inset-left));
+    inset-block-end: max(0.75rem, env(safe-area-inset-bottom));
+    max-width: calc(100% - 1.5rem);
+    padding: 0.5rem;
+    border: 1px solid var(--sheet-accent-border);
+    border-radius: 10px;
+    background: var(--panel);
     font-size: 0.85rem;
+}
+
+body:has(.character-sheet:not([hidden]) .sheet-save-controls:not([hidden])) {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
 }
 
 .sheet-save-controls button,

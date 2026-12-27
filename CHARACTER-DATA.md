@@ -1,6 +1,6 @@
 # Live character data
 
-GitHub Pages serves the existing site. Supabase stores current HP, skill tree progression, and currency, and publishes saved changes to other viewers. Players edit HP and skill nodes in place, edit Omnix and Credits in the Inventory card, and use **Add Currency** to add other campaign balances. Scroll to the character navigation to find **SAVE CHANGES**. Players use the existing password box. The GM can use that same box and select **GM unlock** with a separate password.
+GitHub Pages serves the existing site. Supabase stores current HP, skill tree progression, and currency, and publishes saved changes to other viewers. Players edit HP and skill nodes in place, edit Omnix and Credits in the Inventory card, and use **Add Currency** to add other campaign balances. **SAVE CHANGES** appears at the bottom of the screen after unlocking the sheet. Players use the existing password box. The GM can use that same box and select **GM unlock** with a separate password.
 
 ## Set up a test project first
 
