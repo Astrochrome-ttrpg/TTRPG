@@ -6,7 +6,7 @@
 
     <title>Astrochrome Campaign Hub</title>
 
-    <link rel="stylesheet" href="css/style.css?v=sheet-save">
+    <link rel="stylesheet" href="css/style.css?v=character-forms">
     <style>
         #skill-tree .character-tree { display:block; width:100%; max-width:720px; margin:auto; overflow:visible; }
         #skill-tree { --tree-node-fill: white; }
@@ -1353,6 +1353,7 @@
                     <div class="profile-footer">
                         <a class="temporary-character-link" target="_blank" rel="noopener" hidden></a>
                         <p class="base-damage-stat">Base DMG: <strong data-base-damage>—</strong></p>
+                        <p class="base-damage-stat" data-form-bonus-actions hidden></p>
                     </div>
 
                 </article>
@@ -1906,6 +1907,7 @@
                 <h2>Forms</h2>
             </div>
 
+            <p data-forms-locked hidden><a href="#skill-tree">Unlock the skill tree</a> to transform.</p>
             <div class="card-grid" data-character-cards="forms"></div>
 
         </section>
@@ -2058,12 +2060,12 @@
     </footer>
 
     <script src="js/campaign.js"></script>
-    <script src="js/characters.js"></script>
+    <script src="js/characters.js?v=character-forms"></script>
     <script src="js/youtube.js"></script>
     <script src="js/character-ost.js"></script>
     <script src="js/character-data-config.js"></script>
-    <script src="js/character-data.js"></script>
-    <script src="js/app.js"></script>
+    <script src="js/character-data.js?v=character-forms"></script>
+    <script src="js/app.js?v=character-forms"></script>
     <script src="js/music-player.js"></script>
     <script src="js/music.js"></script>
     <script src="js/maps.js"></script>

@@ -213,7 +213,7 @@ window.characterDetails = {
         ],
 
         forms: [
-            { name: "Determined", description: "Apollo's established Determination-based form." }
+            { id: "determination", name: "Determination Form", description: "Apollo's established Determination-based form.", cnOverrides: { determination: 1 }, bonusActions: 1 }
         ],
 
         inventory: {
@@ -265,6 +265,7 @@ window.characterDetails = {
 
         souls: {
             determination: {
+                cn: 4,
                 level: 2,
                 progress: 6,
                 threshold: 35
@@ -361,6 +362,10 @@ window.characterDetails = {
             { name: "Superpower (Wings)", description: "Wings that allow the user to fly and separate feathers that return back to the wings." },
             { name: "Elemental Power (Inferno)", description: "Fire energy that can be manipulated in many ways." },
             { name: "Energy Control", description: "Higher concentration and power output of energy." }
+        ],
+
+        forms: [
+            { id: "demon-possessed", name: "Demon Possessed Form", cnOverrides: { attack: 4 }, baseDamageD6: 1 }
         ],
 
         characterOST: [
@@ -662,7 +667,8 @@ window.characterDetails = {
         ],
 
         forms: [
-            { name: "Ikari/Wrath" }
+            { id: "ozaru", name: "Oozaru/Great Ape", baseDamageD6: 1, healthBonus: 100, height: "50 ft" },
+            { id: "ikari", name: "Ikari/Wrath", baseDamageD6: 1, cnOverrides: { anger: 5 } }
         ],
 
         characterOST: [
@@ -847,6 +853,10 @@ window.characterDetails = {
         abilities: [
             { name: "Superpower (Monkey See, Monkey Do)", description: "Scan and store attacks/moves." },
             { name: "Power Hungry (Copy)", description: "Observe and copy techniques from others." }
+        ],
+
+        forms: [
+            { id: "ozaru", name: "Oozaru/Great Ape", baseDamageD6: 1, healthBonus: 100, height: "50 ft" }
         ],
 
         characterOST: [

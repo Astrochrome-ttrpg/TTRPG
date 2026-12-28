@@ -11,6 +11,8 @@ with expected_columns (schema_name, table_name, column_name, data_type) as (
         ('public', 'character_sheets', 'inventory', 'jsonb'),
         ('public', 'character_sheets', 'revision', 'bigint'),
         ('public', 'character_sheets', 'updated_at', 'timestamp with time zone'),
+        ('public', 'character_sheets', 'active_form_id', 'text'),
+        ('public', 'character_sheets', 'form_current_hp_bonus', 'integer'),
         ('astrochrome_private', 'credentials', 'login_id', 'text'),
         ('astrochrome_private', 'credentials', 'character_id', 'text'),
         ('astrochrome_private', 'credentials', 'password_hash', 'text'),
@@ -39,7 +41,8 @@ objects as (
         to_regprocedure('public.astrochrome_save(text,bigint,integer,jsonb,jsonb)') as save,
         to_regprocedure('public.astrochrome_save(text,bigint,integer,integer,integer,integer,jsonb,jsonb)') as old_public_save,
         to_regprocedure('astrochrome_private.astrochrome_save(text,bigint,integer,integer,integer,integer,jsonb,jsonb)') as internal_save,
-        to_regprocedure('astrochrome_private.valid_currency_balances(jsonb)') as currency_validation
+        to_regprocedure('astrochrome_private.valid_currency_balances(jsonb)') as currency_validation,
+        to_regprocedure('public.astrochrome_save_with_form(text,bigint,integer,jsonb,jsonb,text,integer)') as save_with_form
 ),
 checks (check_name, passed) as (
     select 'All three character tables exist', sheets is not null and credentials is not null and sessions is not null
@@ -100,6 +103,11 @@ checks (check_name, passed) as (
     select 'The currency validation function is private', coalesce(
         not has_function_privilege('anon', currency_validation, 'EXECUTE')
         and not has_function_privilege('authenticated', currency_validation, 'EXECUTE'), false
+    ) from objects
+    union all
+    select 'Only authenticated browser sessions can call save with form', coalesce(
+        has_function_privilege('authenticated', save_with_form, 'EXECUTE')
+        and not has_function_privilege('anon', save_with_form, 'EXECUTE'), false
     ) from objects
     union all
     select 'Supabase Realtime publishes character sheet updates', exists (

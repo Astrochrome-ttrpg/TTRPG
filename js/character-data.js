@@ -100,7 +100,9 @@
         return result;
     }
 
-    const editableFields = ["base_current_hp", "skill_points", "unlocked_skills", "inventory"];
+    const editableFields = [
+        "base_current_hp", "skill_points", "unlocked_skills", "inventory", "active_form_id", "form_current_hp_bonus"
+    ];
     const comparable = value => value && typeof value === "object" && !Array.isArray(value)
         ? Object.fromEntries(Object.keys(value).sort().map(key => [key, comparable(value[key])]))
         : value;
@@ -110,7 +112,7 @@
         const base = drafts.get(id)?.base ?? original;
         if (!base) return;
         const row = { ...(drafts.get(id)?.row ?? base), ...values };
-        if (editableFields.every(key => same(row[key], base[key]))) drafts.delete(id);
+        if (editableFields.every(key => same(row[key] ?? null, base[key] ?? null))) drafts.delete(id);
         else drafts.set(id, { base, row });
     }
 
@@ -135,10 +137,14 @@
             points -= cost;
         }
         if (points < 0 || points > 2147483647) return false;
+        const applyDraftForm = row.active_form_id !== base.active_form_id ||
+            (row.form_current_hp_bonus !== base.form_current_hp_bonus && latest.active_form_id === base.active_form_id);
+        const form = applyDraftForm ? row : latest;
         drafts.delete(id);
         change(id, {
             base_current_hp: row.base_current_hp === base.base_current_hp ? latest.base_current_hp : row.base_current_hp,
-            skill_points: points, unlocked_skills: unlocks, inventory
+            skill_points: points, unlocked_skills: unlocks, inventory,
+            active_form_id: form.active_form_id, form_current_hp_bonus: form.form_current_hp_bonus
         }, latest);
         return true;
     }
@@ -154,13 +160,15 @@
             .map(id => [id, row.inventory[id]]));
         let saved;
         try {
-            saved = await request("/rpc/astrochrome_save", {
+            saved = await request("/rpc/astrochrome_save_with_form", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     p_id: id, p_revision: draft.base.revision, p_hp: row.base_current_hp,
                     p_unlocked: Object.keys(row.unlocked_skills),
-                    p_currency: currency
+                    p_currency: currency,
+                    p_form_id: row.active_form_id ?? null,
+                    p_form_hp_bonus: row.form_current_hp_bonus ?? null
                 })
             }, session.token);
         } catch (error) {

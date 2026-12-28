@@ -785,6 +785,11 @@ function mixAccentWithWhite(hexColor, accentPercent) {
 }
 
 
+function addBaseDamageDice(damage, dice) {
+    if (!dice || typeof damage !== "string") return damage;
+    return damage.replace(/^(\d+)d6\b/i, (_, count) => `${Number(count) + dice}d6`);
+}
+
 function getCharacterCombatStats(character, entry) {
     const details = characterDetails[character.id] || {};
     const stats = { ...details.stats, baseDamage: details.stats?.baseDamage ?? character.baseDamage };
@@ -828,9 +833,7 @@ function getCharacterCombatStats(character, entry) {
             cn: cn === undefined ? reducedCN : Math.min(reducedCN ?? Infinity, cn)
         };
     }
-    if (baseDamageD6 && typeof stats.baseDamage === "string") {
-        stats.baseDamage = stats.baseDamage.replace(/^(\d+)d6\b/i, (_, dice) => `${Number(dice) + baseDamageD6}d6`);
-    }
+    stats.baseDamage = addBaseDamageDice(stats.baseDamage, baseDamageD6);
 
     // Save HP before current-HP bonuses so those bonuses can be reapplied after reload.
     const currentHP = entry.currentHP ?? stats.currentHP;
@@ -949,9 +952,23 @@ function renderCoreStats(stats, isApollo) {
 }
 
 function renderCharacterStats(character, entry = getCharacterTreeData(character).entry) {
-    const { stats, souls } = getCharacterCombatStats(character, entry);
-    document.querySelector("[data-base-damage]").textContent = stats.baseDamage ?? "—";
-    renderHP(stats, character);
+    const { stats, souls: baseSouls } = getCharacterCombatStats(character, entry);
+    const form = getActiveForm(character);
+    const souls = { ...baseSouls };
+    for (const [stat, cn] of Object.entries(form?.cnOverrides ?? {})) {
+        if (souls[stat]) souls[stat] = { ...souls[stat], cn };
+        const key = Object.keys(stats).find(key => (stats[key]?.name?.toLowerCase() ?? key) === stat);
+        if (key) stats[key] = { ...stats[key], cn };
+    }
+    document.querySelector("[data-base-damage]").textContent = addBaseDamageDice(stats.baseDamage, form?.baseDamageD6) ?? "—";
+    document.querySelector('[data-character-field="height"]').textContent = form?.height ?? characterDetails[character.id]?.profile?.height ?? "—";
+    const bonusActions = document.querySelector("[data-form-bonus-actions]");
+    bonusActions.hidden = !form?.bonusActions;
+    bonusActions.textContent = form?.bonusActions ? `+${form.bonusActions} bonus action` : "";
+    renderHP(form ? {
+        currentHP: Number.isFinite(stats.currentHP) ? stats.currentHP + form.currentHealthBonus : stats.currentHP,
+        maxHP: Number.isFinite(stats.maxHP) ? stats.maxHP + form.healthBonus : stats.maxHP
+    } : stats, character);
     renderCoreStats(stats, character.id === "apollo");
     renderSouls(souls);
 }
@@ -1002,7 +1019,8 @@ function renderCharacterContent(details) {
             container.append(empty);
         }
 
-        entries.forEach(({ name, description }, index) => {
+        entries.forEach((entry, index) => {
+            const { id, name, description } = entry;
             const card = document.createElement("article");
             card.className = "card";
             if (kind === "forms") {
@@ -1020,6 +1038,27 @@ function renderCharacterContent(details) {
                 body.textContent = description || "Description not provided.";
                 card.append(body);
             }
+            if (kind === "forms" && id) {
+                const effects = [];
+                for (const [stat, cn] of Object.entries(entry.cnOverrides ?? {})) {
+                    effects.push(`${stat[0].toUpperCase()}${stat.slice(1)} CN: ${cn}`);
+                }
+                if (entry.baseDamageD6) effects.push(`+${entry.baseDamageD6}d6 Base DMG`);
+                if (entry.healthBonus) effects.push(`+${entry.healthBonus} HP`);
+                if (entry.height) effects.push(`Height: ${entry.height}`);
+                if (entry.bonusActions) effects.push(`+${entry.bonusActions} bonus action`);
+                if (effects.length) {
+                    const summary = document.createElement("p");
+                    summary.textContent = effects.join(" · ");
+                    card.append(summary);
+                }
+                const button = document.createElement("button");
+                button.type = "button";
+                button.dataset.formId = id;
+                button.textContent = "Transform";
+                button.disabled = true;
+                card.append(button);
+            }
             container.append(card);
         });
     });
@@ -1036,6 +1075,47 @@ function renderCharacterContent(details) {
     });
 
     window.characterOST.render(details.characterOST);
+}
+
+function getActiveForm(character) {
+    const row = getVisibleSheetRow(character.id);
+    const form = characterDetails[character.id]?.forms?.find(({ id }) => id === row?.active_form_id);
+    if (!form) return null;
+    const healthBonus = form.healthBonus ?? 0;
+    return { ...form, healthBonus, currentHealthBonus: Math.min(row.form_current_hp_bonus ?? healthBonus, healthBonus) };
+}
+
+function renderFormControls(character) {
+    const forms = document.getElementById("forms");
+    const buttons = forms.querySelectorAll("[data-form-id]");
+    const active = getActiveForm(character);
+    const canEdit = canEditSkillTree(character);
+    forms.querySelector("[data-forms-locked]").hidden = !buttons.length || Boolean(characterData.sessionFor(character.id));
+    for (const button of buttons) {
+        const isActive = active?.id === button.dataset.formId;
+        button.textContent = isActive ? "Revert Form" : "Transform";
+        button.disabled = !canEdit || Boolean(active && !isActive);
+        button.closest(".form-card").classList.toggle("is-transformed", isActive);
+    }
+}
+
+function setupForms() {
+    document.getElementById("forms").addEventListener("click", event => {
+        const button = event.target.closest("[data-form-id]");
+        const character = getSelectedCharacter();
+        if (!button || !canEditSkillTree(character)) return;
+        const form = characterDetails[character.id]?.forms?.find(({ id }) => id === button.dataset.formId);
+        if (!form) return;
+        const active = getActiveForm(character);
+        if (active?.id === form.id) {
+            changeSheet(character.id, { active_form_id: null, form_current_hp_bonus: null });
+        } else if (!active) {
+            changeSheet(character.id, { active_form_id: form.id, form_current_hp_bonus: form.healthBonus ?? 0 });
+        }
+        renderFormControls(character);
+        renderCharacterStats(character);
+        renderSheetSaveStatus(character);
+    });
 }
 
 
@@ -1344,16 +1424,26 @@ function setupSkillTree() {
         if (!canEditSkillTree(character)) return;
         const { entry } = getCharacterTreeData(character);
         const { stats, hpBonus } = getCharacterCombatStats(character, entry);
+        const form = getActiveForm(character);
         const valueText = currentHPElement.textContent.trim();
         const value = /^\d+$/.test(valueText) ? Number(valueText) : NaN;
-        if (!Number.isSafeInteger(value) || (Number.isFinite(stats.maxHP) && value > stats.maxHP)) {
-            renderHP(stats, character);
+        const maxHP = Number.isFinite(stats.maxHP) ? stats.maxHP + (form?.healthBonus ?? 0) : Infinity;
+        if (!Number.isSafeInteger(value) || value > maxHP) {
+            renderCharacterStats(character, entry);
             return;
         }
 
         const id = character.id;
-        changeSheet(id, { base_current_hp: value - hpBonus });
-        renderHP({ ...stats, currentHP: value }, character);
+        // Keep temporary health separate even when an edit uses up part of the form's bonus.
+        const untransformedHP = form
+            ? Math.max(0, Math.min(value - form.currentHealthBonus, stats.maxHP ?? Infinity))
+            : value;
+        const baseCurrentHP = untransformedHP - hpBonus;
+        const formBonus = form ? value - untransformedHP : null;
+        if (baseCurrentHP !== entry.currentHP || (form && formBonus !== form.currentHealthBonus)) {
+            changeSheet(id, { base_current_hp: baseCurrentHP, form_current_hp_bonus: formBonus });
+        }
+        renderCharacterStats(character);
         renderSheetSaveStatus(character);
     });
 
@@ -1420,8 +1510,9 @@ function updateSoulCard(soulName, soul) {
     const progressFill = card.querySelector(".progress-fill");
     const progressText = card.querySelector(".progress-text");
 
-    if (soulName === "hate") {
-        card.querySelector(".soul-name").textContent = `Hate (CN: ${soul.cn})`;
+    if (soulName === "hate" || soulName === "determination") {
+        const name = soulName === "hate" ? "Hate" : "Determination";
+        card.querySelector(".soul-name").textContent = `${name} (CN: ${soul.cn})`;
     }
 
     const progressPercent =
@@ -1535,6 +1626,7 @@ function refreshSheetEditor(character) {
 
     renderSkillTree(character);
     renderCharacterStats(character);
+    renderFormControls(character);
     const saved = getVisibleSheetRow(character.id);
     const details = characterDetails[character.id];
     renderInventory({ ...details?.inventory, ...saved?.inventory });
@@ -1721,6 +1813,7 @@ setupCoreStats();
 setupPortraitCarousel();
 setupCharacterImageLightbox();
 setupSkillTree();
+setupForms();
 setupSheetSave();
 renderCampaignView();
 
