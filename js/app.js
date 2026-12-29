@@ -14,6 +14,8 @@ const skillTreeCosts = [3, 5, 6, 6, 8];
 const skillTreeAttempts = new Map();
 const sheetEditingBases = new Map();
 const sheetSaveStates = new Map();
+let formRollPending = false;
+let manaOverflowMessage = "";
 let skillTreeLockoutTimer;
 let sheetSessionTimer;
 
@@ -965,6 +967,9 @@ function renderCharacterStats(character, entry = getCharacterTreeData(character)
     const bonusActions = document.querySelector("[data-form-bonus-actions]");
     bonusActions.hidden = !form?.bonusActions;
     bonusActions.textContent = form?.bonusActions ? `+${form.bonusActions} bonus action` : "";
+    const d20Bonus = document.querySelector("[data-form-d20-bonus]");
+    d20Bonus.hidden = !form?.d20Bonus;
+    d20Bonus.textContent = form?.d20Bonus ? `+${form.d20Bonus} on all d20 rolls while transformed` : "";
     renderHP(form ? {
         currentHP: Number.isFinite(stats.currentHP) ? stats.currentHP + form.currentHealthBonus : stats.currentHP,
         maxHP: Number.isFinite(stats.maxHP) ? stats.maxHP + form.healthBonus : stats.maxHP
@@ -1047,6 +1052,7 @@ function renderCharacterContent(details) {
                 if (entry.healthBonus) effects.push(`+${entry.healthBonus} HP`);
                 if (entry.height) effects.push(`Height: ${entry.height}`);
                 if (entry.bonusActions) effects.push(`+${entry.bonusActions} bonus action`);
+                if (entry.d20Bonus) effects.push(`+${entry.d20Bonus} on all d20 rolls`);
                 if (effects.length) {
                     const summary = document.createElement("p");
                     summary.textContent = effects.join(" · ");
@@ -1058,6 +1064,14 @@ function renderCharacterContent(details) {
                 button.textContent = "Transform";
                 button.disabled = true;
                 card.append(button);
+                if (entry.concentrationCN) {
+                    const requirement = document.createElement("p");
+                    requirement.textContent = `Activation requires a raw d20 roll above Concentration CN ${entry.concentrationCN}. Roll bonuses do not apply.`;
+                    const status = document.createElement("p");
+                    status.dataset.formRollStatus = "";
+                    status.setAttribute("role", "status");
+                    card.append(requirement, status);
+                }
             }
             container.append(card);
         });
@@ -1080,7 +1094,7 @@ function renderCharacterContent(details) {
 function getActiveForm(character) {
     const row = getVisibleSheetRow(character.id);
     const form = characterDetails[character.id]?.forms?.find(({ id }) => id === row?.active_form_id);
-    if (!form) return null;
+    if (!form || (form.requiredSkill && !Object.hasOwn(row?.unlocked_skills ?? {}, form.requiredSkill))) return null;
     const healthBonus = form.healthBonus ?? 0;
     return { ...form, healthBonus, currentHealthBonus: Math.min(row.form_current_hp_bonus ?? healthBonus, healthBonus) };
 }
@@ -1090,26 +1104,66 @@ function renderFormControls(character) {
     const buttons = forms.querySelectorAll("[data-form-id]");
     const active = getActiveForm(character);
     const canEdit = canEditSkillTree(character);
-    forms.querySelector("[data-forms-locked]").hidden = !buttons.length || Boolean(characterData.sessionFor(character.id));
+    const skills = getCharacterTreeData(character).entry.unlocked;
+    const savedSkills = characterData.records.get(character.id)?.unlocked_skills ?? {};
+    let hasVisibleForm = false;
     for (const button of buttons) {
         const isActive = active?.id === button.dataset.formId;
-        button.textContent = isActive ? "Revert Form" : "Transform";
-        button.disabled = !canEdit || Boolean(active && !isActive);
-        button.closest(".form-card").classList.toggle("is-transformed", isActive);
+        const card = button.closest(".form-card");
+        const form = characterDetails[character.id].forms.find(({ id }) => id === button.dataset.formId);
+        card.hidden = Boolean(form.requiredSkill && !skills.includes(form.requiredSkill));
+        hasVisibleForm ||= !card.hidden;
+        const needsSkillSave = Boolean(form.requiredSkill && !Object.hasOwn(savedSkills, form.requiredSkill));
+        button.textContent = isActive ? "Revert Form" : form.concentrationCN ? "Roll to Transform" : "Transform";
+        button.disabled = !canEdit || Boolean(active && !isActive) || needsSkillSave || Boolean(form.concentrationCN && formRollPending);
+        card.classList.toggle("is-transformed", isActive);
+        const status = card.querySelector("[data-form-roll-status]");
+        if (status) {
+            status.textContent = needsSkillSave ? "Save the Remaster unlock to roll for Mana Overflow." : manaOverflowMessage;
+            status.hidden = !status.textContent;
+        }
     }
+    const hideForms = character.hasTransformations === false || Boolean(buttons.length && !hasVisibleForm);
+    forms.hidden = hideForms;
+    document.querySelector('.main-nav a[href="#forms"]').hidden = hideForms;
+    forms.querySelector("[data-forms-locked]").hidden = !hasVisibleForm || Boolean(characterData.sessionFor(character.id));
 }
 
 function setupForms() {
-    document.getElementById("forms").addEventListener("click", event => {
+    document.getElementById("forms").addEventListener("click", async event => {
         const button = event.target.closest("[data-form-id]");
         const character = getSelectedCharacter();
-        if (!button || !canEditSkillTree(character)) return;
+        if (!button || button.disabled || !canEditSkillTree(character)) return;
         const form = characterDetails[character.id]?.forms?.find(({ id }) => id === button.dataset.formId);
         if (!form) return;
         const active = getActiveForm(character);
         if (active?.id === form.id) {
+            if (form.concentrationCN) manaOverflowMessage = "";
             changeSheet(character.id, { active_form_id: null, form_current_hp_bonus: null });
         } else if (!active) {
+            if (form.concentrationCN) {
+                const revision = (characterData.drafts.get(character.id)?.base ?? getVisibleSheetRow(character.id)).revision;
+                formRollPending = true;
+                manaOverflowMessage = "Rolling Concentration…";
+                renderFormControls(character);
+                try {
+                    const { roll, passed } = await characterData.rollManaOverflow(revision);
+                    manaOverflowMessage = passed ? `Rolled ${roll}. Mana Overflow activated. Save Changes to keep it.`
+                        : `Rolled ${roll}. Concentration failed.`;
+                    if (!passed || getSelectedCharacter() !== character || !canEditSkillTree(character)
+                        || !getCharacterTreeData(character).entry.unlocked.includes(form.requiredSkill)) return;
+                    if ((characterData.drafts.get(character.id)?.base ?? getVisibleSheetRow(character.id)).revision !== revision) {
+                        manaOverflowMessage = "The sheet changed during the roll. Roll again to transform.";
+                        return;
+                    }
+                } catch {
+                    manaOverflowMessage = "Could not roll for Mana Overflow. Check that the unlock is saved and try again.";
+                    return;
+                } finally {
+                    formRollPending = false;
+                    if (getSelectedCharacter() === character) renderFormControls(character);
+                }
+            }
             changeSheet(character.id, { active_form_id: form.id, form_current_hp_bonus: form.healthBonus ?? 0 });
         }
         renderFormControls(character);
@@ -1118,6 +1172,43 @@ function setupForms() {
     });
 }
 
+
+function getSkillPathProgress(unlocks, progress) {
+    const values = unlocks.map(unlock => unlock.progressValues?.[progress.key]).filter(Number.isFinite);
+    if (progress.base != null) values.push(progress.base);
+    if (!values.length) return null;
+    return progress.additive ? values.reduce((total, value) => total + value, 0) : Math.max(...values);
+}
+
+function renderSkillRollModifiers(paths, unlocked) {
+    const modifiers = [];
+    paths.forEach((path, pathIndex) => {
+        const nodes = (path.unlocks ?? []).filter((_, tier) => unlocked.includes(`${pathIndex + 1}-${tier + 1}`));
+        nodes.forEach((node, index) => {
+            if (!node.rollModifier) return;
+            if (node.rollModifierGroup && nodes.slice(index + 1).some(later => later.rollModifierGroup === node.rollModifierGroup)) return;
+            modifiers.push([node.name, node.rollModifier]);
+        });
+        for (const progress of path.progress ?? []) {
+            if (!progress.rollLabel) continue;
+            const value = getSkillPathProgress(nodes, progress);
+            if (value != null) modifiers.push([progress.rollLabel, `+${value}${progress.rollSuffix}`]);
+        }
+    });
+
+    const list = document.querySelector("[data-skill-roll-modifiers]");
+    list.replaceChildren(...modifiers.map(([name, modifier]) => {
+        const item = document.createElement("div");
+        const term = document.createElement("dt");
+        const description = document.createElement("dd");
+        term.textContent = name;
+        description.textContent = modifier;
+        item.append(term, description);
+        return item;
+    }));
+    list.hidden = !modifiers.length;
+    document.querySelector("[data-skill-roll-modifiers-empty]").hidden = !list.hidden;
+}
 
 function renderSkillTree(character) {
     const tree = document.getElementById("skill-tree");
@@ -1215,6 +1306,7 @@ function renderSkillTree(character) {
     const passwordButton = tree.querySelector(".tree-password-button");
     const passwordStatus = tree.querySelector(".tree-password-status");
     const { entry } = getCharacterTreeData(character);
+    renderSkillRollModifiers(paths, entry.unlocked);
     const isAuthenticated = canEditSkillTree(character);
     const { failed, lockedUntil } = getSkillTreeAttempts(character.id);
     const xp = getVisibleSheetRow(character.id)?.xp;
@@ -1248,14 +1340,9 @@ function renderSkillTree(character) {
     const activePathDetails = selectedPath ? pathDetails(selectedPath) : null;
     const activePathDescriptions = [...(activePathDetails?.descriptions || [])];
     for (const progress of activePathDetails?.progress || []) {
-        const values = activePathDetails.unlocks
-            .filter((_, index) => entry.unlocked.includes(`${selectedPath}-${index + 1}`))
-            .map(unlock => unlock.progressValues?.[progress.key])
-            .filter(Number.isFinite);
-        if (progress.base != null) values.push(progress.base);
-        if (!values.length) continue;
-        const current = progress.additive ? values.reduce((total, value) => total + value, 0) : Math.max(...values);
-        activePathDescriptions.push(`${progress.prefix}${current}${progress.suffix}`);
+        const unlocked = activePathDetails.unlocks.filter((_, index) => entry.unlocked.includes(`${selectedPath}-${index + 1}`));
+        const current = getSkillPathProgress(unlocked, progress);
+        if (current != null) activePathDescriptions.push(`${progress.prefix}${current}${progress.suffix}`);
     }
     pathDescriptionList.replaceChildren(...activePathDescriptions.map(text => {
         const item = document.createElement("li");
@@ -1490,8 +1577,11 @@ function setupSkillTree() {
         if (entry.points > 2147483647 - refundCost) return;
         entry.points += refundCost;
         delete entry.unlockCosts[key];
+        const active = getActiveForm(character);
+        if (active?.requiredSkill === key) manaOverflowMessage = "";
         changeSheet(character.id, {
-            skill_points: entry.points, unlocked_skills: entry.unlockCosts, base_current_hp: entry.currentHP
+            skill_points: entry.points, unlocked_skills: entry.unlockCosts, base_current_hp: entry.currentHP,
+            ...(active?.requiredSkill === key ? { active_form_id: null, form_current_hp_bonus: null } : {})
         });
         refreshSheetEditor(character);
     });
@@ -1563,9 +1653,6 @@ function renderCharacter(character) {
     renderHeaderForCharacter(character, details.profile || {});
     updateCharacterSelector(character);
     updateMainNavigation();
-    const hideForms = character.hasTransformations === false;
-    document.getElementById("forms").hidden = hideForms;
-    document.querySelector('.main-nav a[href="#forms"]').hidden = hideForms;
     document.querySelectorAll(".apollo-only").forEach(section => {
         section.hidden = !isApollo;
     });
@@ -1716,11 +1803,15 @@ function setupSheetSave() {
         const id = character.id;
         const latest = characterData.records.get(id);
         if (characterData.drafts.has(id)) {
+            const pendingManaOverflow = id === "specter" && getActiveForm(character)?.id === "mana-overflow";
             if (!window.confirm("Apply your edited fields to the latest sheet for review? If you save afterward, your edits can replace newer changes to those same fields.")) return;
             if (!characterData.rebase(id, latest)) {
                 sheetSaveStates.set(id, "Could not apply the skill changes to the available skill points.");
                 renderSheetSaveStatus(character);
                 return;
+            }
+            if (pendingManaOverflow && latest.active_form_id !== "mana-overflow") {
+                manaOverflowMessage = "The sheet changed. Roll again to activate Mana Overflow.";
             }
             if (characterData.drafts.has(id)) {
                 const { entry } = getCharacterTreeData(character);

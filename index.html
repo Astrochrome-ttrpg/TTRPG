@@ -6,7 +6,7 @@
 
     <title>Astrochrome Campaign Hub</title>
 
-    <link rel="stylesheet" href="css/style.css?v=character-forms">
+    <link rel="stylesheet" href="css/style.css?v=skill-roll-modifiers">
     <style>
         #skill-tree .character-tree { display:block; width:100%; max-width:720px; margin:auto; overflow:visible; }
         #skill-tree { --tree-node-fill: white; }
@@ -1366,6 +1366,7 @@
                         <a class="temporary-character-link" target="_blank" rel="noopener" hidden></a>
                         <p class="base-damage-stat">Base DMG: <strong data-base-damage>—</strong></p>
                         <p class="base-damage-stat" data-form-bonus-actions hidden></p>
+                        <p class="base-damage-stat" data-form-d20-bonus hidden></p>
                     </div>
 
                 </article>
@@ -1906,6 +1907,11 @@
                     </form>
                 </div>
             </article>
+            <section class="card skill-roll-modifiers" aria-labelledby="skill-roll-modifiers-title">
+                <h3 id="skill-roll-modifiers-title">Unlocked Roll Modifiers</h3>
+                <p data-skill-roll-modifiers-empty>No roll modifiers unlocked.</p>
+                <dl data-skill-roll-modifiers hidden></dl>
+            </section>
         </section>
 
         <!-- =====================================
@@ -2072,12 +2078,12 @@
     </footer>
 
     <script src="js/campaign.js"></script>
-    <script src="js/characters.js?v=character-forms"></script>
+    <script src="js/characters.js?v=skill-roll-modifiers"></script>
     <script src="js/youtube.js"></script>
     <script src="js/character-ost.js"></script>
     <script src="js/character-data-config.js"></script>
-    <script src="js/character-data.js?v=character-forms"></script>
-    <script src="js/app.js?v=character-forms"></script>
+    <script src="js/character-data.js?v=mana-overflow"></script>
+    <script src="js/app.js?v=skill-roll-modifiers"></script>
     <script src="js/music-player.js"></script>
     <script src="js/music.js"></script>
     <script src="js/maps.js"></script>

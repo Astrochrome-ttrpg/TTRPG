@@ -139,12 +139,16 @@
         if (points < 0 || points > 2147483647) return false;
         const applyDraftForm = row.active_form_id !== base.active_form_id ||
             (row.form_current_hp_bonus !== base.form_current_hp_bonus && latest.active_form_id === base.active_form_id);
-        const form = applyDraftForm ? row : latest;
+        // A Mana Overflow activation roll only applies to the revision it was rolled for.
+        const requiresNewRoll = row.active_form_id === "mana-overflow" && latest.active_form_id !== "mana-overflow";
+        const form = applyDraftForm && !requiresNewRoll ? row : latest;
+        const formUnlocked = form.active_form_id !== "mana-overflow" || Object.hasOwn(unlocks, "2-3");
         drafts.delete(id);
         change(id, {
             base_current_hp: row.base_current_hp === base.base_current_hp ? latest.base_current_hp : row.base_current_hp,
             skill_points: points, unlocked_skills: unlocks, inventory,
-            active_form_id: form.active_form_id, form_current_hp_bonus: form.form_current_hp_bonus
+            active_form_id: formUnlocked ? form.active_form_id : null,
+            form_current_hp_bonus: formUnlocked ? form.form_current_hp_bonus : null
         }, latest);
         return true;
     }
@@ -183,7 +187,21 @@
         receive(saved);
     }
 
+    async function rollManaOverflow(revision) {
+        const session = sessionFor("specter");
+        if (!session) throw new Error("Editing session expired");
+        try {
+            return await request("/rpc/astrochrome_roll_mana_overflow", {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ p_revision: revision })
+            }, session.token);
+        } catch (error) {
+            if (error.status === 409) await refresh("specter").catch(() => {});
+            throw error;
+        }
+    }
+
     window.characterData = {
-        configured, records, drafts, observe, refresh, sessionFor, unlock, change, rebase, save
+        configured, records, drafts, observe, refresh, sessionFor, unlock, change, rebase, save, rollManaOverflow
     };
 })();

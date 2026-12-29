@@ -14,6 +14,8 @@ GitHub Pages serves the existing site. Supabase stores current HP, skill tree pr
 
 ## Import progress and verify deployment
 
+Specter unlocks Mana Overflow by saving Remaster's third node, **Mana Recovery**. **Roll to Transform** makes an unmodified Concentration check against CN 10. A roll of 11–20 allows the form to be saved. Refunding Mana Recovery also reverts the form. Apply [the Mana Overflow migration](supabase/migrations/20261229000000_specter_mana_overflow.sql) after the general forms migration.
+
 Before publishing, review the selected browser backup for each sheet. Older backups use `currentHP` for HP before current-HP skill bonuses, `points` for SP, and `unlocked` and `unlockCosts` for skill IDs and recorded costs. The GM can use the site for ordinary HP, skill, and currency edits. Apply full snapshots with historic point balances or refund costs through the private SQL Editor as a separate, revision-checked import. Keep the original web data and the browser backups until the GM has verified the import.
 
 - Open two browser profiles on the same character. Unlock one with its existing password, change HP, unlock a skill, and save. Confirm the other profile updates while open and both retain the values after reloading.

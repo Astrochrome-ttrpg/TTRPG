@@ -42,7 +42,8 @@ objects as (
         to_regprocedure('public.astrochrome_save(text,bigint,integer,integer,integer,integer,jsonb,jsonb)') as old_public_save,
         to_regprocedure('astrochrome_private.astrochrome_save(text,bigint,integer,integer,integer,integer,jsonb,jsonb)') as internal_save,
         to_regprocedure('astrochrome_private.valid_currency_balances(jsonb)') as currency_validation,
-        to_regprocedure('public.astrochrome_save_with_form(text,bigint,integer,jsonb,jsonb,text,integer)') as save_with_form
+        to_regprocedure('public.astrochrome_save_with_form(text,bigint,integer,jsonb,jsonb,text,integer)') as save_with_form,
+        to_regprocedure('public.astrochrome_roll_mana_overflow(bigint)') as roll_mana_overflow
 ),
 checks (check_name, passed) as (
     select 'All three character tables exist', sheets is not null and credentials is not null and sessions is not null
@@ -108,6 +109,12 @@ checks (check_name, passed) as (
     select 'Only authenticated browser sessions can call save with form', coalesce(
         has_function_privilege('authenticated', save_with_form, 'EXECUTE')
         and not has_function_privilege('anon', save_with_form, 'EXECUTE'), false
+    ) from objects
+    union all
+    select 'Mana Overflow rolls require authentication and are enforced by a trigger', coalesce(
+        has_function_privilege('authenticated', roll_mana_overflow, 'EXECUTE')
+        and not has_function_privilege('anon', roll_mana_overflow, 'EXECUTE')
+        and exists (select from pg_trigger where tgrelid = sheets and tgname = 'require_mana_overflow_roll' and tgenabled <> 'D'), false
     ) from objects
     union all
     select 'Supabase Realtime publishes character sheet updates', exists (

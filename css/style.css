@@ -2722,6 +2722,25 @@ body:has(.character-sheet:not([hidden]) .sheet-save-controls:not([hidden])) {
     border-color: var(--character-accent);
 }
 
+.skill-roll-modifiers {
+    margin-top: 1rem;
+}
+
+.skill-roll-modifiers dl {
+    display: grid;
+    gap: 0.65rem;
+    margin: 0;
+}
+
+.skill-roll-modifiers dt {
+    font-weight: 700;
+}
+
+.skill-roll-modifiers dd {
+    margin: 0.1rem 0 0;
+    color: var(--text-soft);
+}
+
 .inventory-currency-inputs label {
     display: grid;
     gap: 0.25rem;
